@@ -1,0 +1,251 @@
+@charset "UTF-8";
+
+/* =========================================
+   1. KHAI BÁO BIẾN (CSS VARIABLES) CHUNG
+========================================= */
+:root {
+    --primary-gray: #696969;       /* Màu xám chủ đạo sidebar */
+    --dark-gray: #4a4a4a;          /* Màu xám đậm */
+    --active-gold: #f59e0b;        /* Màu vàng hổ phách nổi bật chuẩn đồng bộ */
+    --active-gold-hover: #d97706;  /* Màu vàng hổ phách khi hover */
+    --light-bg: #f8fafc;           /* Màu nền sáng cho các trang hệ thống */
+    --login-bg: #4a5568;           /* Màu nền tối đầm tay cho trang đăng nhập */
+}
+
+/* =========================================
+   2. BỐ CỤC CHUNG (BODY & TYPOGRAPHY)
+========================================= */
+body { 
+    background-color: var(--light-bg); 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    color: #0f172a; 
+}
+
+/* Dành riêng cho trang Đăng Nhập */
+body.login-page {
+    background-color: var(--login-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+}
+
+/* =========================================
+   3. SIDEBAR MENU
+========================================= */
+.sidebar { 
+    min-height: 100vh; 
+    background-color: var(--primary-gray); 
+    color: #ffffff; 
+    border-right: 2px solid #4a4a4a;
+}
+
+.sidebar .nav-link { 
+    color: #ffffff !important; 
+    border-radius: 8px; 
+    margin-bottom: 6px; 
+    padding: 12px 14px; 
+    font-size: 14px; 
+    font-weight: 700; 
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4); 
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: var(--dark-gray);
+    color: #ffffff !important;
+}
+
+/* Mục đang chọn nổi bật màu Vàng Cam */
+.sidebar .nav-link.active { 
+    background-color: var(--active-gold) !important; 
+    color: #0f172a !important; 
+    font-weight: 800 !important;
+    text-shadow: none !important;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+/* Trạng thái bị khóa (Locked) */
+.sidebar .nav-link.disabled-locked {
+    color: #e2e8f0 !important;
+    background-color: rgba(0, 0, 0, 0.15) !important;
+    cursor: not-allowed;
+    opacity: 0.75;
+    font-weight: 600;
+    border: 1px dashed #a3a3a3;
+}
+
+/* =========================================
+   4. THÀNH PHẦN GIAO DIỆN CHUNG (UI COMPONENTS)
+========================================= */
+/* Box chứa nội dung */
+.card-custom { 
+    border: 1px solid #cbd5e1; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); 
+}
+
+/* Tiêu đề có vạch vàng cam bên trái */
+.title-highlight {
+    color: #374151;
+    font-weight: 800;
+    border-left: 5px solid var(--active-gold);
+    padding-left: 10px;
+}
+
+/* =========================================
+   5. NÚT BẤM (BUTTONS) & BADGES
+========================================= */
+/* Nút chính / Badge màu vàng cam */
+.btn-gold-primary, .badge-gold {
+    background-color: var(--active-gold) !important;
+    color: #0f172a !important;
+    border: none !important;
+    font-weight: 800 !important;
+}
+
+.btn-gold-primary {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    transition: all 0.2s ease;
+}
+
+.btn-gold-primary:hover {
+    background-color: var(--active-gold-hover) !important;
+    color: #ffffff !important;
+}
+
+/* Nút viền Vàng Cam (Thường dùng cho nút Hủy / Xóa / Xem chi tiết) */
+.btn-gold-outline {
+    background-color: transparent !important;
+    color: #d97706 !important;
+    border: 1.5px solid #f59e0b !important;
+    font-weight: 800 !important;
+    transition: all 0.2s ease;
+}
+
+.btn-gold-outline:hover {
+    background-color: var(--active-gold) !important;
+    color: #0f172a !important;
+}
+
+/* =========================================
+   6. BẢNG DỮ LIỆU (TABLES)
+========================================= */
+.table-header-custom {
+    background-color: var(--primary-gray) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 14px;
+}
+
+th, td {
+    font-weight: 600;
+}
+
+/* =========================================
+   7. KPI CARDS (Dùng ở trang Worker, Dashboard)
+========================================= */
+.kpi-card {
+    border-radius: 10px;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #cbd5e1;
+    padding: 16px 20px;
+}
+.kpi-card.kpi-ok { border-left-color: #10b981; }  /* Xanh lá - Đạt */
+.kpi-card.kpi-ng { border-left-color: #ef4444; }  /* Đỏ - Lỗi/Hỏng */
+.kpi-card.kpi-lsx { border-left-color: var(--active-gold); } /* Vàng - Thông tin lệnh */
+
+/* =========================================
+   8. FORM ĐĂNG NHẬP (LOGIN PAGE)
+========================================= */
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+}
+
+.login-header {
+    background-color: var(--primary-gray);
+    color: #ffffff;
+    padding: 32px 24px;
+    text-align: center;
+    border-bottom: 3px solid var(--active-gold);
+}
+
+.login-header i {
+    color: var(--active-gold);
+    margin-bottom: 12px;
+}
+
+.login-header h5 {
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.login-header small {
+    opacity: 0.9;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.login-body {
+    padding: 32px 28px;
+}
+
+.login-body .form-label {
+    font-weight: 700;
+    color: #334155;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.login-body .input-group-text {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+.login-body .form-control {
+    border-color: #cbd5e1;
+    padding: 10px 14px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.login-body .form-control:focus {
+    border-color: var(--active-gold);
+    box-shadow: 0 0 0 0.25rem rgba(245, 158, 11, 0.25);
+}
+
+.login-body .input-group:focus-within .input-group-text {
+    background-color: #fef3c7;
+    color: var(--active-gold-hover);
+    border-color: var(--active-gold);
+}
+
+/* Nút Submit riêng cho Đăng nhập */
+.btn-gold-submit {
+    background-color: var(--active-gold) !important;
+    color: #0f172a !important;
+    border: none !important;
+    font-weight: 800 !important;
+    padding: 12px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.btn-gold-submit:hover {
+    background-color: var(--active-gold-hover) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.25);
+}
