@@ -1,0 +1,11 @@
+# File log va file tam
+*.log
+*.tmp
+
+# Thong tin cau hinh rieng
+.env
+.env.*
+
+# File he dieu hanh
+.DS_Store
+Thumbs.db
