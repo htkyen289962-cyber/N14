@@ -1,0 +1,144 @@
+
+:root {
+    --primary-gray: #696969;
+    --dark-gray: #4a4a4a;
+    --active-gold: #f59e0b;
+    --active-gold-hover: #d97706;
+    --light-bg: #4a5568;
+}
+
+/* Nền trang đăng nhập */
+body.login-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--light-bg);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Khung đăng nhập */
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+
+    background-color: #ffffff;
+    border: none;
+    border-radius: 16px;
+
+    box-shadow:
+        0 20px 25px -5px rgba(0, 0, 0, 0.3),
+        0 10px 10px -5px rgba(0, 0, 0, 0.2);
+}
+
+/* Phần đầu khung đăng nhập */
+.login-header {
+    padding: 32px 24px;
+    text-align: center;
+
+    background-color: var(--primary-gray);
+    color: #ffffff;
+    border-bottom: 3px solid var(--active-gold);
+}
+
+.login-header i {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--active-gold);
+}
+
+.login-header h5 {
+    margin-bottom: 4px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.login-header small {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+/* Phần form */
+.login-body {
+    padding: 32px 28px;
+}
+
+.login-body .form-label {
+    margin-bottom: 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.login-body .input-group-text {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+.login-body .form-control {
+    padding: 10px 14px;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.login-body .form-control:focus {
+    border-color: var(--active-gold);
+    box-shadow: 0 0 0 0.25rem rgba(245, 158, 11, 0.25);
+}
+
+.login-body .input-group:focus-within .input-group-text {
+    background-color: #fef3c7;
+    color: var(--active-gold-hover);
+    border-color: var(--active-gold);
+}
+
+/* Nút đăng nhập */
+.btn-gold-submit {
+    padding: 12px;
+    border: none !important;
+    border-radius: 8px;
+
+    background-color: var(--active-gold) !important;
+    color: #0f172a !important;
+
+    font-size: 15px;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px;
+
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.btn-gold-submit:hover {
+    background-color: var(--active-gold-hover) !important;
+    color: #ffffff !important;
+
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.25);
+}
+
+/* Hiển thị lỗi đăng nhập */
+.login-body .alert {
+    overflow-wrap: anywhere;
+}
+
+/* Màn hình nhỏ */
+@media (max-width: 480px) {
+    body.login-page {
+        padding: 16px;
+    }
+
+    .login-body {
+        padding: 24px 20px;
+    }
+
+    .login-header {
+        padding: 28px 18px;
+    }
+}
