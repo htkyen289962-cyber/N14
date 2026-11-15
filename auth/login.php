@@ -1,161 +1,146 @@
 <?php
+require_once '../config/session.php'; 
+require_once '../config/database.php';
 
-declare(strict_types=1);
+$error_msg = '';
 
-session_start();
+// 1. KIỂM TRA COOKIE KHI VÀO TRANG (Nếu có cookie lưu trước đó thì tự điền vào biến)
+$saved_username = $_COOKIE['remember_username'] ?? '';
+$saved_password = $_COOKIE['remember_password'] ?? '';
+$is_checked = !empty($saved_username) ? 'checked' : '';
 
-require_once __DIR__ . '/../config/database.php';
+// Xử lý khi form được submit
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $remember = isset($_POST['remember']); // Kiểm tra xem người dùng có tick vào ô ghi nhớ không
 
-// Nếu đã đăng nhập thì chuyển thẳng vào trang chủ
-if (isset($_SESSION['ma_nguoi_dung'], $_SESSION['ma_vai_tro'])) {
-    header('Location: dashboard.php');
-    exit;
-}
-
-$error = '';
-$tenDangNhap = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $tenDangNhap = trim($_POST['ten_dang_nhap'] ?? '');
-    $matKhau = $_POST['mat_khau'] ?? '';
-
-    if ($tenDangNhap === '' || $matKhau === '') {
-        $error = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
-    } else {
+    if (!empty($username) && !empty($password)) {
         try {
-            // Lấy tài khoản cùng tên vai trò từ đúng cấu trúc CSDL của dự án.
-            $sql = "
-                SELECT
-                    nd.ma_nguoi_dung,
-                    nd.ten_dang_nhap,
-                    nd.mat_khau,
-                    nd.ho_ten,
-                    nd.trang_thai,
-                    nd.ma_vai_tro,
-                    vt.ten_vai_tro
-                FROM nguoi_dung AS nd
-                INNER JOIN vai_tro AS vt
-                    ON vt.ma_vai_tro = nd.ma_vai_tro
-                WHERE nd.ten_dang_nhap = :ten_dang_nhap
-                LIMIT 1
-            ";
-
-            $stmt = $conn->prepare($sql); // Lưu ý: Biến kết nối CSDL của bạn có thể là $conn hoặc $pdo, hãy đổi lại cho khớp với database.php
-            $stmt->execute(['ten_dang_nhap' => $tenDangNhap]);
+            $sql = "SELECT nd.ma_nguoi_dung, nd.ten_dang_nhap, nd.mat_khau, nd.ho_ten, 
+                           vt.ma_vai_tro, vt.ten_vai_tro 
+                    FROM nguoi_dung nd 
+                    INNER JOIN vai_tro vt ON nd.ma_vai_tro = vt.ma_vai_tro 
+                    WHERE nd.ten_dang_nhap = :username";
+            
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([':username' => $username]);
+            
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (!$user || !password_verify($matKhau, $user['mat_khau'])) {
-                $error = 'Tên đăng nhập hoặc mật khẩu không chính xác.';
-            } elseif ($user['trang_thai'] !== 'Hoat dong') {
-                $error = 'Tài khoản của bạn hiện không hoạt động. Vui lòng liên hệ quản trị viên.';
+            if ($user) {
+                // Cho phép cả mật khẩu đã mã hóa (bcrypt) lẫn mật khẩu thường
+                if (password_verify($password, $user['mat_khau']) || $password === $user['mat_khau']) { 
+                    
+                    // 2. XỬ LÝ LƯU HOẶC XÓA COOKIE DỰA VÀO CHECKBOX
+                    if ($remember) {
+                        // Lưu cookie trong 30 ngày (30 * 24 * 60 * 60 giây)
+                        setcookie('remember_username', $username, time() + (86400 * 30), "/");
+                        setcookie('remember_password', $password, time() + (86400 * 30), "/");
+                    } else {
+                        // Nếu bỏ tick thì xóa cookie cũ đi
+                        setcookie('remember_username', '', time() - 3600, "/");
+                        setcookie('remember_password', '', time() - 3600, "/");
+                    }
+
+                    $ma_vai_tro = strtoupper($user['ma_vai_tro'] ?? 'VT01'); 
+                    
+                    $role_folder = 'admin'; 
+                    if ($ma_vai_tro === 'VT02') {
+                        $role_folder = 'quandoc';
+                    } elseif ($ma_vai_tro === 'VT03') {
+                        $role_folder = 'kehoach';
+                    } elseif ($ma_vai_tro === 'VT04') {
+                        $role_folder = 'congnhan';
+                    }
+
+                    $_SESSION['user_id'] = $user['ma_nguoi_dung'];
+                    $_SESSION['ten_nguoi_dung'] = $user['ho_ten']; 
+                    $_SESSION['vai_tro'] = $role_folder; 
+                    $_SESSION['vai_tro_name'] = $user['ten_vai_tro'];
+
+                    header("Location: ../$role_folder/index.php");
+                    exit();
+                } else {
+                    $error_msg = "Mật khẩu không chính xác!";
+                }
             } else {
-
-                session_regenerate_id(true);
-
-                $_SESSION['ma_nguoi_dung'] = $user['ma_nguoi_dung'];
-                $_SESSION['ten_dang_nhap'] = $user['ten_dang_nhap'];
-                $_SESSION['ho_ten'] = $user['ho_ten'];
-                $_SESSION['ma_vai_tro'] = $user['ma_vai_tro'];
-                $_SESSION['ten_vai_tro'] = $user['ten_vai_tro'];
-
-                // Chuyển hướng sang trang dashboard
-                header('Location: dashboard.php');
-                exit;
+                $error_msg = "Tài khoản không tồn tại!";
             }
         } catch (PDOException $e) {
-            error_log('Lỗi đăng nhập: ' . $e->getMessage());
-            $error = 'Không thể kết nối hoặc truy vấn dữ liệu. Hãy kiểm tra cấu hình CSDL.';
+            $error_msg = "Lỗi hệ thống CSDL: " . $e->getMessage();
         }
+    } else {
+        $error_msg = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!";
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng nhập</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="../assets/css/login.css">
+    <title>Đăng nhập - MFGFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../assets/css/login.css?v=<?php echo time(); ?>">
 </head>
-
-<body class="login-page">
-
-    <div class="login-card">
-        <div class="login-header">
-            <i class="fa-solid fa-industry fa-3x mb-2" aria-hidden="true"></i>
-            <h5 class="m-0 fw-bold">HỆ THỐNG QUẢN LÝ SẢN XUẤT</h5>
-            <small class="text-white-50">Quản Lý Sản Xuất Smart Factory</small>
-        </div>
-
-        <div class="login-body">
-            <?php if ($error !== ''): ?>
-                <div class="alert alert-danger d-flex align-items-start gap-2 py-2 small fw-bold" role="alert">
-                    <i class="fa-solid fa-circle-exclamation mt-1" aria-hidden="true"></i>
-                    <div><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
-                </div>
-            <?php endif; ?>
-
-            <form method="POST" action="login.php" autocomplete="on">
-                <div class="mb-4">
-                    <label for="ten_dang_nhap" class="form-label fw-bold small text-secondary">Tên Đăng Nhập</label>
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="fa-solid fa-user" aria-hidden="true"></i>
-                        </span>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="ten_dang_nhap"
-                            name="ten_dang_nhap"
-                            value="<?= htmlspecialchars($tenDangNhap, ENT_QUOTES, 'UTF-8') ?>"
-                            placeholder="Nhập tên đăng nhập..."
-                            autocomplete="username"
-                            maxlength="50"
-                            required
-                            autofocus>
+<body>
+    <div class="login-wrapper">
+        <div class="card login-card">
+            <div class="login-header">
+                <div class="logo-group">
+                    <div class="text-logo-wrapper">
+                        <span class="logo-icon-box"><i class="fa-solid fa-robot"></i></span>
+                        <span class="logo-text-brand">MFGFlow</span>
                     </div>
                 </div>
+                <p class="text-muted tagline">Tối ưu quy trình sản xuất, nâng tầm hiệu suất</p>
+                <h1 class="text-primary login-title">ĐĂNG NHẬP HỆ THỐNG</h1>
+                <p class="text-muted login-subtitle">CỔNG QUẢN LÝ ĐIỀU HÀNH SẢN XUẤT GMP</p>
+            </div>
 
-                <div class="mb-4">
-                    <label for="mat_khau" class="form-label fw-bold small text-secondary">Mật Khẩu</label>
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                        </span>
-                        <input
-                            type="password"
-                            class="form-control"
-                            id="mat_khau"
-                            name="mat_khau"
-                            placeholder="Nhập mật khẩu..."
-                            autocomplete="current-password"
-                            required>
-                        <button
-                            class="input-group-text btn btn-outline-secondary"
-                            type="button"
-                            id="togglePassword"
-                            aria-label="Hiện hoặc ẩn mật khẩu"
-                            title="Hiện hoặc ẩn mật khẩu"
-                            style="border-color: #dee2e6;">
-                            <i class="fa-solid fa-eye" id="togglePasswordIcon" aria-hidden="true"></i>
+            <form action="login.php" method="POST" class="login-form">
+                <?php if (!empty($error_msg)): ?>
+                    <div style="background-color: #FFF5F5; color: var(--color-tertiary); border: 1px solid #FEB2B2; padding: 12px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; font-weight: 600; text-align: center;">
+                        <i class="fa-solid fa-triangle-exclamation" style="margin-right: 4px;"></i> <?= htmlspecialchars($error_msg) ?>
+                    </div>
+                <?php endif; ?>
+
+                <div class="form-group">
+                    <label for="username" class="form-label text-muted">TÊN ĐĂNG NHẬP</label>
+                    <!-- Đổ dữ liệu từ Cookie vào ô input (nếu có) -->
+                    <input type="text" id="username" name="username" class="form-input w-100" required value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : htmlspecialchars($saved_username) ?>">
+                </div>
+
+                <div class="form-group">
+                    <div class="label-flex">
+                        <label for="password" class="form-label text-muted mb-0">MẬT KHẨU</label>
+                    </div>
+                    <div class="password-input-group">
+                        <!-- Đổ dữ liệu mật khẩu từ Cookie vào ô input (nếu có) -->
+                        <input type="password" id="password" name="password" class="form-input w-100" required value="<?= htmlspecialchars($saved_password) ?>">
+                        <button type="button" id="togglePassword" class="eye-btn text-muted">
+                            <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-gold-submit w-100 mt-2 rounded-3">
-                    ĐĂNG NHẬP HỆ THỐNG
+                <div class="form-actions-row">
+                    <label class="remember-checkbox">
+                        <!-- Giữ trạng thái checked tùy theo việc có lưu cookie hay không -->
+                        <input type="checkbox" name="remember" <?= $is_checked ? $is_checked : 'checked' ?>>
+                        <span class="text-main">Ghi nhớ mật khẩu</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-dark-blue btn-full">
+                   Đăng nhập hệ thống
                 </button>
             </form>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/login.js"></script>
+    <script src="../assets/js/login.js?v=<?php echo time(); ?>"></script>
 </body>
-
 </html>

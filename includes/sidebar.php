@@ -1,180 +1,74 @@
-
 <?php
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-$userName = (string) (
-    $_SESSION['ho_ten'] ??
-    $_SESSION['ten_dang_nhap'] ??
-    'Người dùng'
-);
+// Lấy mã vai trò từ session
+$ma_vai_tro = $_SESSION['ma_vai_tro'] ?? null;
 
-$userCode = (string) ($_SESSION['ma_nguoi_dung'] ?? '');
-$roleName = (string) (
-    $_SESSION['ten_vai_tro'] ??
-    $_SESSION['vai_tro'] ??
-    ''
-);
-
-$roleId = $_SESSION['ma_vai_tro'] ?? null;
-$currentPage = basename($_SERVER['PHP_SELF']);
-
-$roleKey = mb_strtolower(
-    trim($roleName),
-    'UTF-8'
-);
-
-$menusByRole = [
-    'admin' => [
-        ['Tổng quan hệ thống', 'admin.php'],
-        ['Quản lý người dùng', 'admin.php#users'],
-    ],
-    'manager' => [
-        ['Tổng quan sản xuất', 'manager.php'],
-        ['Lệnh sản xuất', 'manager.php#orders'],
-        ['Nhập xuất & tồn kho', 'manager.php#inventory'],
-    ],
-    'planner' => [
-        ['Tổng quan kế hoạch', 'planner.php'],
-        ['Quản lý vật tư & sản phẩm', 'planner.php#items'],
-        ['Quản lý BOM', 'planner.php#bom'],
-    ],
-    'production' => [
-        ['Cập nhật tiến độ ca', 'production.php'],
-    ],
-];
-
-/*
- * CẦN ĐỐI CHIẾU MÃ VAI TRÒ VỚI CSDL THỰC TẾ.
- * Các mã 1, 2, 3, 4 dưới đây chỉ là ví dụ.
- * Nếu CSDL dùng mã khác, hãy sửa lại bảng ánh xạ này.
- */
-$roleById = [
-    'VT01' => 'admin',
-    'VT02' => 'manager',
-    'VT03' => 'planner',
-    'VT04' => 'production',
-];
-
-$roleKeyById = $roleById[(string) $roleId] ?? null;
-
-if ($roleKeyById !== null) {
-    $roleKey = $roleKeyById;
-} elseif (
-    mb_strpos($roleKey, 'quản trị') !== false ||
-    mb_strpos($roleKey, 'admin') !== false
-) {
-    $roleKey = 'admin';
-} elseif (
-    mb_strpos($roleKey, 'quản đốc') !== false ||
-    mb_strpos($roleKey, 'manager') !== false
-) {
-    $roleKey = 'manager';
-} elseif (
-    mb_strpos($roleKey, 'kế hoạch') !== false ||
-    mb_strpos($roleKey, 'planner') !== false
-) {
-    $roleKey = 'planner';
-} elseif (
-    mb_strpos($roleKey, 'sản xuất') !== false ||
-    mb_strpos($roleKey, 'production') !== false
-) {
-    $roleKey = 'production';
+// Ánh xạ menu
+$menus = [];
+if ($ma_vai_tro === 'VT01') {
+    $menus = [
+        ['Tổng quan hệ thống', 'view-dashboard'],
+        ['Quản lý người dùng', 'view-users'],
+    ];
+} elseif ($ma_vai_tro === 'VT02') {
+    $menus = [
+        ['Tổng Quan Sản Xuất', 'view-dashboard'],
+        ['Lệnh Sản Xuất', 'view-orders'],
+        ['Nhập Xuất & Tồn Kho', 'view-inventory'],
+    ];
+} elseif ($ma_vai_tro === 'VT03') {
+    $menus = [
+        ['Tổng quan kế hoạch', 'view-dashboard'],
+        ['Quản lý vật tư & sản phẩm', 'view-items'],
+        ['Quản lý BOM', 'view-bom'],
+    ];
+} elseif ($ma_vai_tro === 'VT04') {
+    $menus = [
+        ['Cập nhật tiến độ ca', 'view-progress'],
+    ];
 }
-
-$items = $menusByRole[$roleKey] ?? [];
-
-/*
- * Tạo chữ viết tắt từ tên người dùng.
- */
-$initials = '';
-
-foreach (preg_split('/\s+/u', trim($userName)) as $part) {
-    if ($part !== '') {
-        $initials .= mb_substr($part, 0, 1, 'UTF-8');
-    }
-}
-
-$initials = mb_strtoupper(
-    mb_substr($initials, 0, 2, 'UTF-8'),
-    'UTF-8'
-);
 ?>
 
-<aside class="app-sidebar">
-    <a class="sidebar-brand" href="<?= htmlspecialchars($items[0][1] ?? '#', ENT_QUOTES, 'UTF-8') ?>">
-        <div class="brand-mark">MES</div>
-
-        <div class="brand-text">
-            <strong>HỆ THỐNG QUẢN LÝ SẢN XUẤT</strong>
-            <small>SMART MES</small>
-        </div>
+<aside class="app-sidebar p-3 d-flex flex-column position-fixed" style="min-height: 100vh; background-color: var(--primary-gray); width: 260px; z-index: 1030;">
+    <!-- Logo / Tiêu đề -->
+    <a class="sidebar-brand text-decoration-none mb-4 pb-3" style="border-bottom: 1px solid #e5e7eb;" href="#">
+        <h5 class="fw-bold m-0 text-white" style="letter-spacing: 0.5px; font-size: 20px; text-transform: uppercase;">
+            Hệ Thống Quản Lý<br>Sản Xuất
+        </h5>
     </a>
 
-    <nav class="sidebar-nav" aria-label="Điều hướng chính">
-        <?php foreach ($items as $index => $item): ?>
-            <?php
-            $targetPage = basename(
-                parse_url($item[1], PHP_URL_PATH) ?: ''
-            );
-
-            $isActive = ($currentPage === $targetPage && $index === 0);
-            ?>
+    <!-- Menu Điều hướng -->
+    <nav class="sidebar-nav flex-column nav mb-auto mt-2">
+        <?php foreach ($menus as $index => $item): ?>
             <a
-                class="sidebar-link <?= $isActive ? 'active' : '' ?>"
-                href="<?= htmlspecialchars($item[1], ENT_QUOTES, 'UTF-8') ?>"
+                class="nav-link text-white fw-bold mb-3 <?= $index === 0 ? 'active' : '' ?>"
+                onclick="switchTab('<?= htmlspecialchars($item[1], ENT_QUOTES, 'UTF-8') ?>', this)"
+                style="cursor: pointer; border-radius: 8px; padding: 14px 18px; font-size: 15px; transition: all 0.2s;"
             >
-                <span class="nav-dot"></span>
-                <span><?= htmlspecialchars($item[0], ENT_QUOTES, 'UTF-8') ?></span>
+                <?= htmlspecialchars($item[0], ENT_QUOTES, 'UTF-8') ?>
             </a>
         <?php endforeach; ?>
 
-        <?php if (empty($items)): ?>
-            <div class="sidebar-empty">
-                Chưa xác định được vai trò tài khoản.
-            </div>
+        <?php if (empty($menus)): ?>
+            <div class="text-warning small mt-3 px-3">Chưa phân quyền tài khoản.</div>
         <?php endif; ?>
     </nav>
-
-    <div class="sidebar-user">
-        <div class="dropdown">
-            <button
-                class="user-summary"
-                type="button"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-            >
-                <span class="user-avatar">
-                    <?= htmlspecialchars($initials ?: 'ND', ENT_QUOTES, 'UTF-8') ?>
-                </span>
-
-                <span class="user-summary-text">
-                    <strong><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></strong>
-                    <small><?= htmlspecialchars($roleName ?: 'Tài khoản', ENT_QUOTES, 'UTF-8') ?></small>
-                </span>
-
-                <span class="user-chevron">⌃</span>
-            </button>
-
-            <ul class="dropdown-menu dropdown-menu-dark-custom w-100 mb-2 p-2">
-                <li class="user-detail">
-                    <strong><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></strong>
-                    <small><?= htmlspecialchars($userCode, ENT_QUOTES, 'UTF-8') ?></small>
-                </li>
-
-                <li>
-                    <a class="dropdown-item" href="profile.php">
-                        Thông tin cá nhân
-                    </a>
-                </li>
-
-                <li>
-                    <a class="dropdown-item logout-link" href="../auth/logout.php">
-                        Đăng xuất
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
 </aside>
+
+<style>
+/* CSS Cục bộ cho Sidebar đảm bảo giống mẫu */
+.sidebar-nav .nav-link {
+    color: #ffffff !important;
+}
+.sidebar-nav .nav-link:hover {
+    color: #ffffff !important;
+}
+.sidebar-nav .nav-link.active {
+    background-color: var(--active-gold) !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+}
+</style>

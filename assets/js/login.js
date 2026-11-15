@@ -1,26 +1,22 @@
+document.addEventListener('DOMContentLoaded', function() {
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
 
-"use strict";
-
-document.addEventListener("DOMContentLoaded", function () {
-    const passwordInput = document.getElementById("mat_khau");
-    const togglePassword = document.getElementById("togglePassword");
-    const togglePasswordIcon = document.getElementById("togglePasswordIcon");
-
-    if (!passwordInput || !togglePassword || !togglePasswordIcon) {
-        return;
+    if (togglePasswordBtn && passwordInput) {
+        togglePasswordBtn.addEventListener('click', function () {
+            // Kiểm tra type hiện tại của input mật khẩu
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Thay đổi icon tương ứng (mắt mở / mắt gạch chéo)
+            const icon = this.querySelector('i');
+            if (type === 'text') {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
     }
-
-    togglePassword.addEventListener("click", function () {
-        const isPassword = passwordInput.type === "password";
-
-        passwordInput.type = isPassword ? "text" : "password";
-
-        togglePasswordIcon.classList.toggle("fa-eye", !isPassword);
-        togglePasswordIcon.classList.toggle("fa-eye-slash", isPassword);
-
-        togglePassword.setAttribute(
-            "aria-label",
-            isPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-        );
-    });
 });

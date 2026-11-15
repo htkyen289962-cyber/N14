@@ -13,9 +13,7 @@ $ho_ten = $_SESSION['ho_ten'] ?? 'Người dùng';
 // 2. Kết nối CSDL (Sử dụng biến $conn)
 require_once __DIR__ . '/../config/database.php';
 
-// ==========================================
 // 3. TRUY VẤN CÁC SỐ LIỆU KPI TỔNG QUAN
-// ==========================================
 try {
     // Lệnh sản xuất đang thực thi
     $stmt_orders = $conn->query("SELECT COUNT(*) FROM lenh_san_xuat WHERE trang_thai = 'Dang thuc hien'");
@@ -75,7 +73,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Tổng Quan - SMART MES</title>
+    <title>Tổng quan</title>
     
     <!-- CSS Dependencies -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -113,7 +111,7 @@ try {
 <div class="app-layout">
     <?php require_once __DIR__ . '/../includes/sidebar.php'; ?>
 
-    <main class="app-main">
+    <main class="app-main p-4" style="margin-left: 260px; width: calc(100% - 260px); min-height: 100vh;">
         <?php
         $headerTitle = 'Bảng điều khiển tổng quan';
         require __DIR__ . '/../includes/header.php';

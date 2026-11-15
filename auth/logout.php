@@ -1,13 +1,13 @@
 <?php
-declare(strict_types=1);
+// Bắt đầu session để có thể hủy nó
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-// Bắt đầu hoặc tiếp tục session hiện tại
-session_start();
+// Xóa tất cả các biến session
+$_SESSION = array();
 
-// 1. Xóa toàn bộ các biến trong mảng $_SESSION
-$_SESSION = [];
-
-// 2. Xóa cookie của session (nếu có sử dụng) để hủy hoàn toàn phiên làm việc trên trình duyệt
+// Hủy cookie của session nếu có
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
     setcookie(session_name(), '', time() - 42000,
@@ -16,9 +16,10 @@ if (ini_get("session.use_cookies")) {
     );
 }
 
-// 3. Hủy bỏ session trên server
+// Hủy toàn bộ session
 session_destroy();
 
-// 4. Chuyển hướng người dùng về trang đăng nhập
-header('Location: login.php');
-exit;
+// Chuyển hướng về trang đăng nhập
+header("Location: login.php");
+exit();
+?>

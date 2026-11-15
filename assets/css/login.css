@@ -1,144 +1,182 @@
-
-:root {
-    --primary-gray: #696969;
-    --dark-gray: #4a4a4a;
-    --active-gold: #f59e0b;
-    --active-gold-hover: #d97706;
-    --light-bg: #4a5568;
-}
-
-/* Nền trang đăng nhập */
-body.login-page {
-    min-height: 100vh;
+/* Đảm bảo trang đăng nhập chiếm toàn màn hình và căn giữa */
+body, html {
+    height: 100%;
     margin: 0;
-    padding: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    background-color: var(--light-bg);
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-body);
 }
 
-/* Khung đăng nhập */
-.login-card {
+.login-wrapper {
     width: 100%;
-    max-width: 420px;
-    overflow: hidden;
-
-    background-color: #ffffff;
-    border: none;
-    border-radius: 16px;
-
-    box-shadow:
-        0 20px 25px -5px rgba(0, 0, 0, 0.3),
-        0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    max-width: 480px;
+    padding: 20px;
 }
 
-/* Phần đầu khung đăng nhập */
+/* Kế thừa class .card từ style.css nhưng bổ sung riêng cho login */
+.login-card {
+    padding: 40px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border-top: 4px solid var(--color-primary); /* Điểm nhấn đường viền trên cùng */
+    margin-bottom: 0;
+}
+
+/* --- HEADER --- */
 .login-header {
-    padding: 32px 24px;
     text-align: center;
-
-    background-color: var(--primary-gray);
-    color: #ffffff;
-    border-bottom: 3px solid var(--active-gold);
+    margin-bottom: 32px;
 }
 
-.login-header i {
-    display: inline-block;
-    margin-bottom: 12px;
-    color: var(--active-gold);
+.logo-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 6px;
 }
 
-.login-header h5 {
-    margin-bottom: 4px;
-    font-weight: 800;
-    letter-spacing: 1px;
+.login-logo {
+    height: 28px;
+    object-fit: contain;
 }
 
-.login-header small {
+.tagline {
     font-size: 13px;
-    font-weight: 600;
-    opacity: 0.9;
+    margin-bottom: 28px;
 }
 
-/* Phần form */
-.login-body {
-    padding: 32px 28px;
-}
-
-.login-body .form-label {
-    margin-bottom: 8px;
-    color: #334155;
-    font-size: 14px;
+.login-title {
+    font-size: 20px;
     font-weight: 700;
-}
-
-.login-body .input-group-text {
-    background-color: #f1f5f9;
-    border-color: #cbd5e1;
-    color: #64748b;
-}
-
-.login-body .form-control {
-    padding: 10px 14px;
-    border-color: #cbd5e1;
-    color: #0f172a;
-    font-weight: 600;
-}
-
-.login-body .form-control:focus {
-    border-color: var(--active-gold);
-    box-shadow: 0 0 0 0.25rem rgba(245, 158, 11, 0.25);
-}
-
-.login-body .input-group:focus-within .input-group-text {
-    background-color: #fef3c7;
-    color: var(--active-gold-hover);
-    border-color: var(--active-gold);
-}
-
-/* Nút đăng nhập */
-.btn-gold-submit {
-    padding: 12px;
-    border: none !important;
-    border-radius: 8px;
-
-    background-color: var(--active-gold) !important;
-    color: #0f172a !important;
-
-    font-size: 15px;
-    font-weight: 800 !important;
+    margin-bottom: 4px;
     letter-spacing: 0.5px;
-
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
-    transition: all 0.2s ease;
 }
 
-.btn-gold-submit:hover {
-    background-color: var(--active-gold-hover) !important;
-    color: #ffffff !important;
-
-    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.25);
+.login-subtitle {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
-/* Hiển thị lỗi đăng nhập */
-.login-body .alert {
-    overflow-wrap: anywhere;
+/* --- FORM --- */
+.form-group {
+    margin-bottom: 20px;
 }
 
-/* Màn hình nhỏ */
-@media (max-width: 480px) {
-    body.login-page {
-        padding: 16px;
-    }
-
-    .login-body {
-        padding: 24px 20px;
-    }
-
-    .login-header {
-        padding: 28px 18px;
-    }
+.form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
 }
+
+.w-100 {
+    width: 100%;
+}
+
+.label-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.mb-0 { margin-bottom: 0; }
+
+.forgot-link {
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.forgot-link:hover {
+    color: var(--color-secondary);
+}
+
+/* Xử lý Input Mật khẩu chứa Icon Con mắt */
+.password-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-group .form-input {
+    padding-right: 40px; /* Chừa chỗ cho icon mắt */
+}
+
+.eye-btn {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+}
+
+.eye-btn:hover {
+    color: var(--color-primary);
+}
+
+/* --- Ghi nhớ & SSL --- */
+.form-actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.remember-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.remember-checkbox input[type="checkbox"] {
+    accent-color: var(--color-secondary); /* Đồng bộ màu xanh dương khi tick */
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* Nút bấm block */
+.btn-full {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.login-logo {
+    height: 45px; /* Tăng kích thước để logo to, rõ ràng hơn */
+    object-fit: contain;
+}
+
+/* --- TEXT LOGO --- */
+.text-logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Hộp vuông màu xanh chứa icon */
+.logo-icon-box {
+    background-color: var(--color-primary); /* Màu xanh đậm của hệ thống */
+    color: #FFFFFF;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 18px;

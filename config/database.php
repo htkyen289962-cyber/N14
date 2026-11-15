@@ -1,6 +1,6 @@
 <?php
 $host = 'localhost';
-$dbname = 'he_thong_quan_ly_san_xuat'; 
+$dbname = 'htql_sanxuat'; 
 $username = 'root';               
 $password = '';                   
 

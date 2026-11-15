@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 27, 2026 at 05:26 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- Generation Time: Nov 15, 2026 at 02:46 PM
+-- Server version: 10.11.16-MariaDB
+-- PHP Version: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `he_thong_quan_ly_san_xuat`
+-- Database: `htql_sanxuat`
 --
 
 -- --------------------------------------------------------
@@ -366,19 +366,20 @@ CREATE TABLE `nguoi_dung` (
   `so_dien_thoai` varchar(15) DEFAULT NULL,
   `trang_thai` varchar(30) NOT NULL DEFAULT 'Hoat dong',
   `ngay_tao` datetime NOT NULL DEFAULT current_timestamp(),
-  `ma_vai_tro` varchar(20) NOT NULL
+  `ma_vai_tro` varchar(20) NOT NULL,
+  `anh_dai_dien` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `nguoi_dung`
 --
 
-INSERT INTO `nguoi_dung` (`ma_nguoi_dung`, `ten_dang_nhap`, `mat_khau`, `ho_ten`, `so_dien_thoai`, `trang_thai`, `ngay_tao`, `ma_vai_tro`) VALUES
-('ND001', 'b2404931', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Hà Thị Kiều Yến', '0901000001', 'Hoat dong', '2026-10-01 08:00:00', 'VT01'),
-('ND002', 'b2404930', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Nguyễn Ngọc Thảo Vy', '0901000002', 'Hoat dong', '2026-10-01 08:10:00', 'VT02'),
-('ND003', 'minhkhang', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Phạm Minh Khang', '0901000003', 'Hoat dong', '2026-10-02 08:00:00', 'VT03'),
-('ND004', 'quocbao', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Trần Quốc Bảo', '0901000004', 'Hoat dong', '2026-10-02 08:15:00', 'VT04'),
-('ND005', 'thimai', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Lê Thị Mai', '0901000005', 'Hoat dong', '2026-10-03 08:30:00', 'VT04');
+INSERT INTO `nguoi_dung` (`ma_nguoi_dung`, `ten_dang_nhap`, `mat_khau`, `ho_ten`, `so_dien_thoai`, `trang_thai`, `ngay_tao`, `ma_vai_tro`, `anh_dai_dien`) VALUES
+('ND001', 'b2404931', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Hà Thị Kiều Yến', '0901000001', 'Hoat dong', '2026-10-01 08:00:00', 'VT01', 'avatar_ND001_1794749621.jpg'),
+('ND002', 'b2404930', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Nguyễn Ngọc Thảo Vy', '0000000003', 'Hoat dong', '2026-11-15 20:13:22', 'VT02', NULL),
+('ND003', 'minhkhang', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Phạm Minh Khang', '0901000003', 'Hoat dong', '2026-10-02 08:00:00', 'VT03', NULL),
+('ND004', 'quocbao', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Trần Quốc Bảo', '0901000004', 'Hoat dong', '2026-10-02 08:15:00', 'VT04', NULL),
+('ND005', 'thimai', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Lê Thị Mai', '0901000005', 'Hoat dong', '2026-10-03 08:30:00', 'VT04', NULL);
 
 -- --------------------------------------------------------
 
