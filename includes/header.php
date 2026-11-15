@@ -12,54 +12,54 @@ $user_avatar = $_SESSION['anh_dai_dien'] ?? '';
 
 // Lấy đường dẫn hiện tại để so sánh (active menu)
 $current_url = basename($_SERVER['REQUEST_URI']);
-// Nếu đang ở thư mục gốc của phân quyền (chưa có tên file), mặc định là index.php
 if (empty($current_url) || strpos($current_url, '?') !== false || is_dir($current_url)) {
     $current_url = 'index.php';
 }
 
-// Cấu hình menu động theo từng vai trò (Bao gồm Tên chức năng và Đường dẫn file)
+// Cấu hình menu động theo từng vai trò
+// LƯU Ý SỬA LỖI: Thêm "../$role/" vào trước tên file để đảm bảo link luôn trỏ về đúng thư mục của vai trò hiện tại
 $menu_items = [];
 switch ($role) {
     case 'admin':
         $menu_items = [
-            'Tổng quan' => 'index.php',
-            'Vật tư' => 'vattu.php',
-            'Định mức (BOM)' => 'bom.php',
-            'Lệnh SX' => 'lenhsx.php',
-            'Tiến độ' => 'tiendo.php',
-            'Kho' => 'kho.php',
-            'Báo cáo' => 'baocao.php',
-            'Quản trị' => 'quantri.php'
+            'Tổng quan' => "../$role/index.php",
+            'Vật tư' => "../$role/vattu.php",
+            'Định mức (BOM)' => "../$role/bom.php",
+            'Lệnh SX' => "../$role/lenhsx.php",
+            'Tiến độ' => "../$role/tiendo.php",
+            'Kho' => "../$role/kho.php",
+            'Báo cáo' => "../$role/baocao.php",
+            'Quản trị' => "../$role/quantri.php"
         ];
         break;
     case 'quandoc':
         $menu_items = [
-            'Tổng quan' => 'index.php',
-            'Vật tư' => 'vattu.php',
-            'Tra cứu BOM' => 'tracuubom.php',
-            'Lệnh SX' => 'lenhsx.php',
-            'Tiến độ' => 'tiendo.php',
-            'Kho' => 'kho.php',
-            'Báo cáo' => 'baocao.php'
+            'Tổng quan' => "../$role/index.php",
+            'Vật tư' => "../$role/vattu.php",
+            'Tra cứu BOM' => "../$role/tracuubom.php",
+            'Lệnh SX' => "../$role/lenhsx.php",
+            'Tiến độ' => "../$role/tiendo.php",
+            'Kho' => "../$role/kho.php",
+            'Báo cáo' => "../$role/baocao.php"
         ];
         break;
     case 'kehoach':
         $menu_items = [
-            'Tổng quan' => 'index.php',
-            'Vật tư' => 'vattu.php',
-            'Định mức' => 'dinhmuc.php',
-            'Tra cứu SX' => 'tracuusx.php',
-            'Báo cáo' => 'baocao.php'
+            'Tổng quan' => "../$role/index.php",
+            'Vật tư' => "../$role/vattu.php",
+            'Định mức' => "../$role/dinhmuc.php",
+            'Tra cứu SX' => "../$role/tracuusx.php",
+            'Báo cáo' => "../$role/baocao.php"
         ];
         break;
     case 'congnhan':
         $menu_items = [
-            'Tổng quan' => 'index.php',
-            'Tra cứu vật tư' => 'tracuuvt.php',
-            'Tra cứu BOM' => 'tracuubom.php',
-            'Lệnh SX' => 'lenhsx.php',
-            'Cập nhật tiến độ' => 'capnhattiendo.php',
-            'Lịch sử' => 'lichsu.php'
+            'Tổng quan' => "../$role/index.php",
+            'Tra cứu vật tư' => "../$role/tracuuvt.php",
+            'Tra cứu BOM' => "../$role/tracuubom.php",
+            'Lệnh SX' => "../$role/lenhsx.php",
+            'Cập nhật tiến độ' => "../$role/capnhattiendo.php",
+            'Lịch sử' => "../$role/lichsu.php"
         ];
         break;
 }
@@ -79,8 +79,10 @@ switch ($role) {
                 <ul>
                     <?php foreach ($menu_items as $name => $link): ?>
                         <?php 
-                            // Kiểm tra nếu link của menu khớp với trang hiện tại thì gán class 'active'
-                            $active_class = ($current_url == $link) ? 'active' : ''; 
+                            // Lấy tên file thực tế từ link (ví dụ: từ "../admin/index.php" lấy ra "index.php")
+                            $file_name_from_link = basename($link);
+                            // So sánh tên file với trang hiện tại để gán class active
+                            $active_class = ($current_url == $file_name_from_link) ? 'active' : ''; 
                         ?>
                         <li>
                             <a href="<?= htmlspecialchars($link) ?>" class="<?= $active_class ?>">
