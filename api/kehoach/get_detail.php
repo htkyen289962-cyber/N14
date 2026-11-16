@@ -7,14 +7,12 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc' || !isset
     exit;
 }
 
-require_once '../../auth/config/database.php';
+require_once '../../config/database.php'; 
 $ma_ke_hoach = $_GET['ma_ke_hoach'];
 
 try {
-    $pdo = new PDO("mysql:host=$db_host;dbname=$db_name;charset=utf8", $db_user, $db_pass);
-    
-    // 1. Thông tin chung kế hoạch
-    $stmtInfo = $pdo->prepare("
+    // Dùng $conn
+    $stmtInfo = $conn->prepare("
         SELECT kh.*, nd.ho_ten as ten_nguoi_lap, ycsx.muc_dich
         FROM ke_hoach_san_xuat kh
         JOIN nguoi_dung nd ON kh.nguoi_lap = nd.ma_nguoi_dung
@@ -24,8 +22,7 @@ try {
     $stmtInfo->execute([$ma_ke_hoach]);
     $info = $stmtInfo->fetch(PDO::FETCH_ASSOC);
 
-    // 2. Danh sách sản phẩm trong kế hoạch
-    $stmtSp = $pdo->prepare("
+    $stmtSp = $conn->prepare("
         SELECT ct.ma_sp, sp.ten_sp, sp.don_vi_tinh, ct.ma_bom, ct.so_luong_du_kien
         FROM chi_tiet_ke_hoach_san_xuat ct
         JOIN san_pham sp ON ct.ma_sp = sp.ma_sp
@@ -34,8 +31,7 @@ try {
     $stmtSp->execute([$ma_ke_hoach]);
     $products = $stmtSp->fetchAll(PDO::FETCH_ASSOC);
 
-    // 3. Tính toán tổng vật tư cần thiết dựa trên BOM và so sánh Tồn kho (Group by vật tư)
-    $stmtVt = $pdo->prepare("
+    $stmtVt = $conn->prepare("
         SELECT 
             vt.ma_vat_tu, vt.ten_vat_tu, vt.don_vi_tinh,
             SUM(ctkh.so_luong_du_kien * ctb.dinh_luong) as so_luong_can,
@@ -49,12 +45,7 @@ try {
     $stmtVt->execute([$ma_ke_hoach]);
     $materials = $stmtVt->fetchAll(PDO::FETCH_ASSOC);
 
-    echo json_encode([
-        'success' => true,
-        'info' => $info,
-        'products' => $products,
-        'materials' => $materials
-    ]);
+    echo json_encode(['success' => true, 'info' => $info, 'products' => $products, 'materials' => $materials]);
 } catch (PDOException $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

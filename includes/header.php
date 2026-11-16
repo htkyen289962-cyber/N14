@@ -10,6 +10,22 @@ $user_id = $_SESSION['user_id'] ?? 'NV-000';
 $user_name = $_SESSION['ten_nguoi_dung'] ?? 'Người dùng hệ thống';
 $user_avatar = $_SESSION['anh_dai_dien'] ?? '';
 
+if (empty($user_avatar) &&$user_id !== 'NV-000') {
+    require_once '../config/database.php'; 
+    try {
+        // Dùng luôn biến $conn đã được tạo sẵn trong database.php
+        $stmt =$conn->prepare("SELECT anh_dai_dien FROM nguoi_dung WHERE ma_nguoi_dung = ?");
+        $stmt->execute([$user_id]);
+        $avatar_db =$stmt->fetchColumn();
+        if ($avatar_db) {
+            $user_avatar =$avatar_db;
+            $_SESSION['anh_dai_dien'] =$user_avatar; 
+        }
+    } catch (Exception $e) {
+        // Bỏ qua lỗi
+    }
+}
+
 // Lấy đường dẫn hiện tại để so sánh (active menu)
 $current_url = basename($_SERVER['REQUEST_URI']);
 if (empty($current_url) || strpos($current_url, '?') !== false || is_dir($current_url)) {
