@@ -2,49 +2,79 @@
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
+// 1. Cho phép cả Quản đốc và NV Kế hoạch truy cập file này
+if (!isset($_SESSION['vai_tro']) || !in_array($_SESSION['vai_tro'], ['quandoc', 'kehoach'])) {
     echo json_encode(['success' => false, 'message' => 'Không có quyền truy cập']);
     exit;
 }
 
 require_once '../../config/database.php'; 
 $data = json_decode(file_get_contents("php://input"), true);
-
-$ma_ke_hoach = $data['ma_ke_hoach'] ?? '';
 $action = $data['action'] ?? '';
-$ly_do = $data['ly_do'] ?? '';
-$nguoi_xu_ly = $_SESSION['user_id'];
-
-if (empty($ma_ke_hoach) || !in_array($action, ['duyet', 'tuchoi'])) {
-    echo json_encode(['success' => false, 'message' => 'Dữ liệu không hợp lệ']);
-    exit;
-}
-if ($action === 'tuchoi' && trim($ly_do) === '') {
-    echo json_encode(['success' => false, 'message' => 'Vui lòng nhập lý do từ chối']);
-    exit;
-}
+$user_id = $_SESSION['user_id'];
 
 try {
-    // Dùng $conn
-    $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ?");
-    $stmtCheck->execute([$ma_ke_hoach]);
-    if ($stmtCheck->fetchColumn() !== 'Chờ duyệt') { // <-- Đổi thành có dấu
-        echo json_encode(['success' => false, 'message' => 'Kế hoạch đã được xử lý.']);
-        exit;
+    // LẬP KẾ HOẠCH MỚI (DÀNH CHO NHÂN VIÊN KẾ HOẠCH)
+    if ($action === 'add') {
+        if ($_SESSION['vai_tro'] !== 'kehoach') {
+            echo json_encode(['success' => false, 'message' => 'Chỉ Nhân viên kế hoạch mới được phép tạo kế hoạch']); exit;
+        }
+
+        $conn->beginTransaction();
+        
+        // Tự động sinh mã KHSX
+        $maxId = $conn->query("SELECT MAX(CAST(SUBSTRING(ma_ke_hoach, 5) AS UNSIGNED)) FROM ke_hoach_san_xuat WHERE ma_ke_hoach LIKE 'KHSX%'")->fetchColumn();
+        $ma_kh = 'KHSX' . str_pad(($maxId ? $maxId + 1 : 1), 3, '0', STR_PAD_LEFT);
+
+        $stmt = $conn->prepare("INSERT INTO ke_hoach_san_xuat (ma_ke_hoach, ma_yeu_cau, nguoi_lap, thoi_gian_du_kien, ghi_chu, trang_thai) VALUES (?, ?, ?, ?, ?, 'Chờ duyệt')");
+        $stmt->execute([$ma_kh, $data['ma_yeu_cau'], $user_id, $data['thoi_gian_du_kien'], $data['ghi_chu']]);
+
+        $stmtCT = $conn->prepare("INSERT INTO chi_tiet_ke_hoach_san_xuat (ma_ke_hoach, ma_sp, ma_bom, so_luong_du_kien) VALUES (?, ?, ?, ?)");
+        foreach ($data['items'] as $it) {
+            $stmtCT->execute([$ma_kh, $it['ma_sp'], $it['ma_bom'], $it['so_luong']]);
+        }
+
+        $conn->commit();
+        echo json_encode(['success' => true, 'message' => "Đã lập kế hoạch sản xuất: $ma_kh thành công!"]);
+    }
+    
+    // DUYỆT / TỪ CHỐI KẾ HOẠCH (DÀNH CHO QUẢN ĐỐC)
+    elseif (in_array($action, ['duyet', 'tuchoi'])) {
+        if ($_SESSION['vai_tro'] !== 'quandoc') {
+            echo json_encode(['success' => false, 'message' => 'Chỉ Quản đốc mới được phép duyệt/từ chối kế hoạch']); exit;
+        }
+
+        $ma_ke_hoach = $data['ma_ke_hoach'] ?? '';
+        $ly_do = $data['ly_do'] ?? '';
+
+        if (empty($ma_ke_hoach)) {
+            echo json_encode(['success' => false, 'message' => 'Dữ liệu không hợp lệ']); exit;
+        }
+        if ($action === 'tuchoi' && trim($ly_do) === '') {
+            echo json_encode(['success' => false, 'message' => 'Vui lòng nhập lý do từ chối']); exit;
+        }
+
+        $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ?");
+        $stmtCheck->execute([$ma_ke_hoach]);
+        if ($stmtCheck->fetchColumn() !== 'Chờ duyệt') {
+            echo json_encode(['success' => false, 'message' => 'Kế hoạch đã được xử lý.']); exit;
+        }
+
+        $trang_thai = ($action === 'duyet') ? 'Đã duyệt' : 'Từ chối';
+        $thoi_gian = date('Y-m-d H:i:s');
+
+        $stmtUpdate = $conn->prepare("
+            UPDATE ke_hoach_san_xuat 
+            SET trang_thai = ?, nguoi_xu_ly = ?, thoi_gian_xu_ly = ?, ly_do_tu_choi = ? 
+            WHERE ma_ke_hoach = ?
+        ");
+        $stmtUpdate->execute([$trang_thai, $user_id, $thoi_gian, $ly_do, $ma_ke_hoach]);
+
+        echo json_encode(['success' => true, 'message' => 'Xử lý kế hoạch thành công']);
     }
 
-    $trang_thai = ($action === 'duyet') ? 'Đã duyệt' : 'Từ chối'; // <-- Đổi thành có dấu
-    $thoi_gian = date('Y-m-d H:i:s');
-
-    $stmtUpdate = $conn->prepare("
-        UPDATE ke_hoach_san_xuat 
-        SET trang_thai = ?, nguoi_xu_ly = ?, thoi_gian_xu_ly = ?, ly_do_tu_choi = ? 
-        WHERE ma_ke_hoach = ?
-    ");
-    $stmtUpdate->execute([$trang_thai, $nguoi_xu_ly, $thoi_gian, $ly_do, $ma_ke_hoach]);
-
-    echo json_encode(['success' => true, 'message' => 'Xử lý thành công']);
-} catch (PDOException $e) {
+} catch (Exception $e) {
+    if ($conn->inTransaction()) $conn->rollBack();
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 ?>
