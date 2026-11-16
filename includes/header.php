@@ -10,29 +10,35 @@ $user_id = $_SESSION['user_id'] ?? 'NV-000';
 $user_name = $_SESSION['ten_nguoi_dung'] ?? 'Người dùng hệ thống';
 $user_avatar = $_SESSION['anh_dai_dien'] ?? '';
 
-if (empty($user_avatar) &&$user_id !== 'NV-000') {
+if (empty($user_avatar) && $user_id !== 'NV-000') {
     require_once '../config/database.php'; 
     try {
-        // Dùng luôn biến $conn đã được tạo sẵn trong database.php
-        $stmt =$conn->prepare("SELECT anh_dai_dien FROM nguoi_dung WHERE ma_nguoi_dung = ?");
+        $sys_host = $db_host ?? $servername ?? $host ?? '127.0.0.1';
+        $sys_db   = $db_name ?? $dbname ?? $database ?? 'htql_sanxuat';
+        $sys_user = $db_user ?? $username ?? $user ?? 'root';
+        $sys_pass = $db_pass ?? $password ?? $pass ?? '';
+
+        if (!isset($conn)) {
+            $conn = new PDO("mysql:host=$sys_host;dbname=$sys_db;charset=utf8", $sys_user, $sys_pass);
+        }
+
+        $stmt = $conn->prepare("SELECT anh_dai_dien FROM nguoi_dung WHERE ma_nguoi_dung = ?");
         $stmt->execute([$user_id]);
-        $avatar_db =$stmt->fetchColumn();
+        $avatar_db = $stmt->fetchColumn();
         if ($avatar_db) {
-            $user_avatar =$avatar_db;
-            $_SESSION['anh_dai_dien'] =$user_avatar; 
+            $user_avatar = $avatar_db;
+            $_SESSION['anh_dai_dien'] = $user_avatar; 
         }
     } catch (Exception $e) {
         // Bỏ qua lỗi
     }
 }
 
-// Lấy đường dẫn hiện tại để so sánh (active menu)
 $current_url = basename($_SERVER['REQUEST_URI']);
 if (empty($current_url) || strpos($current_url, '?') !== false || is_dir($current_url)) {
     $current_url = 'index.php';
 }
 
-// Cấu hình menu động theo từng vai trò
 $menu_items = [];
 switch ($role) {
     case 'admin':
@@ -91,8 +97,6 @@ switch ($role) {
 }
 ?>
 
-
-
 <header class="main-header">
     <div class="header-top">
         <div class="header-left">
@@ -141,7 +145,7 @@ switch ($role) {
         <div class="header-right">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" placeholder="Tìm kiếm...">
+                <input type="text" id="globalSearchInput" placeholder="Tìm kiếm nhanh...">
             </div>
             
             <div class="profile-dropdown-wrapper">
@@ -174,52 +178,59 @@ document.addEventListener('DOMContentLoaded', function() {
     const avatarBtn = document.getElementById('avatarBtn');
     const profileDropdown = document.getElementById('profileDropdown');
     const dropBtns = document.querySelectorAll('.nav-dropbtn');
+    const globalSearch = document.getElementById('globalSearchInput');
 
-    // Xử lý click cho dropdown của menu cấp độ 2
+    // Logic tìm kiếm toàn cục
+    if (globalSearch) {
+        globalSearch.addEventListener('input', function(e) {
+            let keyword = e.target.value.toLowerCase();
+            
+            // Tìm ô input tìm kiếm cục bộ của trang hiện tại (nếu có)
+            let localSearch = document.getElementById('searchInput') || document.getElementById('search');
+            
+            if (localSearch) {
+                // Nếu trang hiện tại có bảng và ô tìm kiếm cục bộ, đồng bộ giá trị và kích hoạt lọc
+                localSearch.value = keyword;
+                
+                // Kích hoạt sự kiện input/change để các hàm JS cục bộ (như renderTable) tự chạy
+                let event = new Event('input', { bubbles: true });
+                localSearch.dispatchEvent(event);
+                
+                // Nếu trang dùng hàm onkeyup, kích hoạt thêm
+                let keyEvent = new KeyboardEvent('keyup', { bubbles: true });
+                localSearch.dispatchEvent(keyEvent);
+            }
+        });
+    }
+
     dropBtns.forEach(btn => {
         btn.addEventListener('click', function(e) {
             e.stopPropagation();
             const dropdownMenu = this.nextElementSibling;
-            
-            // Đóng tất cả các menu xổ xuống khác đang mở
             document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
-                if (menu !== dropdownMenu) {
-                    menu.classList.remove('show');
-                }
+                if (menu !== dropdownMenu) menu.classList.remove('show');
             });
-            
-            // Bật/tắt menu hiện tại
             dropdownMenu.classList.toggle('show');
-            // Đóng menu profile nếu đang mở
             if (profileDropdown && profileDropdown.classList.contains('show')) {
                 profileDropdown.classList.remove('show');
             }
         });
     });
 
-    // Xử lý click cho Avatar Profile
     if (avatarBtn && profileDropdown) {
         avatarBtn.addEventListener('click', function(e) {
             e.stopPropagation(); 
             profileDropdown.classList.toggle('show');
-            
-            // Đóng tất cả các menu điều hướng đang mở
-            document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
-                menu.classList.remove('show');
-            });
+            document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => menu.classList.remove('show'));
         });
     }
 
-    // Đóng tất cả menu khi click ra ngoài
     document.addEventListener('click', function(e) {
         if (profileDropdown && !profileDropdown.contains(e.target) && !avatarBtn.contains(e.target)) {
             profileDropdown.classList.remove('show');
         }
-        
         document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
-            if (!menu.parentElement.contains(e.target)) {
-                menu.classList.remove('show');
-            }
+            if (!menu.parentElement.contains(e.target)) menu.classList.remove('show');
         });
     });
 });

@@ -1,11 +1,8 @@
 <?php
-// Gọi session để kiểm tra đăng nhập
-require_once '../config/session.php';
-
-// Kiểm tra bảo mật: Nếu chưa có session user_id thì đẩy về lại trang login
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
+session_start();
+if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
+    header("Location: ../index.php");
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -13,41 +10,90 @@ if (!isset($_SESSION['user_id'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tổng quan hệ thống - MFGFlow</title>
-    
-    <!-- Import FontAwesome cho các icon trên Header -->
+    <title>Tổng quan - Quản đốc</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Import CSS chung -->
-    <link rel="stylesheet" href="../assets/css/style.css?v=<?php echo time(); ?>">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- NHÚNG HEADER DÙNG CHUNG (Tự động đổi menu theo vai trò) -->
-    <?php include '../includes/header.php'; ?>
+<?php include '../includes/header.php'; ?>
 
-    <!-- KHU VỰC NỘI DUNG CHÍNH CỦA TRANG (MAIN CONTENT) -->
-    <main style="padding: 24px; max-width: 1440px; margin: 0 auto;">
-        
-        <!-- Khối card chứa nội dung -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">TỔNG QUAN</h2>
-            </div>
-            
-            <div class="card-body" style="min-height: 500px; display: flex; align-items: center; justify-content: center; background-color: #F8FAFC; border: 2px dashed #CBD5E1; border-radius: 4px; margin: 24px;">
-                
-                <div style="text-align: center;">
-                    <i class="fa-solid fa-chart-line text-muted" style="font-size: 40px; margin-bottom: 16px;"></i>
-                    <h3 class="text-primary" style="margin-bottom: 8px;">Xin chào, <?php echo $_SESSION['ten_nguoi_dung']; ?>!</h3>
-                    <p class="text-muted" style="font-size: 14px;">Bạn đang đăng nhập với vai trò: <strong><?php echo $_SESSION['vai_tro_name']; ?></strong></p>
-                    <p class="text-muted" style="font-size: 13px; margin-top: 16px;">(Khu vực này dùng để tự code các biểu đồ, thống kê, bảng dữ liệu...)</p>
+<div class="page-container">
+    <h2 class="card-title" style="margin-bottom: 20px;">Tổng quan Sản xuất</h2>
+
+    <!-- Thống kê tổng quan (Nhấn vào card để chuyển trang) -->
+    <div class="dashboard-stats">
+        <a href="tiepnhankh.php" class="stat-card">
+            <div class="stat-title">Kế hoạch chờ</div>
+            <div class="stat-value" id="st_kh">0</div>
+        </a>
+        <a href="lenhsx.php" class="stat-card">
+            <div class="stat-title">Tổng Lệnh SX</div>
+            <div class="stat-value" id="st_lenh">0</div>
+        </a>
+        <a href="lenhsx.php" class="stat-card">
+            <div class="stat-title">Lệnh đang chạy</div>
+            <div class="stat-value" id="st_lenh_dang">0</div>
+        </a>
+        <a href="lenhsx.php" class="stat-card">
+            <div class="stat-title">Lệnh hoàn thành</div>
+            <div class="stat-value" id="st_lenh_xong">0</div>
+        </a>
+        <a href="tiendo.php" class="stat-card">
+            <div class="stat-title">Tổng SL Đạt</div>
+            <div class="stat-value" id="st_dat">0</div>
+        </a>
+        <a href="tiendo.php" class="stat-card">
+            <div class="stat-title">Tổng Phế phẩm</div>
+            <div class="stat-value" id="st_loi" style="color: var(--color-tertiary);">0</div>
+        </a>
+    </div>
+
+    <!-- Bố cục 2 cột -->
+    <div class="dashboard-grid">
+        <!-- Cột trái (Biểu đồ & Danh sách) -->
+        <div class="dashboard-left">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Sản lượng 7 ngày gần nhất</h3></div>
+                <div class="card-body">
+                    <canvas id="yieldChart" style="max-height: 300px; width: 100%;"></canvas>
                 </div>
+            </div>
 
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Lệnh SX Đang thực hiện</h3></div>
+                <div class="card-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Mã Lệnh</th><th>Sản phẩm</th><th style="text-align:right">Chỉ tiêu</th><th style="text-align:right">Đã đạt</th><th>Hạn Đăng ký</th></tr></thead>
+                            <tbody id="v_active_orders"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
-    </main>
+        <!-- Cột phải (Cảnh báo & Hoạt động) -->
+        <div class="dashboard-right">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title" style="color: var(--color-tertiary);">Cần chú ý</h3></div>
+                <div class="card-body alert-box" id="v_alerts">
+                    <!-- JS Render Alerts -->
+                </div>
+            </div>
 
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Hoạt động gần đây</h3></div>
+                <div class="card-body activity-box" id="v_activities">
+                    <!-- JS Render Activities -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/dashboard_quandoc.js"></script>
 </body>
 </html>
