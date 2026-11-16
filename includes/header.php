@@ -17,7 +17,6 @@ if (empty($current_url) || strpos($current_url, '?') !== false || is_dir($curren
 }
 
 // Cấu hình menu động theo từng vai trò
-// LƯU Ý SỬA LỖI: Thêm "../$role/" vào trước tên file để đảm bảo link luôn trỏ về đúng thư mục của vai trò hiện tại
 $menu_items = [];
 switch ($role) {
     case 'admin':
@@ -35,21 +34,32 @@ switch ($role) {
     case 'quandoc':
         $menu_items = [
             'Tổng quan' => "../$role/index.php",
-            'Vật tư' => "../$role/vattu.php",
+            'Tiếp nhận kế hoạch' => "../$role/tiepnhankh.php",
+            'Quản lý vật tư' => "../$role/vattu.php",
             'Tra cứu BOM' => "../$role/tracuubom.php",
-            'Lệnh SX' => "../$role/lenhsx.php",
-            'Tiến độ' => "../$role/tiendo.php",
-            'Kho' => "../$role/kho.php",
-            'Báo cáo' => "../$role/baocao.php"
+            'Quản lý lệnh sản xuất' => "../$role/lenhsx.php",
+            'Tiến độ & Sản lượng' => "../$role/tiendo.php",
+            'Quản lý kho' => [
+                'Phiếu xuất kho vật tư' => "../$role/phieuxuat.php",
+                'Phiếu nhập kho thành phẩm' => "../$role/phieunhap.php",
+                'Tồn kho & Kiểm kê' => "../$role/tonkho.php"
+            ],
+            'Báo cáo thống kê' => "../$role/baocao.php"
         ];
         break;
     case 'kehoach':
         $menu_items = [
             'Tổng quan' => "../$role/index.php",
-            'Vật tư' => "../$role/vattu.php",
-            'Định mức' => "../$role/dinhmuc.php",
-            'Tra cứu SX' => "../$role/tracuusx.php",
-            'Báo cáo' => "../$role/baocao.php"
+            'Tiếp nhận yêu cầu' => "../$role/tiepnhanyc.php",
+            'Lập kế hoạch sản xuất' => "../$role/lapkehoach.php",
+            'Quản lý vật tư' => "../$role/vattu.php",
+            'Quản lý định mức BOM' => "../$role/dinhmuc.php",
+            'Tra cứu hoạt động sản xuất' => [
+                'Tra cứu lệnh sản xuất' => "../$role/tracuulenh.php",
+                'Tra cứu tiến độ & sản lượng' => "../$role/tracuutiendo.php",
+                'Tra cứu phiếu xuất/nhập kho' => "../$role/tracuukho.php"
+            ],
+            'Báo cáo thống kê' => "../$role/baocao.php"
         ];
         break;
     case 'congnhan':
@@ -65,11 +75,12 @@ switch ($role) {
 }
 ?>
 
+
+
 <header class="main-header">
     <div class="header-top">
         <div class="header-left">
             <div class="text-logo-wrapper logo-header">
-                <span class="logo-icon-box"><i class="fa-solid fa-robot"></i></span>
                 <span class="logo-text-brand">MFGFlow</span>
             </div>
 
@@ -78,17 +89,34 @@ switch ($role) {
             <nav class="header-nav">
                 <ul>
                     <?php foreach ($menu_items as $name => $link): ?>
-                        <?php 
-                            // Lấy tên file thực tế từ link (ví dụ: từ "../admin/index.php" lấy ra "index.php")
-                            $file_name_from_link = basename($link);
-                            // So sánh tên file với trang hiện tại để gán class active
-                            $active_class = ($current_url == $file_name_from_link) ? 'active' : ''; 
-                        ?>
-                        <li>
-                            <a href="<?= htmlspecialchars($link) ?>" class="<?= $active_class ?>">
-                                <?= htmlspecialchars($name) ?>
-                            </a>
-                        </li>
+                        <?php if (is_array($link)): ?>
+                            <li class="nav-dropdown">
+                                <a class="nav-dropbtn <?= in_array($current_url, array_map('basename', $link)) ? 'active' : '' ?>">
+                                    <?= htmlspecialchars($name) ?> <i class="fa-solid fa-angle-down" style="font-size: 0.8em;"></i>
+                                </a>
+                                <div class="nav-dropdown-menu">
+                                    <?php foreach ($link as $sub_name => $sub_link): ?>
+                                        <?php 
+                                            $file_name_from_link = basename($sub_link);
+                                            $active_class = ($current_url == $file_name_from_link) ? 'active' : ''; 
+                                        ?>
+                                        <a href="<?= htmlspecialchars($sub_link) ?>" class="<?= $active_class ?>">
+                                            <?= htmlspecialchars($sub_name) ?>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </li>
+                        <?php else: ?>
+                            <?php 
+                                $file_name_from_link = basename($link);
+                                $active_class = ($current_url == $file_name_from_link) ? 'active' : ''; 
+                            ?>
+                            <li>
+                                <a href="<?= htmlspecialchars($link) ?>" class="<?= $active_class ?>">
+                                    <?= htmlspecialchars($name) ?>
+                                </a>
+                            </li>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </ul>
             </nav>
@@ -129,18 +157,54 @@ switch ($role) {
 document.addEventListener('DOMContentLoaded', function() {
     const avatarBtn = document.getElementById('avatarBtn');
     const profileDropdown = document.getElementById('profileDropdown');
+    const dropBtns = document.querySelectorAll('.nav-dropbtn');
 
+    // Xử lý click cho dropdown của menu cấp độ 2
+    dropBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dropdownMenu = this.nextElementSibling;
+            
+            // Đóng tất cả các menu xổ xuống khác đang mở
+            document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
+                if (menu !== dropdownMenu) {
+                    menu.classList.remove('show');
+                }
+            });
+            
+            // Bật/tắt menu hiện tại
+            dropdownMenu.classList.toggle('show');
+            // Đóng menu profile nếu đang mở
+            if (profileDropdown && profileDropdown.classList.contains('show')) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+    });
+
+    // Xử lý click cho Avatar Profile
     if (avatarBtn && profileDropdown) {
         avatarBtn.addEventListener('click', function(e) {
             e.stopPropagation(); 
             profileDropdown.classList.toggle('show');
-        });
-
-        document.addEventListener('click', function(e) {
-            if (!profileDropdown.contains(e.target) && !avatarBtn.contains(e.target)) {
-                profileDropdown.classList.remove('show');
-            }
+            
+            // Đóng tất cả các menu điều hướng đang mở
+            document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
+                menu.classList.remove('show');
+            });
         });
     }
+
+    // Đóng tất cả menu khi click ra ngoài
+    document.addEventListener('click', function(e) {
+        if (profileDropdown && !profileDropdown.contains(e.target) && !avatarBtn.contains(e.target)) {
+            profileDropdown.classList.remove('show');
+        }
+        
+        document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
+            if (!menu.parentElement.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        });
+    });
 });
 </script>

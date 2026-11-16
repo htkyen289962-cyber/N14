@@ -570,3 +570,66 @@ body {
 .profile-links a.logout-link:hover {
     background-color: #FFF5F5;
 }
+
+.nav-dropdown {
+    position: relative;
+    height: 100%;
+}
+
+.nav-dropbtn {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Hộp menu xổ xuống */
+.nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 240px;
+    background-color: var(--bg-surface); /* Nền trắng đồng bộ card */
+    border: 1px solid var(--border-color); /* Viền xám nhạt */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Đổ bóng nhẹ tạo chiều sâu */
+    border-radius: 4px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.nav-dropdown-menu.show {
+    display: block;
+}
+
+/* Ghi đè style của header-nav a cho các item bên trong dropdown */
+.header-nav .nav-dropdown-menu a {
+    display: block;
+    padding: 12px 16px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    height: auto;
+    border-bottom: 1px solid #F1F5F9; /* Viền ngăn cách rất mờ giữa các sub-menu */
+    transition: all 0.2s ease-in-out;
+}
+
+.header-nav .nav-dropdown-menu a:last-child {
+    border-bottom: none;
+}
+
+/* Trạng thái Hover và Active bên trong Dropdown */
+.header-nav .nav-dropdown-menu a:hover, 
+.header-nav .nav-dropdown-menu a.active {
+    background-color: #D8E2FF; /* Màu nền xanh nhạt */
+    color: var(--color-secondary); /* Chữ xanh dương đậm đồng bộ */
+    border-bottom: 1px solid #F1F5F9; /* Giữ nguyên viền phân cách, không gạch dưới dày */
+    padding-left: 20px; /* Thụt lề nhẹ tạo hiệu ứng chuyển động khi hover */
+}
+
+.header-nav .nav-dropdown-menu a:last-child:hover, 
+.header-nav .nav-dropdown-menu a:last-child.active {
+    border-bottom: none;
+}

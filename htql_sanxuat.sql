@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 15, 2026 at 02:46 PM
+-- Generation Time: Nov 16, 2026 at 01:03 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -75,6 +75,26 @@ INSERT INTO `chi_tiet_bom` (`dinh_luong`, `ma_vat_tu`, `ma_bom`) VALUES
 (3.000, 'VTU005', 'BOM002'),
 (8.000, 'VTU006', 'BOM001'),
 (12.000, 'VTU006', 'BOM002');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `chi_tiet_ke_hoach_san_xuat`
+--
+
+CREATE TABLE `chi_tiet_ke_hoach_san_xuat` (
+  `ma_ke_hoach` varchar(20) NOT NULL,
+  `ma_sp` varchar(20) NOT NULL,
+  `ma_bom` varchar(20) NOT NULL,
+  `so_luong_du_kien` decimal(15,3) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `chi_tiet_ke_hoach_san_xuat`
+--
+
+INSERT INTO `chi_tiet_ke_hoach_san_xuat` (`ma_ke_hoach`, `ma_sp`, `ma_bom`, `so_luong_du_kien`) VALUES
+('KHSX001', 'SP001', 'BOM001', 20.000);
 
 -- --------------------------------------------------------
 
@@ -248,6 +268,32 @@ INSERT INTO `chuc_nang` (`ma_cn`, `ten_cn`, `mota`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `ke_hoach_san_xuat`
+--
+
+CREATE TABLE `ke_hoach_san_xuat` (
+  `ma_ke_hoach` varchar(20) NOT NULL,
+  `ma_yeu_cau` varchar(20) NOT NULL,
+  `nguoi_lap` varchar(20) NOT NULL,
+  `ngay_lap` datetime NOT NULL DEFAULT current_timestamp(),
+  `thoi_gian_du_kien` date DEFAULT NULL,
+  `ghi_chu` text DEFAULT NULL,
+  `trang_thai` varchar(30) NOT NULL DEFAULT 'Cho duyet',
+  `nguoi_xu_ly` varchar(20) DEFAULT NULL,
+  `thoi_gian_xu_ly` datetime DEFAULT NULL,
+  `ly_do_tu_choi` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ke_hoach_san_xuat`
+--
+
+INSERT INTO `ke_hoach_san_xuat` (`ma_ke_hoach`, `ma_yeu_cau`, `nguoi_lap`, `ngay_lap`, `thoi_gian_du_kien`, `ghi_chu`, `trang_thai`, `nguoi_xu_ly`, `thoi_gian_xu_ly`, `ly_do_tu_choi`) VALUES
+('KHSX001', 'YC001', 'ND003', '2026-10-15 08:30:00', '2026-10-18', 'Kế hoạch sản xuất đợt 1', 'Cho duyet', NULL, NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `kho`
 --
 
@@ -376,7 +422,7 @@ CREATE TABLE `nguoi_dung` (
 
 INSERT INTO `nguoi_dung` (`ma_nguoi_dung`, `ten_dang_nhap`, `mat_khau`, `ho_ten`, `so_dien_thoai`, `trang_thai`, `ngay_tao`, `ma_vai_tro`, `anh_dai_dien`) VALUES
 ('ND001', 'b2404931', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Hà Thị Kiều Yến', '0901000001', 'Hoat dong', '2026-10-01 08:00:00', 'VT01', 'avatar_ND001_1794749621.jpg'),
-('ND002', 'b2404930', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Nguyễn Ngọc Thảo Vy', '0000000003', 'Hoat dong', '2026-11-15 20:13:22', 'VT02', NULL),
+('ND002', 'b2404930', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Nguyễn Ngọc Thảo Vy', '0000000003', 'Hoat dong', '2026-11-15 20:13:22', 'VT02', 'avatar_ND002_1794827161.jpg'),
 ('ND003', 'minhkhang', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Phạm Minh Khang', '0901000003', 'Hoat dong', '2026-10-02 08:00:00', 'VT03', NULL),
 ('ND004', 'quocbao', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Trần Quốc Bảo', '0901000004', 'Hoat dong', '2026-10-02 08:15:00', 'VT04', NULL),
 ('ND005', 'thimai', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Lê Thị Mai', '0901000005', 'Hoat dong', '2026-10-03 08:30:00', 'VT04', NULL);
@@ -680,6 +726,14 @@ ALTER TABLE `chi_tiet_bom`
   ADD KEY `fk_ct_bom_bom` (`ma_bom`);
 
 --
+-- Indexes for table `chi_tiet_ke_hoach_san_xuat`
+--
+ALTER TABLE `chi_tiet_ke_hoach_san_xuat`
+  ADD PRIMARY KEY (`ma_ke_hoach`,`ma_sp`),
+  ADD KEY `fk_ctkh_sp` (`ma_sp`),
+  ADD KEY `fk_ctkh_bom` (`ma_bom`);
+
+--
 -- Indexes for table `chi_tiet_lenh_san_xuat`
 --
 ALTER TABLE `chi_tiet_lenh_san_xuat`
@@ -726,6 +780,15 @@ ALTER TABLE `chi_tiet_phieu_yeu_cau_san_xuat`
 --
 ALTER TABLE `chuc_nang`
   ADD PRIMARY KEY (`ma_cn`);
+
+--
+-- Indexes for table `ke_hoach_san_xuat`
+--
+ALTER TABLE `ke_hoach_san_xuat`
+  ADD PRIMARY KEY (`ma_ke_hoach`),
+  ADD KEY `fk_kh_yeu_cau` (`ma_yeu_cau`),
+  ADD KEY `fk_kh_nguoi_lap` (`nguoi_lap`),
+  ADD KEY `fk_kh_nguoi_xu_ly` (`nguoi_xu_ly`);
 
 --
 -- Indexes for table `kho`
@@ -866,6 +929,14 @@ ALTER TABLE `chi_tiet_bom`
   ADD CONSTRAINT `fk_ct_bom_vat_tu` FOREIGN KEY (`ma_vat_tu`) REFERENCES `vat_tu` (`ma_vat_tu`) ON UPDATE CASCADE;
 
 --
+-- Constraints for table `chi_tiet_ke_hoach_san_xuat`
+--
+ALTER TABLE `chi_tiet_ke_hoach_san_xuat`
+  ADD CONSTRAINT `fk_ctkh_bom` FOREIGN KEY (`ma_bom`) REFERENCES `bom` (`ma_bom`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_ctkh_ke_hoach` FOREIGN KEY (`ma_ke_hoach`) REFERENCES `ke_hoach_san_xuat` (`ma_ke_hoach`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_ctkh_sp` FOREIGN KEY (`ma_sp`) REFERENCES `san_pham` (`ma_sp`) ON UPDATE CASCADE;
+
+--
 -- Constraints for table `chi_tiet_lenh_san_xuat`
 --
 ALTER TABLE `chi_tiet_lenh_san_xuat`
@@ -906,6 +977,14 @@ ALTER TABLE `chi_tiet_phieu_xuat_vat_tu`
 ALTER TABLE `chi_tiet_phieu_yeu_cau_san_xuat`
   ADD CONSTRAINT `fk_ct_yeu_cau_phieu` FOREIGN KEY (`ma_yeu_cau`) REFERENCES `phieu_yeu_cau_san_xuat` (`ma_yeu_cau`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_ct_yeu_cau_san_pham` FOREIGN KEY (`ma_sp`) REFERENCES `san_pham` (`ma_sp`) ON UPDATE CASCADE;
+
+--
+-- Constraints for table `ke_hoach_san_xuat`
+--
+ALTER TABLE `ke_hoach_san_xuat`
+  ADD CONSTRAINT `fk_kh_nguoi_lap` FOREIGN KEY (`nguoi_lap`) REFERENCES `nguoi_dung` (`ma_nguoi_dung`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_kh_nguoi_xu_ly` FOREIGN KEY (`nguoi_xu_ly`) REFERENCES `nguoi_dung` (`ma_nguoi_dung`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_kh_yeu_cau` FOREIGN KEY (`ma_yeu_cau`) REFERENCES `phieu_yeu_cau_san_xuat` (`ma_yeu_cau`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `kho`
