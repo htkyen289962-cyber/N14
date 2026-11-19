@@ -7,6 +7,11 @@ if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
+
+if (strtolower((string) ($_SESSION['vai_tro'] ?? '')) !== 'quandoc') {
+    http_response_code(403);
+    exit('Trang này chỉ dành cho Quản đốc.');
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">

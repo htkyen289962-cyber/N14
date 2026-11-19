@@ -1,10 +1,9 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php'; // Giả sử đã có session lưu ma_nguoi_dung
+require_once 'require_manager_action.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
     $action = $_POST['action'];
-    $ma_nguoi_dung = $_SESSION['ma_nguoi_dung'] ?? 'ND002'; // ND002 là Quản đốc[cite: 1]
+    $ma_nguoi_dung = (string) $_SESSION['user_id'];
 
     // 1.1 TẠO LỆNH SẢN XUẤT
     if ($action == 'create') {
@@ -15,8 +14,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
         $ma_bom = $_POST['ma_bom'];
         $ma_yeu_cau = $_POST['ma_yeu_cau'];
 
-        $sql = "INSERT INTO lenh_san_xuat (ma_lenh, so_luong_xuat, ngay_bat_dau, han_hoan_thanh, ma_bom, ma_nguoi_dung, ma_yeu_cau) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO lenh_san_xuat (ma_lenh, so_luong_xuat, ngay_bat_dau, han_hoan_thanh, trang_thai, ma_bom, ma_nguoi_dung, ma_yeu_cau) 
+                VALUES (?, ?, ?, ?, 'Cho duyet', ?, ?, ?)";
         $stmt = $conn->prepare($sql);
         if ($stmt->execute([$ma_lenh, $so_luong_xuat, $ngay_bat_dau, $han_hoan_thanh, $ma_bom, $ma_nguoi_dung, $ma_yeu_cau])) {
             echo "Tạo lệnh sản xuất thành công!";
@@ -29,6 +28,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
     elseif ($action == 'update_status') {
         $ma_lenh = $_POST['ma_lenh'];
         $trang_thai = $_POST['trang_thai']; 
+
+        if (!in_array($trang_thai, ['Dang thuc hien', 'Hoan thanh', 'Huy'], true)) {
+            http_response_code(422);
+            exit('Trạng thái lệnh không hợp lệ.');
+        }
+
+        $checkStmt = $conn->prepare("SELECT trang_thai FROM lenh_san_xuat WHERE ma_lenh = ?");
+        $checkStmt->execute([$ma_lenh]);
+        $currentStatus = strtolower(str_replace([' ', '_'], '', (string) $checkStmt->fetchColumn()));
+        if ($currentStatus === '' || in_array($currentStatus, ['choduyet', 'pending'], true)) {
+            http_response_code(409);
+            exit('Lệnh phải được Admin phê duyệt trước khi cập nhật.');
+        }
 
         $sql = "UPDATE lenh_san_xuat SET trang_thai = ? WHERE ma_lenh = ?";
         $stmt = $conn->prepare($sql);

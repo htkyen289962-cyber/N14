@@ -421,23 +421,23 @@ INSERT INTO `phan_quyen` (`ma_cn`, `ma_vai_tro`, `quyen_c`, `quyen_r`, `quyen_u`
 ('CN05', 'VT02', 0, 1, 1, 0),
 ('CN05', 'VT03', 0, 1, 0, 0),
 ('CN05', 'VT04', 0, 1, 0, 0),
-('CN06', 'VT01', 1, 1, 1, 1),
+('CN06', 'VT01', 0, 1, 1, 0),
 ('CN06', 'VT02', 0, 1, 1, 0),
 ('CN06', 'VT03', 1, 1, 1, 0),
 ('CN06', 'VT04', 0, 1, 0, 0),
-('CN07', 'VT01', 1, 1, 1, 1),
+('CN07', 'VT01', 0, 1, 1, 0),
 ('CN07', 'VT02', 0, 1, 1, 0),
 ('CN07', 'VT03', 1, 1, 1, 0),
 ('CN07', 'VT04', 0, 1, 0, 0),
-('CN08', 'VT01', 1, 1, 1, 1),
+('CN08', 'VT01', 0, 1, 1, 0),
 ('CN08', 'VT02', 0, 1, 1, 0),
 ('CN08', 'VT03', 1, 1, 1, 0),
 ('CN08', 'VT04', 0, 1, 0, 0),
-('CN09', 'VT01', 1, 1, 1, 1),
+('CN09', 'VT01', 0, 1, 1, 0),
 ('CN09', 'VT02', 0, 1, 1, 0),
 ('CN09', 'VT03', 0, 1, 0, 0),
 ('CN09', 'VT04', 0, 1, 0, 0),
-('CN10', 'VT01', 1, 1, 1, 1),
+('CN10', 'VT01', 0, 1, 0, 0),
 ('CN10', 'VT02', 0, 1, 1, 0),
 ('CN10', 'VT03', 0, 1, 0, 0),
 ('CN10', 'VT04', 1, 1, 1, 0);
@@ -658,6 +658,33 @@ INSERT INTO `vat_tu` (`ma_vat_tu`, `ten_vat_tu`, `don_vi_tinh`, `quy_cach`, `ma_
 ('VTU004', 'Keo dán gỗ', 'kg', 'Keo dán gỗ công nghiệp', 'LVT03'),
 ('VTU005', 'Sơn phủ hoàn thiện', 'lít', 'Sơn phủ bề mặt gỗ', 'LVT03'),
 ('VTU006', 'Nẹp cạnh PVC', 'mét', 'Nẹp cạnh PVC 22 mm', 'LVT03');
+
+-- --------------------------------------------------------
+-- Bảng bổ sung cho bảng điều hành: tài chính và thiết bị
+--
+
+CREATE TABLE `giao_dich_tai_chinh` (
+  `ma_giao_dich` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `ngay_giao_dich` date NOT NULL,
+  `loai_giao_dich` enum('DOANH_THU','CHI_PHI') NOT NULL,
+  `so_tien` decimal(15,2) NOT NULL,
+  `noi_dung` varchar(255) NOT NULL,
+  `nguoi_tao` varchar(20) NOT NULL,
+  `ngay_tao` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`ma_giao_dich`),
+  KEY `idx_giao_dich_ngay_loai` (`ngay_giao_dich`,`loai_giao_dich`),
+  KEY `idx_giao_dich_nguoi_tao` (`nguoi_tao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `thiet_bi_san_xuat` (
+  `ma_thiet_bi` varchar(20) NOT NULL,
+  `ten_thiet_bi` varchar(150) NOT NULL,
+  `trang_thai` enum('RUNNING','MAINTENANCE','BROKEN') NOT NULL DEFAULT 'RUNNING',
+  `ghi_chu` varchar(255) DEFAULT NULL,
+  `cap_nhat_luc` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`ma_thiet_bi`),
+  KEY `idx_thiet_bi_trang_thai` (`trang_thai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Indexes for dumped tables

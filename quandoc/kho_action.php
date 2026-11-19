@@ -1,10 +1,9 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php';
+require_once 'require_manager_action.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
     $action = $_POST['action'];
-    $ma_nguoi_dung = $_SESSION['ma_nguoi_dung'] ?? 'ND002'; // Quản đốc[cite: 1]
+    $ma_nguoi_dung = (string) $_SESSION['user_id'];
 
     // 2.1 XUẤT KHO VẬT TƯ (Dành cho Lệnh sản xuất)
     if ($action == 'xuat_vat_tu') {
@@ -27,15 +26,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
             // Thêm chi tiết và trừ tồn kho
             $sqlCT = "INSERT INTO chi_tiet_phieu_xuat_vat_tu (ma_phieu_xuat, ma_vat_tu, so_luong_xuat, so_luong_thuc_xuat) VALUES (?, ?, ?, ?)";
             $stmtCT = $conn->prepare($sqlCT);
-
             $sqlTruKho = "UPDATE ton_kho_vat_tu SET so_luong_ton = so_luong_ton - ? WHERE ma_kho = ? AND ma_vat_tu = ?";
             $stmtTruKho = $conn->prepare($sqlTruKho);
 
             foreach ($chi_tiet_xuat as $item) {
-                // Thêm vào chi tiết phiếu xuất
                 $stmtCT->execute([$ma_phieu_xuat, $item['ma_vat_tu'], $item['so_luong'], $item['so_luong']]);
-                
-                // Trừ tồn kho thực tế
                 $stmtTruKho->execute([$item['so_luong'], $ma_kho, $item['ma_vat_tu']]);
             }
 
@@ -68,15 +63,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
             // Thêm chi tiết và cộng tồn kho
             $sqlCT = "INSERT INTO chi_tiet_phieu_nhap_san_pham (ma_phieu_nhap, ma_sp, so_luong_thuc_xuat) VALUES (?, ?, ?)";
             $stmtCT = $conn->prepare($sqlCT);
-
             $sqlCongKho = "UPDATE ton_kho_san_pham SET so_luong_ton = so_luong_ton + ? WHERE ma_kho = ? AND ma_sp = ?";
             $stmtCongKho = $conn->prepare($sqlCongKho);
 
             foreach ($chi_tiet_nhap as $item) {
-                // Thêm vào chi tiết phiếu nhập
                 $stmtCT->execute([$ma_phieu_nhap, $item['ma_sp'], $item['so_luong']]);
-                
-                // Cộng tồn kho thực tế
                 $stmtCongKho->execute([$item['so_luong'], $ma_kho, $item['ma_sp']]);
             }
 

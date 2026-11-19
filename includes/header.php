@@ -22,44 +22,28 @@ $menu_items = [];
 switch ($role) {
     case 'admin':
         $menu_items = [
-            'Tổng quan' => "../$role/index.php",
-            'Vật tư' => "../$role/vattu.php",
-            'Định mức (BOM)' => "../$role/bom.php",
-            'Lệnh SX' => "../$role/lenhsx.php",
-            'Tiến độ' => "../$role/tiendo.php",
-            'Kho' => "../$role/kho.php",
-            'Báo cáo' => "../$role/baocao.php",
-            'Quản trị' => "../$role/quantri.php"
+            'Tổng quan' => '../admin/admin.php',
+            'Tài khoản & phân quyền' => '../admin/accounts.php',
+            'Hồ sơ cá nhân' => '../auth/profile.php'
         ];
         break;
     case 'quandoc':
         $menu_items = [
-            'Tổng quan' => "../$role/index.php",
-            'Vật tư' => "../$role/vattu.php",
-            'Tra cứu BOM' => "../$role/tracuubom.php",
-            'Lệnh SX' => "../$role/lenhsx.php",
-            'Tiến độ' => "../$role/tiendo.php",
-            'Kho' => "../$role/kho.php",
-            'Báo cáo' => "../$role/baocao.php"
+            'Tổng quan' => '../quandoc/index.php'
         ];
         break;
     case 'kehoach':
         $menu_items = [
-            'Tổng quan' => "../$role/index.php",
-            'Vật tư' => "../$role/vattu.php",
-            'Định mức' => "../$role/dinhmuc.php",
-            'Tra cứu SX' => "../$role/tracuusx.php",
-            'Báo cáo' => "../$role/baocao.php"
+            'Tổng quan' => '../kehoach/index.php'
         ];
         break;
     case 'congnhan':
         $menu_items = [
             'Tổng quan' => "../$role/index.php",
-            'Tra cứu vật tư' => "../$role/tracuuvt.php",
-            'Tra cứu BOM' => "../$role/tracuubom.php",
-            'Lệnh SX' => "../$role/lenhsx.php",
-            'Cập nhật tiến độ' => "../$role/capnhattiendo.php",
-            'Lịch sử' => "../$role/lichsu.php"
+            'Chấm công' => "../$role/attendance.php",
+            'Lệnh có thể nhận' => "../$role/available.php",
+            'Lệnh của tôi' => "../$role/tasks.php",
+            'Lịch sử' => "../$role/activity.php"
         ];
         break;
 }
@@ -117,7 +101,7 @@ switch ($role) {
                     </div>
                     <div class="profile-links">
                         <a href="../auth/profile.php">Thông tin cá nhân</a>
-                        <a href="../auth/logout.php" class="text-tertiary logout-link">Đăng xuất</a>
+                        <a href="../auth/logout.php" class="text-tertiary logout-link">Đổi tài khoản</a>
                     </div>
                 </div>
             </div>

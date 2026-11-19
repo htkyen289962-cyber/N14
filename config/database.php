@@ -1,11 +1,11 @@
 <?php
 $host = 'localhost';
-$dbname = 'htql_sanxuat'; 
+$dbname = 'htqlsx'; 
 $username = 'root';               
 $password = '';                   
 
 try {
-    $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
+    $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     // echo "Kết nối CSDL thành công!"; 
 } catch(PDOException $e) {

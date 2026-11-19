@@ -4,10 +4,12 @@ require_once '../config/database.php';
 
 $error_msg = '';
 
-// 1. KIỂM TRA COOKIE KHI VÀO TRANG (Nếu có cookie lưu trước đó thì tự điền vào biến)
+// Only retain the username; never store a password in a browser cookie.
 $saved_username = $_COOKIE['remember_username'] ?? '';
-$saved_password = $_COOKIE['remember_password'] ?? '';
 $is_checked = !empty($saved_username) ? 'checked' : '';
+if (isset($_COOKIE['remember_password'])) {
+    setcookie('remember_password', '', time() - 3600, '/');
+}
 
 // Xử lý khi form được submit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -17,8 +19,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!empty($username) && !empty($password)) {
         try {
-            $sql = "SELECT nd.ma_nguoi_dung, nd.ten_dang_nhap, nd.mat_khau, nd.ho_ten, 
-                           vt.ma_vai_tro, vt.ten_vai_tro 
+            $sql = "SELECT nd.ma_nguoi_dung, nd.ten_dang_nhap, nd.mat_khau, nd.ho_ten, nd.trang_thai,
+                           vt.ma_vai_tro, vt.ten_vai_tro
                     FROM nguoi_dung nd 
                     INNER JOIN vai_tro vt ON nd.ma_vai_tro = vt.ma_vai_tro 
                     WHERE nd.ten_dang_nhap = :username";
@@ -27,42 +29,45 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $stmt->execute([':username' => $username]);
             
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            $role_codes = [
+                'ADMIN' => 'admin',
+                'SUPERVISOR' => 'quandoc',
+                'PLANNER' => 'kehoach',
+                'OPERATOR' => 'congnhan',
+                'VT01' => 'admin',
+                'VT02' => 'quandoc',
+                'VT03' => 'kehoach',
+                'VT04' => 'congnhan',
+            ];
 
             if ($user) {
-                // Cho phép cả mật khẩu đã mã hóa (bcrypt) lẫn mật khẩu thường
-                if (password_verify($password, $user['mat_khau']) || $password === $user['mat_khau']) { 
-                    
-                    // 2. XỬ LÝ LƯU HOẶC XÓA COOKIE DỰA VÀO CHECKBOX
+                $normalizedStatus = strtoupper(str_replace([' ', '_'], '', $user['trang_thai']));
+                if (!in_array($normalizedStatus, ['ACTIVE', 'HOATDONG', 'HOẠTĐỘNG', 'ĐANGHOẠTĐỘNG'], true)) {
+                    $error_msg = "Tài khoản đã bị khóa!";
+                } elseif (!(password_verify($password, $user['mat_khau']) || $password === $user['mat_khau'])) {
+                    $error_msg = "Mật khẩu không chính xác!";
+                } elseif (!isset($role_codes[strtoupper($user['ma_vai_tro'])])) {
+                    $error_msg = "Vai trò tài khoản chưa được cấu hình!";
+                } else {
                     if ($remember) {
-                        // Lưu cookie trong 30 ngày (30 * 24 * 60 * 60 giây)
                         setcookie('remember_username', $username, time() + (86400 * 30), "/");
-                        setcookie('remember_password', $password, time() + (86400 * 30), "/");
                     } else {
-                        // Nếu bỏ tick thì xóa cookie cũ đi
                         setcookie('remember_username', '', time() - 3600, "/");
-                        setcookie('remember_password', '', time() - 3600, "/");
                     }
 
-                    $ma_vai_tro = strtoupper($user['ma_vai_tro'] ?? 'VT01'); 
-                    
-                    $role_folder = 'admin'; 
-                    if ($ma_vai_tro === 'VT02') {
-                        $role_folder = 'quandoc';
-                    } elseif ($ma_vai_tro === 'VT03') {
-                        $role_folder = 'kehoach';
-                    } elseif ($ma_vai_tro === 'VT04') {
-                        $role_folder = 'congnhan';
-                    }
+                    $role_code = strtoupper($user['ma_vai_tro']);
+                    $role_folder = $role_codes[$role_code];
 
+                    session_regenerate_id(true);
+                    $_SESSION = [];
                     $_SESSION['user_id'] = $user['ma_nguoi_dung'];
                     $_SESSION['ten_nguoi_dung'] = $user['ho_ten']; 
                     $_SESSION['vai_tro'] = $role_folder; 
                     $_SESSION['vai_tro_name'] = $user['ten_vai_tro'];
 
-                    header("Location: ../$role_folder/index.php");
+                    $dashboard_page = $role_folder === 'admin' ? 'admin.php' : 'index.php';
+                    header("Location: ../$role_folder/$dashboard_page");
                     exit();
-                } else {
-                    $error_msg = "Mật khẩu không chính xác!";
                 }
             } else {
                 $error_msg = "Tài khoản không tồn tại!";
@@ -110,7 +115,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 <div class="form-group">
                     <label for="username" class="form-label text-muted">TÊN ĐĂNG NHẬP</label>
-                    <!-- Đổ dữ liệu từ Cookie vào ô input (nếu có) -->
                     <input type="text" id="username" name="username" class="form-input w-100" required value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : htmlspecialchars($saved_username) ?>">
                 </div>
 
@@ -119,8 +123,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <label for="password" class="form-label text-muted mb-0">MẬT KHẨU</label>
                     </div>
                     <div class="password-input-group">
-                        <!-- Đổ dữ liệu mật khẩu từ Cookie vào ô input (nếu có) -->
-                        <input type="password" id="password" name="password" class="form-input w-100" required value="<?= htmlspecialchars($saved_password) ?>">
+                        <input type="password" id="password" name="password" class="form-input w-100" required autocomplete="current-password">
                         <button type="button" id="togglePassword" class="eye-btn text-muted">
                             <i class="fa-regular fa-eye"></i>
                         </button>
@@ -129,9 +132,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 <div class="form-actions-row">
                     <label class="remember-checkbox">
-                        <!-- Giữ trạng thái checked tùy theo việc có lưu cookie hay không -->
-                        <input type="checkbox" name="remember" <?= $is_checked ? $is_checked : 'checked' ?>>
-                        <span class="text-main">Ghi nhớ mật khẩu</span>
+                        <input type="checkbox" name="remember" <?= $is_checked ?>>
+                        <span class="text-main">Ghi nhớ tên đăng nhập</span>
                     </label>
                 </div>
 
