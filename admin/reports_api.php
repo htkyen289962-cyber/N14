@@ -116,6 +116,39 @@ try {
         $scrapTotal += $month['scrap_units'];
     }
 
+    $orderStatusStmt = $conn->prepare(
+        "SELECT lsx.trang_thai, COUNT(*) AS order_count
+         FROM lenh_san_xuat lsx
+         WHERE COALESCE(lsx.ngay_bat_dau, DATE(lsx.ngay_tao)) >= :start_date
+           AND COALESCE(lsx.ngay_bat_dau, DATE(lsx.ngay_tao)) < :end_date
+         GROUP BY lsx.trang_thai
+         ORDER BY lsx.trang_thai"
+    );
+    $orderStatusStmt->execute([
+        ':start_date' => $monthStart->format('Y-m-d'),
+        ':end_date' => $end->format('Y-m-d'),
+    ]);
+    $orderStatus = $orderStatusStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $workerPerformanceStmt = $conn->prepare(
+        "SELECT nd.ma_nguoi_dung, nd.ho_ten,
+                COALESCE(SUM(td.so_luong_dat), 0) AS good_units,
+                COALESCE(SUM(td.so_luong_phe_pham), 0) AS scrap_units,
+                COUNT(DISTINCT td.ma_lenh) AS order_count
+         FROM tien_do_san_xuat td
+         INNER JOIN nguoi_dung nd ON nd.ma_nguoi_dung = td.ma_nguoi_dung
+         WHERE td.thoi_gian_ghi_nhan >= :start_date
+           AND td.thoi_gian_ghi_nhan < :end_date
+         GROUP BY nd.ma_nguoi_dung, nd.ho_ten
+         ORDER BY good_units DESC, nd.ho_ten
+         LIMIT 8"
+    );
+    $workerPerformanceStmt->execute([
+        ':start_date' => $monthStart->format('Y-m-d'),
+        ':end_date' => $end->format('Y-m-d'),
+    ]);
+    $workerPerformance = $workerPerformanceStmt->fetchAll(PDO::FETCH_ASSOC);
+
     reports_respond(200, [
         'months' => array_values($months),
         'selected_month' => $monthStart->format('Y-m'),
@@ -134,6 +167,8 @@ try {
             'good_units' => $goodTotal,
             'scrap_units' => $scrapTotal,
         ],
+        'order_status' => $orderStatus,
+        'worker_performance' => $workerPerformance,
     ]);
 } catch (PDOException $exception) {
     error_log('Admin production report error: ' . $exception->getMessage());

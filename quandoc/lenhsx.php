@@ -33,6 +33,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                     <input type="text" id="searchInput" class="form-input" placeholder="Tìm mã lệnh, SP..." style="width: 250px;">
                     <select id="statusFilter" class="form-input" style="width: 180px;">
                         <option value="">Tất cả trạng thái</option>
+                        <option value="Chờ duyệt">Chờ duyệt Admin</option>
                         <option value="Chờ thực hiện">Chờ thực hiện</option>
                         <option value="Đang thực hiện">Đang thực hiện</option>
                         <option value="Hoàn thành">Hoàn thành</option>

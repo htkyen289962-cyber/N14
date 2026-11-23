@@ -87,13 +87,15 @@ try {
 
         if ($resource === 'plans') {
             $stmt = $conn->prepare(
-                'SELECT yc.ma_yeu_cau, yc.ngay_yeu_cau, yc.ngay_can_hoan_thanh,
-                        yc.muc_dich, yc.trang_thai, creator.ho_ten AS creator_name,
-                        reviewer.ho_ten AS reviewer_name
-                 FROM phieu_yeu_cau_san_xuat yc
-                 LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = yc.nguoi_lap_phieu
-                 LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = yc.nguoi_duyet_phieu
-                 WHERE yc.ma_yeu_cau = :record_id'
+                'SELECT kh.ma_ke_hoach, kh.ma_yeu_cau, kh.ngay_lap,
+                        kh.thoi_gian_du_kien, kh.ghi_chu, kh.trang_thai,
+                        yc.ngay_can_hoan_thanh, yc.muc_dich,
+                        creator.ho_ten AS creator_name, reviewer.ho_ten AS reviewer_name
+                 FROM ke_hoach_san_xuat kh
+                 LEFT JOIN phieu_yeu_cau_san_xuat yc ON yc.ma_yeu_cau = kh.ma_yeu_cau
+                 LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = kh.nguoi_lap
+                 LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = kh.nguoi_xu_ly
+                 WHERE kh.ma_ke_hoach = :record_id'
             );
             $stmt->execute([':record_id' => $detailId]);
             $record = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -102,26 +104,28 @@ try {
             }
             $itemStmt = $conn->prepare(
                 'SELECT sp.ma_sp AS item_id, sp.ten_sp AS item_name,
-                        ct.so_luong_xuat AS quantity, sp.don_vi_tinh AS unit, ct.ghi_chu AS note
-                 FROM chi_tiet_phieu_yeu_cau_san_xuat ct
+                        ct.so_luong_du_kien AS quantity, sp.don_vi_tinh AS unit, ct.ma_bom AS note
+                 FROM chi_tiet_ke_hoach_san_xuat ct
                  INNER JOIN san_pham sp ON sp.ma_sp = ct.ma_sp
-                 WHERE ct.ma_yeu_cau = :record_id
+                 WHERE ct.ma_ke_hoach = :record_id
                  ORDER BY sp.ten_sp'
             );
             $itemStmt->execute([':record_id' => $detailId]);
             $items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
             $fields = [
-                records_detail_field('Mã kế hoạch', $record['ma_yeu_cau']),
-                records_detail_field('Ngày lập', $record['ngay_yeu_cau']),
+                records_detail_field('Mã kế hoạch', $record['ma_ke_hoach']),
+                records_detail_field('Mã yêu cầu nguồn', $record['ma_yeu_cau']),
+                records_detail_field('Ngày lập', $record['ngay_lap']),
                 records_detail_field('Ngày cần hoàn thành', $record['ngay_can_hoan_thanh']),
                 records_detail_field('Trạng thái', $record['trang_thai']),
                 records_detail_field('Người lập', $record['creator_name']),
                 records_detail_field('Người duyệt', $record['reviewer_name']),
                 records_detail_field('Mục đích', $record['muc_dich']),
+                records_detail_field('Ghi chú kế hoạch', $record['ghi_chu']),
             ];
             $document['title'] = 'Chi tiết kế hoạch ' . $detailId;
             $document['can_review'] = records_pending_status($record['trang_thai']);
-            $document['review_type'] = 'request';
+            $document['review_type'] = 'plan';
         } elseif ($resource === 'orders') {
             $stmt = $conn->prepare(
                 'SELECT lsx.ma_lenh, lsx.so_luong_xuat, lsx.ngay_bat_dau, lsx.han_hoan_thanh,
@@ -357,13 +361,14 @@ try {
     $parameters = [];
 
     if ($resource === 'plans') {
-        $from = ' FROM phieu_yeu_cau_san_xuat yc
-                  LEFT JOIN chi_tiet_phieu_yeu_cau_san_xuat ct ON ct.ma_yeu_cau = yc.ma_yeu_cau
+        $from = ' FROM ke_hoach_san_xuat kh
+                  LEFT JOIN phieu_yeu_cau_san_xuat yc ON yc.ma_yeu_cau = kh.ma_yeu_cau
+                  LEFT JOIN chi_tiet_ke_hoach_san_xuat ct ON ct.ma_ke_hoach = kh.ma_ke_hoach
                   LEFT JOIN san_pham sp ON sp.ma_sp = ct.ma_sp
-                  LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = yc.nguoi_lap_phieu';
+                  LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = kh.nguoi_lap';
         if ($search !== '') {
-            $where[] = '(yc.ma_yeu_cau LIKE :q_code OR sp.ten_sp LIKE :q_name
-                         OR sp.ma_sp LIKE :q_detail OR yc.muc_dich LIKE :q_person
+            $where[] = '(kh.ma_ke_hoach LIKE :q_code OR sp.ten_sp LIKE :q_name
+                         OR kh.ma_yeu_cau LIKE :q_detail OR kh.ghi_chu LIKE :q_person
                          OR nd.ho_ten LIKE :q_creator)';
             $parameters[':q_code'] = '%' . $search . '%';
             $parameters[':q_name'] = '%' . $search . '%';
@@ -372,7 +377,7 @@ try {
             $parameters[':q_creator'] = '%' . $search . '%';
         }
         if ($month !== '') {
-            $where[] = "DATE_FORMAT(yc.ngay_yeu_cau, '%Y-%m') = :month";
+            $where[] = "DATE_FORMAT(kh.ngay_lap, '%Y-%m') = :month";
             $parameters[':month'] = $month;
         }
         $statusValues = records_status_group($filterStatus);
@@ -383,25 +388,25 @@ try {
                 $placeholders[] = $key;
                 $parameters[$key] = $value;
             }
-            $where[] = "LOWER(REPLACE(REPLACE(yc.trang_thai, ' ', ''), '_', '')) IN (" . implode(', ', $placeholders) . ')';
+            $where[] = "LOWER(REPLACE(REPLACE(kh.trang_thai, ' ', ''), '_', '')) IN (" . implode(', ', $placeholders) . ')';
         }
         $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
-        $countStmt = $conn->prepare('SELECT COUNT(DISTINCT yc.ma_yeu_cau)' . $from . $whereSql);
+        $countStmt = $conn->prepare('SELECT COUNT(DISTINCT kh.ma_ke_hoach)' . $from . $whereSql);
         $countStmt->execute($parameters);
         $totalRows = (int) $countStmt->fetchColumn();
         $totalPages = max(1, (int) ceil($totalRows / $pageSize));
         $page = min($page, $totalPages);
         $offset = ($page - 1) * $pageSize;
         $listStmt = $conn->prepare(
-            "SELECT yc.ma_yeu_cau AS record_id, yc.ngay_yeu_cau AS record_date,
-                    yc.ngay_can_hoan_thanh AS due_date, yc.trang_thai AS status,
-                    yc.muc_dich AS description, nd.ho_ten AS creator_name,
-                    COALESCE(SUM(ct.so_luong_xuat), 0) AS quantity,
+            "SELECT kh.ma_ke_hoach AS record_id, kh.ngay_lap AS record_date,
+                    kh.thoi_gian_du_kien AS due_date, kh.trang_thai AS status,
+                    kh.ghi_chu AS description, nd.ho_ten AS creator_name,
+                    COALESCE(SUM(ct.so_luong_du_kien), 0) AS quantity,
                     GROUP_CONCAT(DISTINCT sp.ten_sp ORDER BY sp.ten_sp SEPARATOR ', ') AS products
              $from $whereSql
-             GROUP BY yc.ma_yeu_cau, yc.ngay_yeu_cau, yc.ngay_can_hoan_thanh,
-                      yc.trang_thai, yc.muc_dich, nd.ho_ten
-             ORDER BY yc.ngay_yeu_cau DESC, yc.ma_yeu_cau DESC
+             GROUP BY kh.ma_ke_hoach, kh.ngay_lap, kh.thoi_gian_du_kien,
+                      kh.trang_thai, kh.ghi_chu, nd.ho_ten
+             ORDER BY kh.ngay_lap DESC, kh.ma_ke_hoach DESC
              LIMIT $pageSize OFFSET $offset"
         );
         $listStmt->execute($parameters);

@@ -9,20 +9,17 @@ $workerPageTitle = 'Tổng quan';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tổng quan sản xuất | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
     <link rel="stylesheet" href="../assets/css/production.css?v=<?= filemtime(__DIR__ . '/../assets/css/production.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard worker-dashboard">
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>USE CASE · NHÂN VIÊN SẢN XUẤT</span></span>
                         <h1>Tổng quan công việc</h1>
                         <p>Xin chào, <?= htmlspecialchars((string) ($_SESSION['ten_nguoi_dung'] ?? '')); ?>. Theo dõi ca làm và tiến độ sản xuất của bạn.</p>
                     </div>
@@ -50,14 +47,9 @@ $workerPageTitle = 'Tổng quan';
 
                 <section class="overview-section" aria-labelledby="workerActionsTitle">
                     <div class="section-title">
-                        <div><span class="eyebrow">CHỨC NĂNG THEO USE CASE</span><h2 id="workerActionsTitle">Nghiệp vụ sản xuất</h2></div>
+                        <div><h2 id="workerActionsTitle">Nghiệp vụ sản xuất</h2></div>
                     </div>
                     <div class="workflow-grid worker-workflow-grid">
-                        <a class="workflow-card" href="attendance.php">
-                            <span class="workflow-icon">◷</span>
-                            <span class="workflow-content"><strong>Chấm công</strong><small id="attendanceSummary">Đang tải trạng thái ca hôm nay...</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
                         <a class="workflow-card" href="available.php">
                             <span class="workflow-icon">＋</span>
                             <span class="workflow-content"><strong>Lệnh có thể nhận</strong><small>Chỉ hiển thị lệnh sản xuất đã được duyệt.</small></span>
@@ -79,8 +71,6 @@ $workerPageTitle = 'Tổng quan';
                     </div>
                 </section>
             </main>
-        </div>
-    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="../assets/js/production.js?v=<?= filemtime(__DIR__ . '/../assets/js/production.js') ?>"></script>
 </body>

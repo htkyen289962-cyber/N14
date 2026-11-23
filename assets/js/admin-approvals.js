@@ -131,6 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
             view.dataset.viewApproval = item.document_id;
             view.dataset.detailResource = {
                 request: 'plans',
+                plan: 'plans',
                 order: 'orders',
                 bom: 'bom',
                 receipt: 'receipts',

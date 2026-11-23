@@ -66,17 +66,14 @@ function activity_escape($value)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nhật ký Admin | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard">
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>QUẢN TRỊ · KIỂM TOÁN</span></span>
                         <h1>Nhật ký hoạt động Admin</h1>
                         <p>Lịch sử phê duyệt, thay đổi tài khoản, phân quyền và xuất báo cáo.</p>
                     </div>
@@ -124,7 +121,5 @@ function activity_escape($value)
                     <?php endif; ?>
                 </section>
             </main>
-        </div>
-    </div>
 </body>
 </html>

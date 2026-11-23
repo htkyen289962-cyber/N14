@@ -71,6 +71,88 @@ if ($method === 'POST') {
     $action = post_value($payload, 'action');
 
     try {
+        if ($action === 'create_request') {
+            $purpose = post_value($payload, 'purpose');
+            $dueDate = post_value($payload, 'due_date');
+            $items = $payload['items'] ?? null;
+            if ($purpose === '' || $dueDate === '' || !is_array($items) || count($items) === 0) {
+                respond(422, ['error' => 'Vui lòng nhập mục đích, hạn hoàn thành và ít nhất một sản phẩm.']);
+            }
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dueDate)) {
+                respond(422, ['error' => 'Ngày cần hoàn thành không hợp lệ.']);
+            }
+
+            $validItems = [];
+            foreach ($items as $item) {
+                if (!is_array($item)) {
+                    respond(422, ['error' => 'Danh sách sản phẩm không hợp lệ.']);
+                }
+                $productId = post_value($item, 'product_id');
+                $quantity = $item['quantity'] ?? null;
+                $note = post_value($item, 'note');
+                $noteLength = function_exists('mb_strlen') ? mb_strlen($note, 'UTF-8') : strlen($note);
+                if ($productId === '' || !is_numeric($quantity) || (float) $quantity <= 0
+                    || $noteLength > 500) {
+                    respond(422, ['error' => 'Sản phẩm hoặc số lượng trong yêu cầu không hợp lệ.']);
+                }
+                $productStmt = $conn->prepare('SELECT ma_sp FROM san_pham WHERE ma_sp = :product_id');
+                $productStmt->execute([':product_id' => $productId]);
+                if (!$productStmt->fetchColumn()) {
+                    respond(422, ['error' => 'Sản phẩm ' . $productId . ' không tồn tại.']);
+                }
+                $validItems[] = [
+                    'product_id' => $productId,
+                    'quantity' => (float) $quantity,
+                    'note' => $note,
+                ];
+            }
+
+            $conn->beginTransaction();
+            $maxId = $conn->query(
+                "SELECT MAX(CAST(SUBSTRING(ma_yeu_cau, 3) AS UNSIGNED))
+                 FROM phieu_yeu_cau_san_xuat WHERE ma_yeu_cau LIKE 'YC%'"
+            )->fetchColumn();
+            $requestId = 'YC' . str_pad((int) $maxId + 1, 3, '0', STR_PAD_LEFT);
+            $insertRequest = $conn->prepare(
+                'INSERT INTO phieu_yeu_cau_san_xuat
+                    (ma_yeu_cau, ngay_yeu_cau, ngay_can_hoan_thanh, muc_dich, trang_thai,
+                     nguoi_lap_phieu, nguoi_duyet_phieu)
+                 VALUES (:request_id, CURDATE(), :due_date, :purpose, :status,
+                         :creator, NULL)'
+            );
+            $insertRequest->execute([
+                ':request_id' => $requestId,
+                ':due_date' => $dueDate,
+                ':purpose' => $purpose,
+                ':status' => 'Chờ duyệt',
+                ':creator' => (string) $_SESSION['user_id'],
+            ]);
+            $insertItem = $conn->prepare(
+                'INSERT INTO chi_tiet_phieu_yeu_cau_san_xuat
+                    (so_luong_xuat, ghi_chu, ma_yeu_cau, ma_sp)
+                 VALUES (:quantity, :note, :request_id, :product_id)'
+            );
+            foreach ($validItems as $item) {
+                $insertItem->execute([
+                    ':quantity' => number_format($item['quantity'], 3, '.', ''),
+                    ':note' => $item['note'],
+                    ':request_id' => $requestId,
+                    ':product_id' => $item['product_id'],
+                ]);
+            }
+            record_role_activity(
+                $conn,
+                (string) $_SESSION['user_id'],
+                $currentAdminRoleId,
+                'CREATE',
+                'production_request',
+                $requestId,
+                'Giám đốc/Admin tạo yêu cầu sản xuất.'
+            );
+            $conn->commit();
+            respond(201, ['message' => 'Đã tạo yêu cầu sản xuất ' . $requestId . ' và gửi đến Nhân viên Kế hoạch.']);
+        }
+
         if ($action === 'create_user') {
             $username = post_value($payload, 'username');
             $fullName = post_value($payload, 'full_name');
@@ -254,10 +336,11 @@ if ($method === 'POST') {
             $decision = post_value($payload, 'decision');
             $documentTables = [
                 'request' => ['table' => 'phieu_yeu_cau_san_xuat', 'id' => 'ma_yeu_cau', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
+                'plan' => ['table' => 'ke_hoach_san_xuat', 'id' => 'ma_ke_hoach', 'reviewer' => 'nguoi_xu_ly', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'receipt' => ['table' => 'phieu_nhap_kho', 'id' => 'ma_phieu_nhap', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'issue' => ['table' => 'phieu_xuat_kho', 'id' => 'ma_phieu_xuat', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'bom' => ['table' => 'bom', 'id' => 'ma_bom', 'reviewer' => 'nguoi_duyet_bom', 'pending' => ['chuaduyet', 'choduyet', 'pending']],
-                'order' => ['table' => 'lenh_san_xuat', 'id' => 'ma_lenh', 'reviewer' => null, 'pending' => ['choduyet', 'pending']],
+                'order' => ['table' => 'lenh_san_xuat', 'id' => 'ma_lenh', 'reviewer' => null, 'pending' => ['choduyet', 'pending', 'chờduyệt']],
             ];
 
             if (!isset($documentTables[$documentType]) || $documentId === '' || !in_array($decision, ['approve', 'reject'], true)) {
@@ -268,9 +351,10 @@ if ($method === 'POST') {
             $idColumn = $documentTables[$documentType]['id'];
             $reviewerColumn = $documentTables[$documentType]['reviewer'];
             $pendingStatuses = implode("', '", $documentTables[$documentType]['pending']);
-            $newStatus = $decision === 'approve'
-                ? ($documentType === 'order' ? 'Cho thuc hien' : 'Da duyet')
-                : 'Tu choi';
+            $newStatus = $decision === 'reject'
+                ? 'Từ chối'
+                : ($documentType === 'order' ? 'Chờ thực hiện'
+                    : ($documentType === 'plan' ? 'Đã duyệt' : 'Đã duyệt'));
             $reviewerUpdate = $reviewerColumn ? ", `$reviewerColumn` = :reviewer" : '';
             $reviewStmt = $conn->prepare(
                 "UPDATE `$table` SET trang_thai = :status$reviewerUpdate
@@ -309,7 +393,7 @@ if ($method === 'POST') {
             $conn->rollBack();
         }
         error_log('Admin API database error: ' . $exception->getMessage());
-        respond(500, ['error' => 'Không thể lưu thay đổi. Hãy chạy admin/role_features_migration.sql nếu chưa khởi tạo nhật ký hoạt động.']);
+        respond(500, ['error' => 'Không thể lưu thay đổi. Hãy chạy sql/20261120_000315_role_features_migration.sql nếu chưa khởi tạo nhật ký hoạt động.']);
     }
 }
 
@@ -358,6 +442,9 @@ try {
         'SELECT ma_CN AS ma_cn, ten_CN AS ten_cn FROM chuc_nang
          ORDER BY ma_CN'
     )->fetchAll(PDO::FETCH_ASSOC);
+    $products = $conn->query(
+        'SELECT ma_sp, ten_sp, don_vi_tinh FROM san_pham ORDER BY ten_sp'
+    )->fetchAll(PDO::FETCH_ASSOC);
     $pending = $conn->query(
         "SELECT * FROM (
             SELECT b.ma_bom AS document_id, 'bom' AS document_type,
@@ -375,6 +462,13 @@ try {
             FROM phieu_yeu_cau_san_xuat yc
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = yc.nguoi_lap_phieu
             WHERE LOWER(REPLACE(REPLACE(yc.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt')
+            UNION ALL
+            SELECT kh.ma_ke_hoach AS document_id, 'plan' AS document_type,
+                   'Kế hoạch sản xuất' AS document_type_name, kh.ngay_lap AS created_at,
+                   kh.ghi_chu AS description, nd.ho_ten AS creator_name
+            FROM ke_hoach_san_xuat kh
+            LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = kh.nguoi_lap
+            WHERE LOWER(REPLACE(REPLACE(kh.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt')
             UNION ALL
             SELECT lsx.ma_lenh, 'order', 'Yêu cầu tạo lệnh sản xuất',
                    lsx.ngay_tao, CONCAT('Số lượng yêu cầu: ', lsx.so_luong_xuat), nd.ho_ten
@@ -436,6 +530,7 @@ try {
     $pendingCount = (int) $conn->query(
         "SELECT
             (SELECT COUNT(*) FROM phieu_yeu_cau_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
+            + (SELECT COUNT(*) FROM ke_hoach_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM phieu_nhap_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM phieu_xuat_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM bom WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('chuaduyet', 'choduyet', 'pending'))
@@ -448,6 +543,7 @@ try {
         'roles' => $roles,
         'users' => $users,
         'functions' => $functions,
+        'products' => $products,
         'permissions' => $permissions,
         'pending' => $pending,
         'activity' => $activity,
@@ -460,5 +556,5 @@ try {
     ]);
 } catch (PDOException $exception) {
     error_log('Admin API load error: ' . $exception->getMessage());
-    respond(500, ['error' => 'Không thể tải dữ liệu quản trị. Hãy chạy admin/role_features_migration.sql và kiểm tra nhật ký PHP.']);
+    respond(500, ['error' => 'Không thể tải dữ liệu quản trị. Hãy chạy sql/20261120_000315_role_features_migration.sql và kiểm tra nhật ký PHP.']);
 }

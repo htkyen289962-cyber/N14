@@ -10,20 +10,17 @@ $adminShowSearch = true;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tài khoản &amp; phân quyền | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard">
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
 
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>QUẢN TRỊ · NGƯỜI DÙNG</span></span>
                         <h1>Tài khoản &amp; phân quyền</h1>
                         <p>Tạo tài khoản, gán vai trò và thiết lập quyền truy cập theo chức năng.</p>
                     </div>
@@ -105,8 +102,6 @@ $adminShowSearch = true;
                     </div>
                 </section>
             </main>
-        </div>
-    </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <dialog class="user-modal" id="userModal" aria-labelledby="modalTitle">

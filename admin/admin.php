@@ -9,18 +9,15 @@ $adminPageTitle = 'Tổng quan';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tổng quan | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard admin-overview">
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>USE CASE · ADMIN</span></span>
                         <h1>Tổng quan điều hành</h1>
                         <p>Theo dõi nhanh tình hình sản xuất và các nghiệp vụ cần Admin xử lý.</p>
                     </div>
@@ -78,7 +75,7 @@ $adminPageTitle = 'Tổng quan';
 
                 <section class="overview-section" aria-labelledby="adminActionsTitle">
                     <div class="section-title">
-                        <div><span class="eyebrow">CHỨC NĂNG THEO USE CASE</span><h2 id="adminActionsTitle">Nghiệp vụ Admin</h2></div>
+                        <div><h2 id="adminActionsTitle">Nghiệp vụ Admin</h2></div>
                     </div>
                     <div class="workflow-grid">
                         <a class="workflow-card" href="approvals.php">
@@ -120,8 +117,6 @@ $adminPageTitle = 'Tổng quan';
                     </div>
                 </section>
             </main>
-        </div>
-    </div>
     <script src="../assets/js/admin-overview.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-overview.js') ?>"></script>
 </body>
 </html>

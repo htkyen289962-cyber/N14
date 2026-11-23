@@ -52,6 +52,128 @@ body {
     line-height: 1.5;
 }
 
+/* Layout ngang chung cho Admin, Nhân viên và các vai trò còn lại */
+.app-shell {
+    display: block;
+    min-height: 100vh;
+}
+
+.workspace {
+    min-width: 0;
+}
+
+.main-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-nav {
+    min-width: 0;
+}
+
+.header-nav ul {
+    overflow: visible;
+}
+
+.header-nav a {
+    white-space: nowrap;
+}
+
+.header-db-status {
+    color: #16794a;
+    background: #eef8f3;
+    white-space: nowrap;
+}
+
+.header-db-status.offline {
+    color: #b42332;
+    background: #fff1f2;
+}
+
+.fa-angle-down::before {
+    content: "⌄";
+    display: inline-block;
+}
+
+.fa-magnifying-glass::before {
+    content: "⌕";
+    display: inline-block;
+}
+
+.fa-user::before {
+    content: "●";
+    display: inline-block;
+}
+
+@media (max-width: 1180px) {
+    .header-top {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .header-divider {
+        display: none;
+    }
+
+    .header-left {
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .header-nav {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-box {
+        display: none;
+    }
+
+    .header-nav a {
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .header-right {
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    .header-db-status {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .header-top {
+        height: auto;
+        min-height: 45px;
+    }
+
+    .logo-header .logo-text-brand {
+        font-size: 16px;
+    }
+
+    .header-left {
+        gap: 4px;
+    }
+
+    .header-nav ul {
+        gap: 2px;
+    }
+
+    .header-nav a {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .header-right .profile-dropdown-wrapper {
+        margin-left: 2px;
+    }
+}
+
 /* =========================================
    CÁC CLASS TIỆN ÍCH (Utilities)
    Dùng nhanh trong HTML: class="text-primary bg-surface" v.v...
@@ -92,6 +214,18 @@ body {
 
 .bg-surface {
     background-color: var(--bg-surface);
+}
+
+.card-title {
+    font-size: 18px;
+}
+
+.stat-title {
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 26px;
 }
 
 /* =========================================

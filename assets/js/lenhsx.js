@@ -39,7 +39,7 @@ function renderTable() {
     filtered.forEach(o => {
         const ton = parseFloat(o.so_luong_xuat);
         let actions = `<button class="btn btn-white" onclick="viewDetail('${o.ma_lenh}')">Chi tiết</button>`;
-        if (o.trang_thai === 'Chờ thực hiện') {
+        if (o.trang_thai === 'Chờ thực hiện' || o.trang_thai === 'Chờ duyệt') {
             actions += ` <button class="btn btn-red" onclick="cancelOrder('${o.ma_lenh}')">Hủy</button>`;
         }
 

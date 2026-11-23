@@ -9,18 +9,15 @@ $adminPageTitle = 'Phân tích & báo cáo sản xuất';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phân tích &amp; báo cáo sản xuất | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard">
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>ĐIỀU HÀNH · THỐNG KÊ</span></span>
                         <h1>Phân tích sản xuất</h1>
                         <p>Sản lượng đạt, phế phẩm và tỷ lệ lỗi dựa trên tiến độ đã ghi nhận.</p>
                     </div>
@@ -71,6 +68,26 @@ $adminPageTitle = 'Phân tích & báo cáo sản xuất';
                     </div>
                 </section>
 
+                <section class="report-analysis-grid" aria-label="Phân tích nghiệp vụ sản xuất">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div><h2>Tình trạng lệnh sản xuất</h2><p>Phân bố lệnh theo trạng thái trong tháng</p></div>
+                        </div>
+                        <div class="report-donut-wrap">
+                            <div class="report-donut" id="orderStatusDonut"><strong id="orderStatusTotal">—</strong><span>tổng lệnh</span></div>
+                            <div class="report-donut-legend" id="orderStatusLegend"></div>
+                        </div>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div><h2>Hiệu suất theo nhân viên</h2><p>Sản phẩm đạt và tỷ lệ phế phẩm</p></div>
+                        </div>
+                        <div class="worker-performance-list" id="workerPerformance">
+                            <div class="worker-empty">Đang tải dữ liệu...</div>
+                        </div>
+                    </article>
+                </section>
+
                 <section class="panel report-export-panel">
                     <div>
                         <h2>Xuất báo cáo chi tiết</h2>
@@ -83,8 +100,6 @@ $adminPageTitle = 'Phân tích & báo cáo sản xuất';
                     </form>
                 </section>
             </main>
-        </div>
-    </div>
     <script src="../assets/js/admin-reports.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-reports.js') ?>"></script>
 </body>
 </html>

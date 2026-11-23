@@ -9,25 +9,25 @@ $tableColumns = $recordColumns;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($recordPageTitle, ENT_QUOTES, 'UTF-8') ?> | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard record-dashboard" data-resource="<?= htmlspecialchars($recordResource, ENT_QUOTES, 'UTF-8') ?>">
                 <div class="flash-message error" id="recordError" role="alert" hidden></div>
                 <div class="flash-message success" id="recordNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span><?= htmlspecialchars($recordEyebrow, ENT_QUOTES, 'UTF-8') ?></span></span>
                         <h1><?= htmlspecialchars($recordPageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
                         <p><?= htmlspecialchars($recordDescription, ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                     <div class="admin-heading-actions">
                         <?php if ($recordResource === 'inventory'): ?>
                             <span class="connection-badge">Chỉ xem · Không chỉnh sửa</span>
+                        <?php endif; ?>
+                        <?php if ($recordResource === 'plans'): ?>
+                            <button class="button button-primary" id="openRequestForm" type="button">+ Tạo yêu cầu sản xuất</button>
                         <?php endif; ?>
                         <button class="button button-outline" id="refreshRecords" type="button">Làm mới</button>
                     </div>
@@ -79,8 +79,6 @@ $tableColumns = $recordColumns;
                     </div>
                 </section>
             </main>
-        </div>
-    </div>
 
     <dialog class="user-modal record-detail-modal" id="recordDetailModal" aria-labelledby="recordDetailTitle">
         <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
@@ -106,6 +104,27 @@ $tableColumns = $recordColumns;
             <button class="button button-outline" type="button" id="closeRecordDetail">Đóng</button>
         </div>
     </dialog>
+
+    <?php if ($recordResource === 'plans'): ?>
+    <dialog class="user-modal" id="requestModal" aria-labelledby="requestModalTitle">
+        <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
+        <div class="modal-heading">
+            <span class="modal-icon">+</span>
+            <div><h2 id="requestModalTitle">Tạo yêu cầu sản xuất</h2><p>Yêu cầu được gửi đến Nhân viên Kế hoạch để lập kế hoạch.</p></div>
+        </div>
+        <form class="user-form" id="requestForm">
+            <label>Mục đích<textarea id="requestPurpose" name="purpose" maxlength="500" required placeholder="Ví dụ: Sản xuất bàn làm việc đợt 2"></textarea></label>
+            <label>Ngày cần hoàn thành<input id="requestDueDate" name="due_date" type="date" required></label>
+            <label>Sản phẩm<select id="requestProduct" name="product_id" required></select></label>
+            <label>Số lượng<input id="requestQuantity" name="quantity" type="number" min="0.001" step="0.001" required></label>
+            <label>Ghi chú sản phẩm<textarea id="requestItemNote" name="item_note" maxlength="500"></textarea></label>
+            <div class="modal-actions">
+                <button class="button button-outline" type="button" id="cancelRequestForm">Hủy</button>
+                <button class="button button-primary" type="submit" id="saveRequest">Gửi yêu cầu</button>
+            </div>
+        </form>
+    </dialog>
+    <?php endif; ?>
 
     <div class="toast" id="recordToast" role="status" aria-live="polite"></div>
     <script src="../assets/js/admin-records.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-records.js') ?>"></script>

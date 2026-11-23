@@ -44,8 +44,19 @@ switch ($role) {
     case 'admin':
         $menu_items = [
             'Tổng quan' => '../admin/admin.php',
-            'Tài khoản & phân quyền' => '../admin/accounts.php',
-            'Hồ sơ cá nhân' => '../auth/profile.php'
+            'Điều hành' => [
+                'Phê duyệt' => '../admin/approvals.php',
+                'Kế hoạch sản xuất' => '../admin/plans.php',
+                'Đơn hàng sản xuất' => '../admin/orders.php',
+                'Quản lý kho' => '../admin/inventory.php',
+                'Phân công lao động' => '../admin/labor.php',
+                'Báo cáo & phân tích' => '../admin/reports.php'
+            ],
+            'Quản trị' => [
+                'Tài khoản & phân quyền' => '../admin/accounts.php',
+                'Nhật ký hoạt động' => '../admin/activity.php',
+                'Sao lưu dữ liệu' => '../admin/backup_page.php'
+            ]
         ];
         break;
     case 'quandoc':
@@ -82,7 +93,6 @@ switch ($role) {
     case 'congnhan':
         $menu_items = [
             'Tổng quan' => "../$role/index.php",
-            'Chấm công' => "../$role/attendance.php",
             'Lệnh có thể nhận' => "../$role/available.php",
             'Lệnh của tôi' => "../$role/tasks.php",
             'Lịch sử' => "../$role/activity.php"
@@ -106,7 +116,7 @@ switch ($role) {
                         <?php if (is_array($link)): ?>
                             <li class="nav-dropdown">
                                 <a class="nav-dropbtn <?= in_array($current_url, array_map('basename', $link)) ? 'active' : '' ?>">
-                                    <?= htmlspecialchars($name) ?> <i class="fa-solid fa-angle-down" style="font-size: 0.8em;"></i>
+                                    <?= htmlspecialchars($name) ?>
                                 </a>
                                 <div class="nav-dropdown-menu">
                                     <?php foreach ($link as $sub_name => $sub_link): ?>
@@ -137,6 +147,7 @@ switch ($role) {
         </div>
 
         <div class="header-right">
+            <span class="role-pill header-db-status" id="dbStatus">Đã kết nối</span>
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
                 <input type="text" id="globalSearchInput" placeholder="Tìm kiếm nhanh...">

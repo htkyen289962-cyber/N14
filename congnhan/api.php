@@ -264,7 +264,7 @@ if ($method === 'POST') {
         if ($exception->getCode() === '23000') {
             worker_respond(409, ['error' => 'Thao tác bị trùng hoặc đã được ghi nhận trước đó.']);
         }
-        worker_respond(500, ['error' => 'Không thể lưu thay đổi. Hãy chạy admin/role_features_migration.sql nếu chưa khởi tạo các bảng hoạt động.']);
+        worker_respond(500, ['error' => 'Không thể lưu thay đổi. Hãy chạy sql/20261120_000315_role_features_migration.sql nếu chưa khởi tạo các bảng hoạt động.']);
     }
 }
 
@@ -358,6 +358,6 @@ try {
 } catch (PDOException $exception) {
     error_log('Worker API load error: ' . $exception->getMessage());
     worker_respond(500, [
-        'error' => 'Không thể tải dữ liệu sản xuất. Hãy chạy admin/role_features_migration.sql nếu chưa khởi tạo các bảng hoạt động.',
+        'error' => 'Không thể tải dữ liệu sản xuất. Hãy chạy sql/20261120_000315_role_features_migration.sql nếu chưa khởi tạo các bảng hoạt động.',
     ]);
 }

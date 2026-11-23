@@ -9,19 +9,16 @@ $adminPageTitle = 'Phân công lao động';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phân công lao động | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard">
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>ĐIỀU HÀNH · NHÂN SỰ SẢN XUẤT</span></span>
                         <h1>Phân công lao động</h1>
                         <p>Giao nhân viên vào lệnh sản xuất, bộ phận, công việc và ca làm việc.</p>
                     </div>
@@ -81,8 +78,6 @@ $adminPageTitle = 'Phân công lao động';
                     <nav class="pagination labor-pagination" id="assignmentPagination" aria-label="Phân trang phân công"></nav>
                 </section>
             </main>
-        </div>
-    </div>
 
     <dialog class="user-modal" id="laborModal" aria-labelledby="laborModalTitle">
         <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>

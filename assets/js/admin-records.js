@@ -317,6 +317,69 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 3500);
     }
 
+    function initializeRequestModal() {
+        var openButton = document.getElementById('openRequestForm');
+        var requestModal = document.getElementById('requestModal');
+        var requestForm = document.getElementById('requestForm');
+        var productSelect = document.getElementById('requestProduct');
+        var cancelButton = document.getElementById('cancelRequestForm');
+        if (!openButton || !requestModal || !requestForm || !productSelect) return;
+
+        openButton.addEventListener('click', function () {
+            request('api.php').then(function (data) {
+                productSelect.replaceChildren();
+                var placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = '-- Chọn sản phẩm --';
+                productSelect.appendChild(placeholder);
+                (data.products || []).forEach(function (product) {
+                    var option = document.createElement('option');
+                    option.value = product.ma_sp;
+                    option.textContent = product.ma_sp + ' - ' + product.ten_sp +
+                        (product.don_vi_tinh ? ' (' + product.don_vi_tinh + ')' : '');
+                    productSelect.appendChild(option);
+                });
+                requestForm.reset();
+                requestModal.showModal();
+            }).catch(showError);
+        });
+
+        cancelButton.addEventListener('click', function () {
+            requestModal.close();
+        });
+
+        requestForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var saveButton = document.getElementById('saveRequest');
+            saveButton.disabled = true;
+            request('api.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    csrf_token: csrfToken,
+                    action: 'create_request',
+                    purpose: document.getElementById('requestPurpose').value.trim(),
+                    due_date: document.getElementById('requestDueDate').value,
+                    items: [{
+                        product_id: productSelect.value,
+                        quantity: document.getElementById('requestQuantity').value,
+                        note: document.getElementById('requestItemNote').value.trim()
+                    }]
+                })
+            }).then(function (result) {
+                requestModal.close();
+                noticeBox.textContent = result.message;
+                noticeBox.hidden = false;
+                load(1);
+            }).catch(function (error) {
+                showToast(error.message || 'Không thể gửi yêu cầu sản xuất.');
+            }).finally(function () {
+                saveButton.disabled = false;
+            });
+        });
+    }
+
     function review(decision) {
         if (!currentDocument || !currentDocument.can_review) return;
         if (decision === 'reject' && !window.confirm('Bạn có chắc muốn từ chối hồ sơ này?')) return;
@@ -360,6 +423,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('rejectRecord').addEventListener('click', function () {
         review('reject');
     });
+    initializeRequestModal();
 
     [statusFilter, monthFilter, warehouseFilter].forEach(function (filter) {
         if (filter) filter.addEventListener('change', function () { load(1); });

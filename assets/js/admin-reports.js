@@ -128,6 +128,93 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function statusLabel(value) {
+        var labels = {
+            'Chờ duyệt': 'Chờ duyệt',
+            'Chờ thực hiện': 'Chờ thực hiện',
+            'Dang thuc hien': 'Đang thực hiện',
+            'Đang thực hiện': 'Đang thực hiện',
+            'Hoan thanh': 'Hoàn thành',
+            'Hoàn thành': 'Hoàn thành',
+            'Tu choi': 'Từ chối',
+            'Từ chối': 'Từ chối',
+            'Huy': 'Đã hủy'
+        };
+        return labels[String(value || '')] || value || 'Chưa cập nhật';
+    }
+
+    function renderOrderStatus(items) {
+        var donut = document.getElementById('orderStatusDonut');
+        var legend = document.getElementById('orderStatusLegend');
+        legend.replaceChildren();
+        var total = items.reduce(function (sum, item) {
+            return sum + (Number(item.order_count) || 0);
+        }, 0);
+        setText('orderStatusTotal', number(total));
+
+        var colors = ['#40567c', '#4d84e8', '#16794a', '#f3a277', '#b42332', '#95a3b8'];
+        var start = 0;
+        var segments = [];
+        items.forEach(function (item, index) {
+            var count = Number(item.order_count) || 0;
+            var end = total > 0 ? start + count / total * 100 : 0;
+            segments.push(colors[index % colors.length] + ' ' + start + '% ' + end + '%');
+            start = end;
+            var row = document.createElement('div');
+            var dot = document.createElement('i');
+            dot.style.background = colors[index % colors.length];
+            var label = document.createElement('span');
+            label.textContent = statusLabel(item.trang_thai);
+            var value = document.createElement('strong');
+            value.textContent = number(count);
+            row.appendChild(dot);
+            row.appendChild(label);
+            row.appendChild(value);
+            legend.appendChild(row);
+        });
+        donut.style.background = total > 0
+            ? (items.length === 1
+                ? 'conic-gradient(' + colors[0] + ' 0 100%)'
+                : 'conic-gradient(' + segments.join(', ') + ')')
+            : 'conic-gradient(#dfe4ed 0 100%)';
+    }
+
+    function renderWorkerPerformance(items) {
+        var list = document.getElementById('workerPerformance');
+        list.replaceChildren();
+        if (!items.length) {
+            var empty = document.createElement('div');
+            empty.className = 'worker-empty';
+            empty.textContent = 'Chưa có dữ liệu ghi nhận trong tháng.';
+            list.appendChild(empty);
+            return;
+        }
+        items.forEach(function (item) {
+            var good = Number(item.good_units) || 0;
+            var scrap = Number(item.scrap_units) || 0;
+            var total = good + scrap;
+            var defectRate = total > 0 ? scrap / total * 100 : 0;
+            var row = document.createElement('div');
+            row.className = 'worker-performance-row';
+            var name = document.createElement('strong');
+            name.textContent = item.ho_ten || item.ma_nguoi_dung;
+            var code = document.createElement('span');
+            code.textContent = item.ma_nguoi_dung + ' · ' + number(item.order_count) + ' lệnh';
+            var values = document.createElement('div');
+            values.className = 'worker-performance-values';
+            var goodValue = document.createElement('span');
+            goodValue.textContent = 'Đạt ' + number(good);
+            var defectValue = document.createElement('span');
+            defectValue.textContent = 'Lỗi ' + number(defectRate) + '%';
+            values.appendChild(goodValue);
+            values.appendChild(defectValue);
+            row.appendChild(name);
+            row.appendChild(code);
+            row.appendChild(values);
+            list.appendChild(row);
+        });
+    }
+
     function loadReport() {
         errorBox.hidden = true;
         setText('reportStatus', 'Đang tải...');
@@ -163,6 +250,8 @@ document.addEventListener('DOMContentLoaded', function () {
             setText('reportStatus', 'Đã cập nhật');
             renderChart(data.months);
             renderTable(data.months);
+            renderOrderStatus(data.order_status || []);
+            renderWorkerPerformance(data.worker_performance || []);
         }).catch(function (error) {
             errorBox.hidden = false;
             errorBox.textContent = error.message || 'Không thể tải báo cáo sản xuất.';

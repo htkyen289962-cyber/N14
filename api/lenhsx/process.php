@@ -48,7 +48,7 @@ try {
         // 1. Tạo lệnh sản xuất
         $stmtInsert = $conn->prepare("
             INSERT INTO lenh_san_xuat (ma_lenh, so_luong_xuat, ngay_bat_dau, han_hoan_thanh, trang_thai, ma_bom, ma_nguoi_dung, ma_yeu_cau, ma_ke_hoach)
-            VALUES (?, ?, ?, ?, 'Chờ thực hiện', ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, 'Chờ duyệt', ?, ?, ?, ?)
         ");
         $stmtInsert->execute([
             $ma_lenh, $so_luong, $data['ngay_bd'], $data['ngay_kt'], $ma_bom, $user_id, $ma_yeu_cau, $ma_ke_hoach
@@ -66,7 +66,10 @@ try {
         }
 
         $conn->commit();
-        echo json_encode(['success' => true, 'message' => "Tạo thành công lệnh sản xuất: $ma_lenh"]);
+        echo json_encode([
+            'success' => true,
+            'message' => "Đã tạo lệnh sản xuất $ma_lenh. Lệnh đang chờ Admin/Giám đốc phê duyệt."
+        ]);
     }
     elseif ($action === 'cancel') {
         $ma_lenh = $data['ma_lenh'];

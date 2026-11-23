@@ -156,7 +156,7 @@ if ($method === 'POST') {
         if ($exception->getCode() === '23000') {
             labor_respond(409, ['error' => 'Nhân viên này đã được phân công vào lệnh đó.']);
         }
-        labor_respond(500, ['error' => 'Không thể lưu phân công. Hãy chạy admin/labor_assignment_migration.sql và kiểm tra nhật ký PHP.']);
+        labor_respond(500, ['error' => 'Không thể lưu phân công. Hãy chạy sql/20261120_013343_labor_assignment_migration.sql và kiểm tra nhật ký PHP.']);
     }
 }
 
@@ -303,6 +303,6 @@ try {
 } catch (PDOException $exception) {
     error_log('Admin labor API load error: ' . $exception->getMessage());
     labor_respond(500, [
-        'error' => 'Không thể tải dữ liệu phân công. Hãy chạy admin/role_features_migration.sql và admin/labor_assignment_migration.sql rồi thử lại.',
+        'error' => 'Không thể tải dữ liệu phân công. Hãy chạy sql/20261120_000315_role_features_migration.sql và sql/20261120_013343_labor_assignment_migration.sql rồi thử lại.',
     ]);
 }

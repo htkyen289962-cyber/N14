@@ -1,7 +1,12 @@
 .worker-dashboard { min-width: 0; }
+.worker-dashboard { max-width: 1400px; margin: 0 auto; }
 .worker-workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .worker-page-panel { margin-bottom: 15px; }
 .worker-page-panel .panel-heading strong { color: #293b5c; }
+.worker-page-panel {
+    max-width: 1560px;
+    margin-inline: 16px;
+}
 
 .attendance-controls {
     display: flex;
@@ -50,9 +55,9 @@
 
 .worker-order-list { display: grid; }
 .worker-order-card {
-    padding: 14px 15px;
+    padding: 20px 24px;
     border-bottom: 1px solid #e8ebf2;
-    background: #fff;
+    background: var(--bg-surface);
 }
 .worker-order-card:last-child { border-bottom: 0; }
 .worker-order-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -64,10 +69,10 @@
 .worker-order-meta strong { color: #293b5c; }
 .worker-order-progress { height: 7px; overflow: hidden; margin-top: 9px; border-radius: 8px; background: #e9edf4; }
 .worker-order-progress span { display: block; height: 100%; border-radius: inherit; background: #4a8f69; }
-.progress-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e8ecf2; }
-.progress-form .note-field { grid-column: span 2; }
+.progress-form { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)) minmax(150px, .8fr) minmax(220px, 1.5fr) auto; align-items: end; gap: 12px; margin-top: 12px; padding: 12px 16px 4px; border-top: 1px solid #e8ecf2; }
+.progress-form .note-field { grid-column: auto; }
 .progress-form textarea { min-height: 34px; resize: vertical; }
-.progress-form button { align-self: end; }
+.progress-form button { min-height: 34px; align-self: end; margin-bottom: 0; }
 
 .worker-activity-list { display: grid; padding: 0 15px; }
 .worker-log { padding: 12px 0; border-bottom: 1px solid #e8ebf1; }
@@ -86,6 +91,6 @@
     .attendance-controls { align-items: stretch; }
     .attendance-controls label { width: 100%; }
     .attendance-list { grid-template-columns: minmax(0, 1fr); }
-    .progress-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .progress-form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 0; padding-left: 0; }
     .progress-form .note-field { grid-column: 1 / -1; }
 }

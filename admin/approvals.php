@@ -9,19 +9,16 @@ $adminPageTitle = 'Phê duyệt';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phê duyệt nghiệp vụ | MFGFlow</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body>
-    <div class="app-shell">
-        <?php include 'sidebar.php'; ?>
-        <div class="workspace">
-            <?php include 'topbar.php'; ?>
+    <?php include '../includes/header.php'; ?>
             <main class="dashboard admin-dashboard">
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <span class="eyebrow"><span>ĐIỀU HÀNH · PHÊ DUYỆT</span></span>
                         <h1>Hàng đợi phê duyệt</h1>
                         <p>Xử lý kế hoạch/BOM, yêu cầu sản xuất, lệnh sản xuất và phiếu nhập xuất kho.</p>
                     </div>
@@ -56,8 +53,6 @@ $adminPageTitle = 'Phê duyệt';
                     <div class="empty-state" id="emptyApprovals" hidden>Không có yêu cầu nào phù hợp.</div>
                 </section>
             </main>
-        </div>
-    </div>
     <dialog class="user-modal record-detail-modal" id="approvalDetailModal" aria-labelledby="approvalDetailTitle">
         <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
         <div class="modal-heading">

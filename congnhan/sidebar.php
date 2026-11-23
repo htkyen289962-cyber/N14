@@ -3,7 +3,6 @@ $activeWorkerPage = $activeWorkerPage ?? '';
 $workerNavigation = [
     'CÔNG VIỆC' => [
         'overview' => ['Tổng quan', 'index.php', '▦'],
-        'attendance' => ['Chấm công', 'attendance.php', '◷'],
         'available' => ['Lệnh có thể nhận', 'available.php', '＋'],
         'tasks' => ['Lệnh của tôi', 'tasks.php', '⚙'],
         'activity' => ['Lịch sử hoạt động', 'activity.php', '◴'],
