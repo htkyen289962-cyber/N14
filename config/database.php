@@ -1,6 +1,7 @@
 <?php
 $host = 'localhost';
-$dbname = 'htqlsx'; 
+// $dbname = 'htqlsx'; 
+$dbname = 'htql_sanxuat'; 
 $username = 'root';               
 $password = '';                   
 

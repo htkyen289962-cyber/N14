@@ -1,0 +1,128 @@
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+.main-header {
+    width: 100%;
+    max-width: 100vw;
+    position: relative;
+    z-index: 1000;
+}
+
+.main-header .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    padding: 0 14px;
+}
+
+.main-header .header-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.main-header .logo-header {
+    flex: 0 0 auto;
+}
+
+.main-header .header-divider {
+    flex: 0 0 auto;
+}
+
+.main-header .header-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: none; /* Firefox */
+}
+
+.main-header .header-nav::-webkit-scrollbar {
+    display: none; /* Chrome, Edge */
+}
+
+.main-header .header-nav ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.main-header .header-nav li {
+    flex: 0 0 auto;
+    position: relative;
+}
+
+.main-header .header-nav a {
+    display: block;
+    white-space: nowrap;
+    font-size: 13.5px;
+    padding: 16px 10px;
+}
+
+.main-header .header-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.main-header .search-box {
+    width: 165px;
+    min-width: 120px;
+    flex: 0 1 165px;
+}
+
+.main-header .search-box input {
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+}
+
+.main-header .profile-dropdown-wrapper {
+    flex: 0 0 auto;
+    position: relative;
+}
+
+.main-header .user-avatar {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.main-header .user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Đảm bảo nội dung bên dưới không bị tràn ngang */
+main,
+.main-content,
+.content-wrapper,
+.page-content,
+.container,
+.container-fluid,
+.row {
+    max-width: 100%;
+}
