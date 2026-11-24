@@ -4,12 +4,9 @@ require_once '../config/database.php';
 
 $error_msg = '';
 
-// Only retain the username; never store a password in a browser cookie.
 $saved_username = $_COOKIE['remember_username'] ?? '';
-$is_checked = !empty($saved_username) ? 'checked' : '';
-if (isset($_COOKIE['remember_password'])) {
-    setcookie('remember_password', '', time() - 3600, '/');
-}
+$saved_password = $_COOKIE['remember_password'] ?? '';
+$is_checked = (!empty($saved_username) || !empty($saved_password)) ? 'checked' : '';
 
 // Xử lý khi form được submit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -49,10 +46,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 } elseif (!isset($role_codes[strtoupper($user['ma_vai_tro'])])) {
                     $error_msg = "Vai trò tài khoản chưa được cấu hình!";
                 } else {
+                    $cookieOptions = [
+                        'expires' => time() + (86400 * 30),
+                        'path' => '/',
+                        'httponly' => true,
+                        'samesite' => 'Lax'
+                    ];
+                    $clearOptions = [
+                        'expires' => time() - 3600,
+                        'path' => '/',
+                        'httponly' => true,
+                        'samesite' => 'Lax'
+                    ];
+
                     if ($remember) {
-                        setcookie('remember_username', $username, time() + (86400 * 30), "/");
+                        setcookie('remember_username', $username, $cookieOptions);
+                        setcookie('remember_password', $password, $cookieOptions);
                     } else {
-                        setcookie('remember_username', '', time() - 3600, "/");
+                        setcookie('remember_username', '', $clearOptions);
+                        setcookie('remember_password', '', $clearOptions);
                     }
 
                     $role_code = strtoupper($user['ma_vai_tro']);
@@ -91,40 +103,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <link rel="stylesheet" href="../assets/css/style.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="../assets/css/login.css?v=<?php echo time(); ?>">
 </head>
-<body>
+<body class="login-page">
+    <div class="ambient-layer" aria-hidden="true">
+        <canvas id="bgCanvas"></canvas>
+        <div class="cursor-glow" id="cursorGlow"></div>
+        <span class="ambient-orb orb-primary"></span>
+        <span class="ambient-orb orb-secondary"></span>
+        <span class="ambient-orb orb-accent"></span>
+    </div>
+
     <div class="login-wrapper">
-        <div class="card login-card">
+        <div class="login-card">
             <div class="login-header">
                 <div class="logo-group">
                     <div class="text-logo-wrapper">
-                        <span class="logo-icon-box"><i class="fa-solid fa-robot"></i></span>
                         <span class="logo-text-brand">MFGFlow</span>
                     </div>
                 </div>
-                <p class="text-muted tagline">Tối ưu quy trình sản xuất, nâng tầm hiệu suất</p>
-                <h1 class="text-primary login-title">ĐĂNG NHẬP HỆ THỐNG</h1>
-                <p class="text-muted login-subtitle">CỔNG QUẢN LÝ ĐIỀU HÀNH SẢN XUẤT GMP</p>
+                <p class="tagline">Tối ưu quy trình sản xuất, nâng tầm hiệu suất</p>
+                <h1 class="login-title">ĐĂNG NHẬP HỆ THỐNG</h1>
+                <p class="login-subtitle">CỔNG QUẢN LÝ ĐIỀU HÀNH SẢN XUẤT GMP</p>
             </div>
 
             <form action="login.php" method="POST" class="login-form">
                 <?php if (!empty($error_msg)): ?>
-                    <div style="background-color: #FFF5F5; color: var(--color-tertiary); border: 1px solid #FEB2B2; padding: 12px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; font-weight: 600; text-align: center;">
-                        <i class="fa-solid fa-triangle-exclamation" style="margin-right: 4px;"></i> <?= htmlspecialchars($error_msg) ?>
+                    <div class="login-alert">
+                        <?= htmlspecialchars($error_msg) ?>
                     </div>
                 <?php endif; ?>
 
                 <div class="form-group">
-                    <label for="username" class="form-label text-muted">TÊN ĐĂNG NHẬP</label>
-                    <input type="text" id="username" name="username" class="form-input w-100" required value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : htmlspecialchars($saved_username) ?>">
+                    <label for="username" class="form-label">TÊN ĐĂNG NHẬP</label>
+                    <input type="text" id="username" name="username" class="form-input w-100" required placeholder="Nhập tên đăng nhập" value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : htmlspecialchars($saved_username) ?>">
                 </div>
 
                 <div class="form-group">
                     <div class="label-flex">
-                        <label for="password" class="form-label text-muted mb-0">MẬT KHẨU</label>
+                        <label for="password" class="form-label mb-0">MẬT KHẨU</label>
                     </div>
                     <div class="password-input-group">
-                        <input type="password" id="password" name="password" class="form-input w-100" required autocomplete="current-password">
-                        <button type="button" id="togglePassword" class="eye-btn text-muted">
+                        <input type="password" id="password" name="password" class="form-input w-100" required placeholder="Nhập mật khẩu" autocomplete="current-password" value="<?= htmlspecialchars($saved_password) ?>">
+                        <button type="button" id="togglePassword" class="eye-btn" aria-label="Hiển thị hoặc ẩn mật khẩu">
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
@@ -133,12 +152,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <div class="form-actions-row">
                     <label class="remember-checkbox">
                         <input type="checkbox" name="remember" <?= $is_checked ?>>
-                        <span class="text-main">Ghi nhớ tên đăng nhập</span>
+                        <span>Ghi nhớ mật khẩu</span>
                     </label>
                 </div>
 
                 <button type="submit" class="btn btn-dark-blue btn-full">
-                   Đăng nhập hệ thống
+                    Đăng nhập hệ thống
                 </button>
             </form>
         </div>

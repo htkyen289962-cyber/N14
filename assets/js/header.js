@@ -3,8 +3,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const profileDropdown = document.getElementById('profileDropdown');
     const dropBtns = document.querySelectorAll('.nav-dropbtn');
     const globalSearch = document.getElementById('globalSearchInput');
+    const headerNav = document.querySelector('.main-header .header-nav');
 
-    // Logic tìm kiếm toàn cục
+    function closeAllDropdowns() {
+        document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
+            menu.classList.remove('show');
+        });
+    }
+
+    function positionDropdown(btn, dropdownMenu) {
+        dropdownMenu.classList.add('show');
+        requestAnimationFrame(() => {
+            const rect = btn.getBoundingClientRect();
+            const menuWidth = dropdownMenu.offsetWidth || 220;
+            const maxLeft = window.innerWidth - menuWidth - 10;
+            const left = Math.max(10, Math.min(rect.left, maxLeft));
+            dropdownMenu.style.top = `${rect.bottom + 2}px`;
+            dropdownMenu.style.left = `${left}px`;
+        });
+    }
+
     if (globalSearch) {
         globalSearch.addEventListener('input', function(e) {
             let keyword = e.target.value.toLowerCase();
@@ -20,23 +38,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
     dropBtns.forEach(btn => {
         btn.addEventListener('click', function(e) {
+            e.preventDefault();
             e.stopPropagation();
             const dropdownMenu = this.nextElementSibling;
-            document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
-                if (menu !== dropdownMenu) menu.classList.remove('show');
-            });
-            dropdownMenu.classList.toggle('show');
+            const isShown = dropdownMenu && dropdownMenu.classList.contains('show');
+
+            closeAllDropdowns();
+
+            if (!isShown && dropdownMenu) {
+                positionDropdown(this, dropdownMenu);
+            }
+
             if (profileDropdown && profileDropdown.classList.contains('show')) {
                 profileDropdown.classList.remove('show');
             }
         });
     });
 
+    if (headerNav) {
+        headerNav.addEventListener('scroll', closeAllDropdowns);
+    }
+
+    window.addEventListener('resize', closeAllDropdowns);
+
     if (avatarBtn && profileDropdown) {
         avatarBtn.addEventListener('click', function(e) {
             e.stopPropagation(); 
             profileDropdown.classList.toggle('show');
-            document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => menu.classList.remove('show'));
+            closeAllDropdowns();
         });
     }
 
@@ -44,8 +73,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (profileDropdown && !profileDropdown.contains(e.target) && !avatarBtn.contains(e.target)) {
             profileDropdown.classList.remove('show');
         }
-        document.querySelectorAll('.nav-dropdown-menu.show').forEach(menu => {
-            if (!menu.parentElement.contains(e.target)) menu.classList.remove('show');
-        });
+        if (!e.target.closest('.nav-dropdown')) {
+            closeAllDropdowns();
+        }
     });
 });
