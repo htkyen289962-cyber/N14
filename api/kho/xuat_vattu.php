@@ -7,7 +7,8 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 }
 
 require_once '../../config/database.php';
-$action = $_GET['action'] ?? (json_decode(file_get_contents("php://input"), true)['action'] ?? '');
+$data = json_decode(file_get_contents("php://input"), true);
+$action = $_GET['action'] ?? ($data['action'] ?? '');
 
 try {
     if ($action === 'list') {
@@ -48,19 +49,103 @@ try {
         echo json_encode(['success' => true, 'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
     }
     else {
-        $data = json_decode(file_get_contents("php://input"), true);
+        if (!is_array($data)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Dữ liệu gửi lên không hợp lệ.']);
+            exit;
+        }
+
         if ($data['action'] === 'add') {
+            $ma_kho = trim((string) ($data['ma_kho'] ?? ''));
+            $ma_lenh = trim((string) ($data['ma_lenh'] ?? ''));
+            $items = $data['items'] ?? null;
+            if ($ma_kho === '' || $ma_lenh === '' || !is_array($items) || !$items) {
+                http_response_code(422);
+                echo json_encode(['success' => false, 'message' => 'Vui lòng chọn kho, lệnh và ít nhất một vật tư.']);
+                exit;
+            }
+
             $conn->beginTransaction();
+
+            $warehouseStmt = $conn->prepare(
+                "SELECT ma_kho FROM kho WHERE ma_kho = ? AND ma_loai_kho = 'LK01'
+                 AND trang_thai = 'Hoat dong' FOR UPDATE"
+            );
+            $warehouseStmt->execute([$ma_kho]);
+            if (!$warehouseStmt->fetchColumn()) {
+                throw new Exception('Kho vật tư không tồn tại hoặc đang ngừng hoạt động.');
+            }
+
+            $orderStmt = $conn->prepare(
+                "SELECT ma_lenh FROM lenh_san_xuat
+                 WHERE ma_lenh = ? AND trang_thai IN ('Chờ thực hiện', 'Đang thực hiện') FOR UPDATE"
+            );
+            $orderStmt->execute([$ma_lenh]);
+            if (!$orderStmt->fetchColumn()) {
+                throw new Exception('Lệnh không còn ở trạng thái có thể xuất vật tư.');
+            }
+
+            $requirementsStmt = $conn->prepare(
+                'SELECT ma_vat_tu, so_luong_can_cap FROM chi_tiet_lenh_san_xuat WHERE ma_lenh = ?'
+            );
+            $requirementsStmt->execute([$ma_lenh]);
+            $requirements = [];
+            foreach ($requirementsStmt->fetchAll(PDO::FETCH_ASSOC) as $requirement) {
+                $requirements[$requirement['ma_vat_tu']] = (float) $requirement['so_luong_can_cap'];
+            }
+            if (!$requirements) {
+                throw new Exception('Lệnh chưa có định mức vật tư để xuất.');
+            }
+
+            $preparedItems = [];
+            $seenMaterials = [];
+            $issuedStmt = $conn->prepare(
+                "SELECT COALESCE(SUM(ct.so_luong_thuc_xuat), 0)
+                 FROM chi_tiet_phieu_xuat_vat_tu ct
+                 INNER JOIN phieu_xuat_kho px ON px.ma_phieu_xuat = ct.ma_phieu_xuat
+                 WHERE px.ma_lenh = :order_id AND px.loai_xuat = 'Xuat san xuat'
+                   AND px.trang_thai IN ('Chờ duyệt', 'Đã duyệt')
+                   AND ct.ma_vat_tu = :material_id"
+            );
+            foreach ($items as $item) {
+                if (!is_array($item)) {
+                    throw new Exception('Dòng vật tư không hợp lệ.');
+                }
+                $materialId = trim((string) ($item['ma_vat_tu'] ?? ''));
+                $quantity = $item['thuc_xuat'] ?? null;
+                $quantityText = is_scalar($quantity) ? (string) $quantity : '';
+                if ($materialId === '' || isset($seenMaterials[$materialId])
+                    || !isset($requirements[$materialId])
+                    || !preg_match('/^\d+(?:\.\d{1,3})?$/', $quantityText)
+                    || !is_finite((float) $quantityText) || (float) $quantityText <= 0) {
+                    throw new Exception('Vật tư hoặc số lượng thực xuất không hợp lệ.');
+                }
+
+                $issuedStmt->execute([':order_id' => $ma_lenh, ':material_id' => $materialId]);
+                $alreadyIssued = (float) $issuedStmt->fetchColumn();
+                $remainingRequirement = $requirements[$materialId] - $alreadyIssued;
+                if ((float) $quantityText > $remainingRequirement) {
+                    throw new Exception('Số lượng xuất vượt nhu cầu còn lại của vật tư ' . $materialId . '.');
+                }
+
+                $seenMaterials[$materialId] = true;
+                $preparedItems[] = [
+                    'material_id' => $materialId,
+                    'requested' => $requirements[$materialId],
+                    'actual' => (float) $quantityText,
+                ];
+            }
+
             // Cấp mã PX
             $maxId = $conn->query("SELECT MAX(CAST(SUBSTRING(ma_phieu_xuat, 3) AS UNSIGNED)) FROM phieu_xuat_kho WHERE ma_phieu_xuat LIKE 'PX%'")->fetchColumn();
             $ma_phieu = 'PX' . str_pad(($maxId ? $maxId + 1 : 1), 3, '0', STR_PAD_LEFT);
             
             $stmtP = $conn->prepare("INSERT INTO phieu_xuat_kho (ma_phieu_xuat, loai_xuat, ly_do_xuat, trang_thai, ma_lenh, ma_kho, nguoi_lap_phieu) VALUES (?, 'Xuat san xuat', ?, 'Chờ duyệt', ?, ?, ?)");
-            $stmtP->execute([$ma_phieu, $data['ghi_chu'], $data['ma_lenh'], $data['ma_kho'], $_SESSION['user_id']]);
+            $stmtP->execute([$ma_phieu, $data['ghi_chu'] ?? null, $ma_lenh, $ma_kho, $_SESSION['user_id']]);
             
             $stmtCT = $conn->prepare("INSERT INTO chi_tiet_phieu_xuat_vat_tu (ma_phieu_xuat, ma_vat_tu, so_luong_xuat, so_luong_thuc_xuat) VALUES (?, ?, ?, ?)");
-            foreach ($data['items'] as $item) {
-                $stmtCT->execute([$ma_phieu, $item['ma_vat_tu'], $item['can_cap'], $item['thuc_xuat']]);
+            foreach ($preparedItems as $item) {
+                $stmtCT->execute([$ma_phieu, $item['material_id'], $item['requested'], $item['actual']]);
             }
             $conn->commit();
             echo json_encode(['success' => true, 'message' => "Đã lập phiếu xuất: $ma_phieu"]);
@@ -78,18 +163,39 @@ try {
             $ma_kho = $phieu['ma_kho'];
 
             // Trừ tồn kho
-            $stmtItems = $conn->prepare("SELECT ma_vat_tu, so_luong_thuc_xuat FROM chi_tiet_phieu_xuat_vat_tu WHERE ma_phieu_xuat = ?");
+            $stmtItems = $conn->prepare(
+                'SELECT ma_vat_tu, so_luong_xuat, so_luong_thuc_xuat FROM chi_tiet_phieu_xuat_vat_tu
+                 WHERE ma_phieu_xuat = ? ORDER BY ma_vat_tu'
+            );
             $stmtItems->execute([$ma_phieu]);
-            $stmtUpd = $conn->prepare("UPDATE ton_kho_vat_tu SET so_luong_ton = so_luong_ton - ? WHERE ma_kho = ? AND ma_vat_tu = ?");
-            $stmtCheckTon = $conn->prepare("SELECT so_luong_ton FROM ton_kho_vat_tu WHERE ma_kho = ? AND ma_vat_tu = ?");
+            $stmtUpd = $conn->prepare(
+                'UPDATE ton_kho_vat_tu SET so_luong_ton = so_luong_ton - ?
+                 WHERE ma_kho = ? AND ma_vat_tu = ? AND so_luong_ton >= ?'
+            );
+            $stmtCheckTon = $conn->prepare(
+                'SELECT so_luong_ton FROM ton_kho_vat_tu
+                 WHERE ma_kho = ? AND ma_vat_tu = ? FOR UPDATE'
+            );
 
-            foreach ($stmtItems->fetchAll(PDO::FETCH_ASSOC) as $item) {
+            $approvalItems = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
+            if (!$approvalItems) {
+                throw new Exception('Phiếu không có vật tư để xuất.');
+            }
+            foreach ($approvalItems as $item) {
+                $quantity = $item['so_luong_thuc_xuat'];
+                if (!is_numeric($quantity) || !is_finite((float) $quantity) || (float) $quantity <= 0
+                    || (float) $quantity > (float) $item['so_luong_xuat']) {
+                    throw new Exception('Số lượng thực xuất phải lớn hơn 0 và không vượt số lượng yêu cầu.');
+                }
                 $stmtCheckTon->execute([$ma_kho, $item['ma_vat_tu']]);
                 $ton = $stmtCheckTon->fetchColumn();
-                if ($ton === false || $ton < $item['so_luong_thuc_xuat']) {
+                if ($ton === false || (float) $ton < (float) $quantity) {
                     throw new Exception("Vật tư " . $item['ma_vat_tu'] . " không đủ tồn kho để xuất!");
                 }
-                $stmtUpd->execute([$item['so_luong_thuc_xuat'], $ma_kho, $item['ma_vat_tu']]);
+                $stmtUpd->execute([$quantity, $ma_kho, $item['ma_vat_tu'], $quantity]);
+                if ($stmtUpd->rowCount() === 0) {
+                    throw new Exception('Tồn kho đã thay đổi; hãy tải lại và kiểm tra phiếu.');
+                }
             }
 
             // Cập nhật phiếu

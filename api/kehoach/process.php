@@ -45,18 +45,21 @@ try {
         }
 
         $ma_ke_hoach = $data['ma_ke_hoach'] ?? '';
-        $ly_do = $data['ly_do'] ?? '';
+        $ly_do = isset($data['ly_do']) && is_string($data['ly_do']) ? trim($data['ly_do']) : '';
 
         if (empty($ma_ke_hoach)) {
             echo json_encode(['success' => false, 'message' => 'Dữ liệu không hợp lệ']); exit;
         }
-        if ($action === 'tuchoi' && trim($ly_do) === '') {
+        if ($action === 'tuchoi' && $ly_do === '') {
             echo json_encode(['success' => false, 'message' => 'Vui lòng nhập lý do từ chối']); exit;
         }
 
-        $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ?");
+        $conn->beginTransaction();
+        $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ? FOR UPDATE");
         $stmtCheck->execute([$ma_ke_hoach]);
-        if ($stmtCheck->fetchColumn() !== 'Chờ duyệt') {
+        $currentStatus = strtolower(str_replace([' ', '_'], '', (string) $stmtCheck->fetchColumn()));
+        if (!in_array($currentStatus, ['choduyet', 'chờduyệt'], true)) {
+            $conn->rollBack();
             echo json_encode(['success' => false, 'message' => 'Kế hoạch đã được xử lý.']); exit;
         }
 
@@ -70,6 +73,7 @@ try {
         ");
         $stmtUpdate->execute([$trang_thai, $user_id, $thoi_gian, $ly_do, $ma_ke_hoach]);
 
+        $conn->commit();
         echo json_encode(['success' => true, 'message' => 'Xử lý kế hoạch thành công']);
     }
 

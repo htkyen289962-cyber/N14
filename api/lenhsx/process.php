@@ -13,6 +13,11 @@ $sys_user = $db_user ?? $username ?? $user ?? 'root';
 $sys_pass = $db_pass ?? $password ?? $pass ?? '';
 
 $data = json_decode(file_get_contents("php://input"), true);
+if (!is_array($data)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Dữ liệu gửi lên không hợp lệ.']);
+    exit;
+}
 $action = $data['action'] ?? '';
 $user_id = $_SESSION['user_id'];
 
@@ -21,29 +26,104 @@ try {
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     if ($action === 'add') {
-        // Lấy mã lệnh từ payload gửi lên
-        $ma_lenh = $data['ma_lenh']; 
-        $ma_ke_hoach = $data['ma_ke_hoach'];
-        $ma_bom = $data['ma_bom'];
-        $so_luong = $data['so_luong'];
-        
-        // Kiểm tra trùng mã lệnh
-        $check = $conn->prepare("SELECT COUNT(*) FROM lenh_san_xuat WHERE ma_lenh = ?");
-        $check->execute([$ma_lenh]);
-        if ($check->fetchColumn() > 0) {
-            echo json_encode(['success' => false, 'message' => "Mã lệnh sản xuất '$ma_lenh' đã tồn tại."]); exit;
-        }
+        $ma_lenh = trim((string) ($data['ma_lenh'] ?? ''));
+        $ma_ke_hoach = trim((string) ($data['ma_ke_hoach'] ?? ''));
+        $ma_sp = trim((string) ($data['ma_sp'] ?? ''));
+        $ma_bom = trim((string) ($data['ma_bom'] ?? ''));
+        $so_luong = $data['so_luong'] ?? null;
+        $so_luong_text = is_scalar($so_luong) ? (string) $so_luong : '';
 
-        // Lấy ma_yeu_cau từ kế hoạch để thỏa mãn khóa ngoại
-        $stmtYC = $conn->prepare("SELECT ma_yeu_cau FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ? AND trang_thai = 'Đã duyệt'");
-        $stmtYC->execute([$ma_ke_hoach]);
-        $ma_yeu_cau = $stmtYC->fetchColumn();
-        
-        if (!$ma_yeu_cau) {
-            echo json_encode(['success' => false, 'message' => 'Kế hoạch không tồn tại hoặc chưa được duyệt.']); exit;
+        $reject = function ($statusCode, $message) use ($conn) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            http_response_code($statusCode);
+            echo json_encode(['success' => false, 'message' => $message], JSON_UNESCAPED_UNICODE);
+            exit;
+        };
+
+        if ($ma_lenh === '' || strlen($ma_lenh) > 20 || $ma_ke_hoach === ''
+            || $ma_sp === '' || $ma_bom === ''
+            || !preg_match('/^\d+(?:\.\d{1,3})?$/', $so_luong_text)
+            || !is_finite((float) $so_luong_text)
+            || (float) $so_luong_text <= 0
+            || (float) $so_luong_text > 999999999999.999) {
+            $reject(422, 'Thông tin lệnh hoặc số lượng sản xuất không hợp lệ.');
         }
 
         $conn->beginTransaction();
+
+        $planStmt = $conn->prepare(
+            "SELECT ma_yeu_cau FROM ke_hoach_san_xuat
+             WHERE ma_ke_hoach = ? AND trang_thai = 'Đã duyệt' FOR UPDATE"
+        );
+        $planStmt->execute([$ma_ke_hoach]);
+        $ma_yeu_cau = $planStmt->fetchColumn();
+        if (!$ma_yeu_cau) {
+            $reject(409, 'Kế hoạch không tồn tại hoặc chưa được duyệt.');
+        }
+
+        $requestLockStmt = $conn->prepare(
+            "SELECT ma_yeu_cau FROM phieu_yeu_cau_san_xuat
+             WHERE ma_yeu_cau = ? AND trang_thai = 'Đã duyệt' FOR UPDATE"
+        );
+        $requestLockStmt->execute([$ma_yeu_cau]);
+        if (!$requestLockStmt->fetchColumn()) {
+            $reject(409, 'Yêu cầu sản xuất không còn ở trạng thái đã duyệt.');
+        }
+
+        $planLineStmt = $conn->prepare(
+            'SELECT COALESCE(SUM(so_luong_du_kien), 0)
+             FROM chi_tiet_ke_hoach_san_xuat
+             WHERE ma_ke_hoach = ? AND ma_sp = ? AND ma_bom = ?'
+        );
+        $planLineStmt->execute([$ma_ke_hoach, $ma_sp, $ma_bom]);
+        $plannedQuantity = (float) $planLineStmt->fetchColumn();
+        if ($plannedQuantity <= 0) {
+            $reject(422, 'Sản phẩm và BOM không thuộc kế hoạch đã chọn.');
+        }
+
+        $existingOrdersStmt = $conn->prepare(
+            "SELECT COALESCE(SUM(so_luong_xuat), 0)
+             FROM lenh_san_xuat
+             WHERE ma_ke_hoach = ? AND ma_bom = ?
+               AND LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
+                   NOT IN ('hủy', 'huy', 'từchối', 'tuchoi')"
+        );
+        $existingOrdersStmt->execute([$ma_ke_hoach, $ma_bom]);
+        $alreadyOrdered = (float) $existingOrdersStmt->fetchColumn();
+        $requestQuantityStmt = $conn->prepare(
+            'SELECT COALESCE(SUM(so_luong_xuat), 0)
+             FROM chi_tiet_phieu_yeu_cau_san_xuat
+             WHERE ma_yeu_cau = ? AND ma_sp = ?'
+        );
+        $requestQuantityStmt->execute([$ma_yeu_cau, $ma_sp]);
+        $requestQuantity = (float) $requestQuantityStmt->fetchColumn();
+
+        $requestOrdersStmt = $conn->prepare(
+            "SELECT COALESCE(SUM(lsx.so_luong_xuat), 0)
+             FROM lenh_san_xuat lsx
+             INNER JOIN bom ON bom.ma_bom = lsx.ma_bom
+             WHERE lsx.ma_yeu_cau = ? AND bom.ma_sp = ?
+               AND LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', ''))
+                   NOT IN ('hủy', 'huy', 'từchối', 'tuchoi')"
+        );
+        $requestOrdersStmt->execute([$ma_yeu_cau, $ma_sp]);
+        $alreadyOrderedForRequest = (float) $requestOrdersStmt->fetchColumn();
+        $remainingPlanQuantity = max(0, $plannedQuantity - $alreadyOrdered);
+        $remainingRequestQuantity = max(0, $requestQuantity - $alreadyOrderedForRequest);
+        if ($requestQuantity <= 0
+            || round((float) $so_luong_text, 3) > round($remainingPlanQuantity, 3)
+            || round((float) $so_luong_text, 3) > round($remainingRequestQuantity, 3)) {
+            $remaining = min($remainingPlanQuantity, $remainingRequestQuantity);
+            $reject(422, 'Số lượng vượt kế hoạch; số lượng còn có thể lập lệnh là ' . $remaining . '.');
+        }
+
+        $check = $conn->prepare('SELECT COUNT(*) FROM lenh_san_xuat WHERE ma_lenh = ?');
+        $check->execute([$ma_lenh]);
+        if ($check->fetchColumn() > 0) {
+            $reject(409, "Mã lệnh sản xuất '$ma_lenh' đã tồn tại.");
+        }
 
         // 1. Tạo lệnh sản xuất
         $stmtInsert = $conn->prepare("

@@ -114,7 +114,7 @@ function viewDetail(id) {
                 document.getElementById('rejectReasonBlock').style.display = 'none';
                 document.getElementById('txtRejectReason').value = '';
                 
-                if (info.trang_thai === 'Cho duyet') {
+                if (info.trang_thai === 'Cho duyet' || info.trang_thai === 'Chờ duyệt') {
                     document.getElementById('btnApprove').style.display = 'inline-flex';
                     document.getElementById('btnShowReject').style.display = 'inline-flex';
                     document.getElementById('btnConfirmReject').style.display = 'none';

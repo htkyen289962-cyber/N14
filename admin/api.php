@@ -367,6 +367,125 @@ if ($method === 'POST') {
                 $reviewParameters[':reviewer'] = (string) $_SESSION['user_id'];
             }
             $conn->beginTransaction();
+
+            if ($decision === 'approve' && in_array($documentType, ['receipt', 'issue'], true)) {
+                $isReceipt = $documentType === 'receipt';
+                $documentStmt = $conn->prepare(
+                    $isReceipt
+                        ? 'SELECT trang_thai, ma_kho, loai_nhap FROM phieu_nhap_kho WHERE ma_phieu_nhap = :document_id FOR UPDATE'
+                        : 'SELECT trang_thai, ma_kho, loai_xuat FROM phieu_xuat_kho WHERE ma_phieu_xuat = :document_id FOR UPDATE'
+                );
+                $documentStmt->execute([':document_id' => $documentId]);
+                $warehouseDocument = $documentStmt->fetch(PDO::FETCH_ASSOC);
+                $warehouseStatus = strtolower(str_replace([' ', '_'], '', (string) ($warehouseDocument['trang_thai'] ?? '')));
+                if (!$warehouseDocument || !in_array($warehouseStatus, $documentTables[$documentType]['pending'], true)) {
+                    $conn->rollBack();
+                    respond(409, ['error' => 'Phiếu đã được xử lý hoặc không còn tồn tại.']);
+                }
+
+                $warehouseType = $isReceipt ? $warehouseDocument['loai_nhap'] : $warehouseDocument['loai_xuat'];
+                if ($isReceipt) {
+                    if ($warehouseType === 'Nhap mua') {
+                        $detailTable = 'chi_tiet_phieu_nhap_vat_tu';
+                        $detailIdColumn = 'ma_vat_tu';
+                        $stockTable = 'ton_kho_vat_tu';
+                    } elseif ($warehouseType === 'Nhap thanh pham') {
+                        $detailTable = 'chi_tiet_phieu_nhap_san_pham';
+                        $detailIdColumn = 'ma_sp';
+                        $stockTable = 'ton_kho_san_pham';
+                    } else {
+                        $conn->rollBack();
+                        respond(422, ['error' => 'Loại phiếu nhập chưa được hỗ trợ cập nhật tồn kho.']);
+                    }
+                } else {
+                    if ($warehouseType === 'Xuat san xuat') {
+                        $detailTable = 'chi_tiet_phieu_xuat_vat_tu';
+                        $detailIdColumn = 'ma_vat_tu';
+                        $stockTable = 'ton_kho_vat_tu';
+                    } elseif ($warehouseType === 'Xuat ban giao') {
+                        $detailTable = 'chi_tiet_phieu_xuat_san_pham';
+                        $detailIdColumn = 'ma_sp';
+                        $stockTable = 'ton_kho_san_pham';
+                    } else {
+                        $conn->rollBack();
+                        respond(422, ['error' => 'Loại phiếu xuất chưa được hỗ trợ cập nhật tồn kho.']);
+                    }
+                }
+
+                $quantityColumn = !$isReceipt && $warehouseType === 'Xuat ban giao'
+                    ? 'so_luong_xuat'
+                    : 'so_luong_thuc_xuat';
+                $requestedColumn = !$isReceipt ? ', so_luong_xuat AS requested' : '';
+                $itemsStmt = $conn->prepare(
+                    "SELECT `$detailIdColumn` AS item_id, `$quantityColumn` AS quantity$requestedColumn
+                     FROM `$detailTable` WHERE " .
+                    ($isReceipt ? 'ma_phieu_nhap' : 'ma_phieu_xuat') .
+                    ' = :document_id ORDER BY `' . $detailIdColumn . '`'
+                );
+                $itemsStmt->execute([':document_id' => $documentId]);
+                $warehouseItems = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+                if (!$warehouseItems) {
+                    $conn->rollBack();
+                    respond(422, ['error' => 'Phiếu không có dòng hàng để cập nhật tồn kho.']);
+                }
+
+                foreach ($warehouseItems as $item) {
+                    $quantity = (float) $item['quantity'];
+                    if (!is_finite($quantity) || $quantity <= 0) {
+                        $conn->rollBack();
+                        respond(422, ['error' => 'Số lượng trên phiếu phải lớn hơn 0.']);
+                    }
+                    if (!$isReceipt && $quantity > (float) $item['requested']) {
+                        $conn->rollBack();
+                        respond(422, ['error' => 'Số lượng xuất vượt số lượng được yêu cầu cho mặt hàng ' . $item['item_id'] . '.']);
+                    }
+
+                    if ($isReceipt) {
+                        $stockStmt = $conn->prepare(
+                            "INSERT INTO `$stockTable` (ma_kho, `$detailIdColumn`, so_luong_ton)
+                             VALUES (:warehouse_id, :item_id, :quantity)
+                             ON DUPLICATE KEY UPDATE so_luong_ton = so_luong_ton + VALUES(so_luong_ton)"
+                        );
+                        $stockStmt->execute([
+                            ':warehouse_id' => $warehouseDocument['ma_kho'],
+                            ':item_id' => $item['item_id'],
+                            ':quantity' => $quantity,
+                        ]);
+                        continue;
+                    }
+
+                    $stockStmt = $conn->prepare(
+                        "SELECT so_luong_ton FROM `$stockTable`
+                         WHERE ma_kho = :warehouse_id AND `$detailIdColumn` = :item_id FOR UPDATE"
+                    );
+                    $stockStmt->execute([
+                        ':warehouse_id' => $warehouseDocument['ma_kho'],
+                        ':item_id' => $item['item_id'],
+                    ]);
+                    $stock = $stockStmt->fetchColumn();
+                    if ($stock === false || (float) $stock < $quantity) {
+                        $conn->rollBack();
+                        respond(409, ['error' => 'Tồn kho không đủ cho mặt hàng ' . $item['item_id'] . '.']);
+                    }
+
+                    $updateStockStmt = $conn->prepare(
+                        "UPDATE `$stockTable` SET so_luong_ton = so_luong_ton - :quantity
+                         WHERE ma_kho = :warehouse_id AND `$detailIdColumn` = :item_id
+                           AND so_luong_ton >= :minimum_stock"
+                    );
+                    $updateStockStmt->execute([
+                        ':quantity' => $quantity,
+                        ':warehouse_id' => $warehouseDocument['ma_kho'],
+                        ':item_id' => $item['item_id'],
+                        ':minimum_stock' => $quantity,
+                    ]);
+                    if ($updateStockStmt->rowCount() === 0) {
+                        $conn->rollBack();
+                        respond(409, ['error' => 'Tồn kho đã thay đổi; hãy tải lại và kiểm tra phiếu.']);
+                    }
+                }
+            }
+
             $reviewStmt->execute($reviewParameters);
 
             if ($reviewStmt->rowCount() === 0) {
