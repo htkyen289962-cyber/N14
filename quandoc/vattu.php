@@ -12,6 +12,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý vật tư - Quản đốc</title>
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .page-container { padding: 24px; max-width: 1400px; margin: 0 auto; }
@@ -21,8 +22,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
         .stat-value { font-size: 24px; font-weight: 700; color: var(--color-primary); }
         .filter-row { display: flex; gap: 16px; margin-bottom: 20px; justify-content: space-between; }
         .filter-group { display: flex; gap: 12px; }
-        
-        /* Modal chung */
+
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; }
         .modal-overlay.show { display: flex; }
         .modal-content { background: var(--bg-surface); width: 600px; max-width: 95%; max-height: 90vh; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
@@ -31,11 +31,11 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
         .modal-body { padding: 24px; overflow-y: auto; }
         .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color); background: #f8fafc; display: flex; justify-content: flex-end; gap: 12px; }
         .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
-        
+
         .form-group { margin-bottom: 16px; }
         .form-label { display: block; font-weight: 600; font-size: 13px; color: var(--text-main); margin-bottom: 6px; }
         .form-input { width: 100%; }
-        
+
         .nav-tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
         .nav-tab { padding: 10px 20px; cursor: pointer; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; }
         .nav-tab.active { color: var(--color-secondary); border-bottom-color: var(--color-secondary); }
@@ -51,12 +51,10 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2 class="card-title">Quản lý vật tư</h2>
         <div>
-            <button class="btn btn-outlined" id="btnManageTypes" style="display: none;" onclick="openTypeModal()">Quản lý Loại VT</button>
             <button class="btn btn-dark-blue" id="btnAddMaterial" style="display: none;" onclick="openMaterialModal()">+ Thêm vật tư mới</button>
         </div>
     </div>
 
-    <!-- Thống kê -->
     <div class="stats-row">
         <div class="stat-card">
             <div class="stat-title">Tổng số vật tư</div>
@@ -76,7 +74,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
         </div>
     </div>
 
-    <!-- Danh sách -->
     <div class="card">
         <div class="card-body" style="padding: 16px 24px;">
             <div class="filter-row">
@@ -106,16 +103,13 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                             <th style="text-align: right;">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <!-- Dữ liệu render bằng JS -->
-                    </tbody>
+                    <tbody></tbody>
                 </table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Thêm/Sửa Vật tư -->
 <div class="modal-overlay" id="materialModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -155,7 +149,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     </div>
 </div>
 
-<!-- Modal Xem Chi Tiết Tồn Kho & Nhu cầu (View only) -->
 <div class="modal-overlay" id="detailModal">
     <div class="modal-content large">
         <div class="modal-header">
@@ -167,8 +160,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                 <div class="nav-tab active" onclick="switchTab('tab-tonkho')">Tồn kho hiện tại</div>
                 <div class="nav-tab" onclick="switchTab('tab-nhucau')">Nhu cầu sản xuất</div>
             </div>
-            
-            <!-- Tab Tồn kho -->
+
             <div id="tab-tonkho" class="tab-content active">
                 <table class="table">
                     <thead>
@@ -178,7 +170,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                 </table>
             </div>
 
-            <!-- Tab Nhu cầu -->
             <div id="tab-nhucau" class="tab-content">
                 <table class="table">
                     <thead>
@@ -195,5 +186,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 </div>
 
 <script src="../assets/js/vattu.js"></script>
+<script src="../assets/js/pagination.js"></script>
 </body>
 </html>

@@ -218,7 +218,7 @@ try {
     <main style="padding: 24px; max-width: 1200px; margin: 0 auto;">
         
         <h2 class="text-primary" style="margin-bottom: 24px;">
-            <i class="fa-regular fa-id-card"></i> THÔNG TIN CÁ NHÂN
+            THÔNG TIN CÁ NHÂN
         </h2>
 
         <?php if (!empty($success_msg)): ?>

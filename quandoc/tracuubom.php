@@ -13,6 +13,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     <title>Tra cứu BOM</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/tracuubom.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -117,5 +118,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 </div>
 
 <script src="../assets/js/tracuubom.js"></script>
+<script src="../assets/js/pagination.js"></script>
 </body>
 </html>

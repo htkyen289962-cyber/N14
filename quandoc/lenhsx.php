@@ -14,6 +14,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     <title>Quản lý Lệnh sản xuất - Quản đốc</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/lenhsx.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
@@ -176,6 +177,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     </div>
 
     <script src="../assets/js/lenhsx.js"></script>
+    <script src="../assets/js/pagination.js"></script>
 </body>
 
 </html>

@@ -1,190 +1,271 @@
-let materials = [];
-let permissions = { CN03: {}, CN04: {} };
-let isEditMode = false;
+let allMaterials = [];
+let allTypes = [];
+let editingCode = null;
+let userPerms = {
+    CN04: { quyen_c: 0, quyen_r: 1, quyen_u: 0, quyen_d: 0 }
+};
 
-document.addEventListener('DOMContentLoaded', () => {
-    initApp();
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadPermissions();
+    await loadMaterialsAndStats();
+
     document.getElementById('searchInput').addEventListener('input', renderTable);
     document.getElementById('typeFilter').addEventListener('change', renderTable);
     document.getElementById('stockFilter').addEventListener('change', renderTable);
 });
 
-async function initApp() {
-    // 1. Tải quyền
+async function loadPermissions() {
     try {
-        const resPerm = await fetch('../api/vattu/get_data.php?action=permissions');
-        const dataPerm = await resPerm.json();
-        if (dataPerm.success) permissions = dataPerm.permissions;
-        
-        // Ẩn/hiện nút tổng theo quyền C
-        if (permissions.CN04 && permissions.CN04.quyen_c == 1) document.getElementById('btnAddMaterial').style.display = 'inline-block';
-        if (permissions.CN03 && permissions.CN03.quyen_c == 1) document.getElementById('btnManageTypes').style.display = 'inline-block';
-        
-        // 2. Tải dữ liệu
-        loadData();
-    } catch(e) { console.error("Init Error", e); }
+        const res = await fetch('../api/vattu/list.php?action=permissions');
+        const json = await res.json();
+        if (json.success && json.permissions) {
+            if (json.permissions.CN04) {
+                userPerms.CN04 = json.permissions.CN04;
+            }
+            if (Number(userPerms.CN04.quyen_c) === 1) {
+                document.getElementById('btnAddMaterial').style.display = 'inline-block';
+            }
+        }
+    } catch (err) {
+        console.error('Lỗi tải quyền:', err);
+    }
 }
 
-async function loadData() {
+async function loadMaterialsAndStats() {
     const tbody = document.querySelector('#materialTable tbody');
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Đang tải dữ liệu...</td></tr>';
 
     try {
-        const res = await fetch('../api/vattu/get_data.php?action=list_and_stats');
-        const data = await res.json();
-        if (data.success) {
-            materials = data.data;
-            
-            // Stats
-            document.getElementById('stat-total').textContent = data.stats.total;
-            document.getElementById('stat-instock').textContent = data.stats.instock;
-            document.getElementById('stat-outstock').textContent = data.stats.outstock;
-            document.getElementById('stat-types').textContent = data.stats.types;
+        const res = await fetch('../api/vattu/list.php?action=list_and_stats');
+        const json = await res.json();
 
-            // Render filter dropdown
-            const typeFilter = document.getElementById('typeFilter');
-            const formTypeDropdown = document.getElementById('fm_ma_loai_vt');
-            typeFilter.innerHTML = '<option value="">Tất cả loại vật tư</option>';
-            formTypeDropdown.innerHTML = '';
-            data.types.forEach(t => {
-                typeFilter.innerHTML += `<option value="${t.ma_loai_vt}">${t.ten_loai_vt}</option>`;
-                formTypeDropdown.innerHTML += `<option value="${t.ma_loai_vt}">${t.ten_loai_vt}</option>`;
-            });
-
-            renderTable();
+        if (!json.success) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:red;">${escapeHtml(json.message || 'Không tải được dữ liệu')}</td></tr>`;
+            return;
         }
-    } catch(e) { console.error(e); }
+
+        allMaterials = json.data || [];
+        allTypes = json.types || [];
+
+        document.getElementById('stat-total').textContent = json.stats?.total ?? 0;
+        document.getElementById('stat-instock').textContent = json.stats?.instock ?? 0;
+        document.getElementById('stat-outstock').textContent = json.stats?.outstock ?? 0;
+        document.getElementById('stat-types').textContent = json.stats?.types ?? 0;
+
+        populateTypeSelects();
+        renderTable();
+    } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Lỗi kết nối máy chủ khi tải vật tư</td></tr>';
+    }
+}
+
+function populateTypeSelects() {
+    const typeFilter = document.getElementById('typeFilter');
+    const currentFilter = typeFilter.value;
+    typeFilter.innerHTML = '<option value="">Tất cả loại vật tư</option>';
+
+    const modalSelect = document.getElementById('fm_ma_loai_vt');
+    modalSelect.innerHTML = '<option value="">-- Chọn loại vật tư --</option>';
+
+    allTypes.forEach(t => {
+        const optFilter = document.createElement('option');
+        optFilter.value = t.ma_loai_vt;
+        optFilter.textContent = t.ten_loai_vt;
+        typeFilter.appendChild(optFilter);
+
+        const optModal = document.createElement('option');
+        optModal.value = t.ma_loai_vt;
+        optModal.textContent = t.ten_loai_vt;
+        modalSelect.appendChild(optModal);
+    });
+
+    typeFilter.value = currentFilter;
 }
 
 function renderTable() {
-    const search = document.getElementById('searchInput').value.toLowerCase();
-    const typeF = document.getElementById('typeFilter').value;
-    const stockF = document.getElementById('stockFilter').value;
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const typeVal = document.getElementById('typeFilter').value;
+    const stockVal = document.getElementById('stockFilter').value;
     const tbody = document.querySelector('#materialTable tbody');
-    tbody.innerHTML = '';
 
-    const filtered = materials.filter(m => {
-        const matchSearch = m.ma_vat_tu.toLowerCase().includes(search) || m.ten_vat_tu.toLowerCase().includes(search);
-        const matchType = typeF === '' || m.ma_loai_vt === typeF;
-        const ton = parseFloat(m.tong_ton);
-        let matchStock = true;
-        if (stockF === 'in_stock') matchStock = ton > 0;
-        if (stockF === 'out_stock') matchStock = ton === 0;
-        return matchSearch && matchType && matchStock;
+    const filtered = allMaterials.filter(item => {
+        const matchText = !q ||
+            (item.ma_vat_tu && item.ma_vat_tu.toLowerCase().includes(q)) ||
+            (item.ten_vat_tu && item.ten_vat_tu.toLowerCase().includes(q));
+        const matchType = !typeVal || item.ma_loai_vt === typeVal;
+        const ton = parseFloat(item.tong_ton || 0);
+        const matchStock = !stockVal ||
+            (stockVal === 'in_stock' && ton > 0) ||
+            (stockVal === 'out_stock' && ton <= 0);
+        return matchText && matchType && matchStock;
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Không tìm thấy vật tư</td></tr>'; return;
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Không có vật tư phù hợp</td></tr>';
+        return;
     }
 
-    const canEdit = permissions.CN04 && permissions.CN04.quyen_u == 1;
-    const canDelete = permissions.CN04 && permissions.CN04.quyen_d == 1;
+    tbody.innerHTML = filtered.map(item => {
+        const ton = parseFloat(item.tong_ton || 0);
+        const canEdit = Number(userPerms.CN04.quyen_u) === 1;
+        const canDelete = Number(userPerms.CN04.quyen_d) === 1;
 
-    filtered.forEach(m => {
-        const ton = parseFloat(m.tong_ton);
-        let actions = `<button class="btn btn-white" onclick="viewDetail('${m.ma_vat_tu}')">Tra cứu</button>`;
-        
-        if (canEdit) actions += ` <button class="btn btn-outlined" onclick='editMaterial(${JSON.stringify(m)})'>Sửa</button>`;
-        if (canDelete) actions += ` <button class="btn btn-red" onclick="deleteMaterial('${m.ma_vat_tu}')">Xóa</button>`;
+        let actions = `<button class="btn btn-white btn-sm" onclick="openDetailModal('${escapeJs(item.ma_vat_tu)}', '${escapeJs(item.ten_vat_tu)}')">Chi tiết</button>`;
+        if (canEdit) {
+            actions += ` <button class="btn btn-white btn-sm" onclick="openEditModal('${escapeJs(item.ma_vat_tu)}')">Sửa</button>`;
+        }
+        if (canDelete) {
+            actions += ` <button class="btn btn-white btn-sm" style="color:#dc2626;" onclick="deleteMaterial('${escapeJs(item.ma_vat_tu)}')">Xóa</button>`;
+        }
 
-        tbody.innerHTML += `
+        return `
             <tr>
-                <td><strong>${m.ma_vat_tu}</strong></td>
-                <td>${m.ten_vat_tu}</td>
-                <td>${m.ten_loai_vt}</td>
-                <td>${m.quy_cach || '-'}</td>
-                <td>${m.don_vi_tinh}</td>
-                <td style="text-align: right; font-weight: bold; ${ton==0 ? 'color:var(--color-tertiary)' : ''}">${ton}</td>
-                <td style="text-align: right;">${actions}</td>
+                <td><strong>${escapeHtml(item.ma_vat_tu)}</strong></td>
+                <td>${escapeHtml(item.ten_vat_tu)}</td>
+                <td>${escapeHtml(item.ten_loai_vt || item.ma_loai_vt || '')}</td>
+                <td>${escapeHtml(item.quy_cach || '')}</td>
+                <td>${escapeHtml(item.don_vi_tinh || '')}</td>
+                <td style="text-align:right;font-weight:600;color:${ton > 0 ? '#0f172a' : '#dc2626'};">${formatNumber(ton)}</td>
+                <td style="text-align:right;">${actions}</td>
             </tr>
         `;
-    });
+    }).join('');
 }
 
 function openMaterialModal() {
-    isEditMode = false;
+    editingCode = null;
     document.getElementById('materialModalTitle').textContent = 'Thêm vật tư mới';
     document.getElementById('materialForm').reset();
     document.getElementById('fm_ma_vat_tu').readOnly = false;
     document.getElementById('materialModal').classList.add('show');
 }
 
-function editMaterial(m) {
-    isEditMode = true;
-    document.getElementById('materialModalTitle').textContent = 'Sửa thông tin vật tư';
-    document.getElementById('fm_ma_vat_tu').value = m.ma_vat_tu;
+function openEditModal(maVt) {
+    const item = allMaterials.find(m => m.ma_vat_tu === maVt);
+    if (!item) return;
+
+    editingCode = maVt;
+    document.getElementById('materialModalTitle').textContent = 'Cập nhật vật tư';
+    document.getElementById('fm_ma_vat_tu').value = item.ma_vat_tu;
     document.getElementById('fm_ma_vat_tu').readOnly = true;
-    document.getElementById('fm_ten_vat_tu').value = m.ten_vat_tu;
-    document.getElementById('fm_ma_loai_vt').value = m.ma_loai_vt;
-    document.getElementById('fm_don_vi_tinh').value = m.don_vi_tinh;
-    document.getElementById('fm_quy_cach').value = m.quy_cach;
-    
+    document.getElementById('fm_ten_vat_tu').value = item.ten_vat_tu || '';
+    document.getElementById('fm_ma_loai_vt').value = item.ma_loai_vt || '';
+    document.getElementById('fm_don_vi_tinh').value = item.don_vi_tinh || '';
+    document.getElementById('fm_quy_cach').value = item.quy_cach || '';
     document.getElementById('materialModal').classList.add('show');
 }
 
-function closeMaterialModal() { document.getElementById('materialModal').classList.remove('show'); }
+function closeMaterialModal() {
+    document.getElementById('materialModal').classList.remove('show');
+}
 
 async function saveMaterial(e) {
     e.preventDefault();
     const payload = {
-        action: isEditMode ? 'edit' : 'add',
-        ma_vat_tu: document.getElementById('fm_ma_vat_tu').value,
-        ten_vat_tu: document.getElementById('fm_ten_vat_tu').value,
+        action: editingCode ? 'edit' : 'add',
+        ma_vat_tu: document.getElementById('fm_ma_vat_tu').value.trim(),
+        ten_vat_tu: document.getElementById('fm_ten_vat_tu').value.trim(),
         ma_loai_vt: document.getElementById('fm_ma_loai_vt').value,
-        don_vi_tinh: document.getElementById('fm_don_vi_tinh').value,
-        quy_cach: document.getElementById('fm_quy_cach').value
+        don_vi_tinh: document.getElementById('fm_don_vi_tinh').value.trim(),
+        quy_cach: document.getElementById('fm_quy_cach').value.trim()
     };
 
-    const res = await fetch('../api/vattu/process.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-    const data = await res.json();
-    alert(data.message);
-    if(data.success) { closeMaterialModal(); loadData(); }
+    try {
+        const res = await fetch('../api/vattu/save.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        alert(json.message || (json.success ? 'Thành công' : 'Thất bại'));
+        if (json.success) {
+            closeMaterialModal();
+            await loadMaterialsAndStats();
+        }
+    } catch (err) {
+        alert('Lỗi gửi dữ liệu lên máy chủ');
+    }
 }
 
-async function deleteMaterial(id) {
-    if(!confirm('Bạn có chắc chắn muốn xóa vật tư ' + id + '? Hệ thống sẽ kiểm tra ràng buộc dữ liệu trước khi xóa.')) return;
-    const res = await fetch('../api/vattu/process.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'delete', ma_vat_tu: id}) });
-    const data = await res.json();
-    alert(data.message);
-    if(data.success) loadData();
+async function deleteMaterial(maVt) {
+    if (!confirm(`Bạn có chắc muốn xóa vật tư ${maVt}?`)) return;
+    try {
+        const res = await fetch('../api/vattu/save.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete', ma_vat_tu: maVt })
+        });
+        const json = await res.json();
+        alert(json.message || (json.success ? 'Đã xóa' : 'Không thể xóa'));
+        if (json.success) {
+            await loadMaterialsAndStats();
+        }
+    } catch (err) {
+        alert('Lỗi khi xóa vật tư');
+    }
 }
 
-// ================= TAB TRA CỨU CHI TIẾT =================
-function switchTab(tabId) {
-    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelector(`.nav-tab[onclick="switchTab('${tabId}')"]`).classList.add('active');
-    document.getElementById(tabId).classList.add('active');
-}
-
-async function viewDetail(id) {
-    switchTab('tab-tonkho');
-    document.getElementById('detailModalTitle').textContent = `Chi tiết Vật tư: ${id}`;
+async function openDetailModal(maVt, tenVt) {
+    document.getElementById('detailModalTitle').textContent = `Chi tiết vật tư: ${maVt} - ${tenVt}`;
     document.getElementById('v_stockList').innerHTML = '<tr><td colspan="3">Đang tải...</td></tr>';
     document.getElementById('v_demandList').innerHTML = '<tr><td colspan="6">Đang tải...</td></tr>';
     document.getElementById('detailModal').classList.add('show');
 
-    const res = await fetch(`../api/vattu/get_data.php?action=detail&id=${id}`);
-    const data = await res.json();
-    
-    if(data.success) {
-        const tbodyS = document.getElementById('v_stockList');
-        if(data.stocks.length == 0) tbodyS.innerHTML = '<tr><td colspan="3" style="text-align:center">Chưa có tồn kho</td></tr>';
-        else tbodyS.innerHTML = data.stocks.map(s => `<tr><td>${s.ten_kho}</td><td><strong>${parseFloat(s.so_luong_ton)}</strong></td><td>${s.ngay_cap_nhat}</td></tr>`).join('');
+    try {
+        const res = await fetch(`../api/vattu/list.php?action=detail&id=${encodeURIComponent(maVt)}`);
+        const json = await res.json();
 
-        const tbodyD = document.getElementById('v_demandList');
-        if(data.demands.length == 0) tbodyD.innerHTML = '<tr><td colspan="6" style="text-align:center">Không có nhu cầu chờ cấp phát</td></tr>';
-        else tbodyD.innerHTML = data.demands.map(d => {
-            const thieu = parseFloat(d.so_luong_can_cap) - parseFloat(d.da_cap);
-            return `<tr>
-                <td>${d.ma_lenh}</td>
-                <td>${d.trang_thai}</td>
-                <td>${d.ten_sp}</td>
-                <td>${parseFloat(d.so_luong_can_cap)}</td>
-                <td>${parseFloat(d.da_cap)}</td>
-                <td style="color:${thieu > 0 ? 'var(--color-tertiary)' : 'green'}; font-weight:bold;">${thieu > 0 ? thieu : 'Đủ'}</td>
-            </tr>`;
-        }).join('');
+        const stocks = json.stocks || [];
+        document.getElementById('v_stockList').innerHTML = stocks.length
+            ? stocks.map(s => `<tr><td>${escapeHtml(s.ten_kho)}</td><td>${formatNumber(s.so_luong_ton)}</td><td>${escapeHtml(s.ngay_cap_nhat || '')}</td></tr>`).join('')
+            : '<tr><td colspan="3" style="text-align:center;">Không có tồn kho</td></tr>';
+
+        const demands = json.demands || [];
+        document.getElementById('v_demandList').innerHTML = demands.length
+            ? demands.map(d => {
+                const canCap = parseFloat(d.so_luong_can_cap || 0);
+                const daCap = parseFloat(d.da_cap || 0);
+                const thieu = Math.max(0, canCap - daCap);
+                return `<tr>
+                    <td>${escapeHtml(d.ma_lenh)}</td>
+                    <td>${escapeHtml(d.trang_thai)}</td>
+                    <td>${escapeHtml(d.ten_sp)}</td>
+                    <td>${formatNumber(canCap)}</td>
+                    <td>${formatNumber(daCap)}</td>
+                    <td style="color:${thieu > 0 ? '#dc2626' : '#16a34a'};font-weight:600;">${formatNumber(thieu)}</td>
+                </tr>`;
+            }).join('')
+            : '<tr><td colspan="6" style="text-align:center;">Không có nhu cầu sản xuất đang mở</td></tr>';
+    } catch (err) {
+        document.getElementById('v_stockList').innerHTML = '<tr><td colspan="3">Lỗi tải dữ liệu</td></tr>';
     }
 }
-function closeDetailModal() { document.getElementById('detailModal').classList.remove('show'); }
+
+function closeDetailModal() {
+    document.getElementById('detailModal').classList.remove('show');
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('#detailModal .nav-tab').forEach((el, idx) => {
+        el.classList.toggle('active', (idx === 0 && tabId === 'tab-tonkho') || (idx === 1 && tabId === 'tab-nhucau'));
+    });
+    document.getElementById('tab-tonkho').classList.toggle('active', tabId === 'tab-tonkho');
+    document.getElementById('tab-nhucau').classList.toggle('active', tabId === 'tab-nhucau');
+}
+
+function formatNumber(num) {
+    return Number(num || 0).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
+}
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function escapeJs(str) {
+    return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}

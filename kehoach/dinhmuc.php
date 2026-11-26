@@ -12,6 +12,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     <title>Quản lý định mức BOM - Kế hoạch</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/dinhmuc.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -103,5 +104,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
 </div>
 
 <script src="../assets/js/dinhmuc.js"></script>
+<script src="../assets/js/pagination.js"></script>
 </body>
 </html>

@@ -16,6 +16,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     <link rel="stylesheet" href="../assets/css/style.css">
     <!-- Liên kết CSS dành riêng cho trang Tiếp nhận kế hoạch -->
     <link rel="stylesheet" href="../assets/css/tiepnhankh.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
@@ -177,6 +178,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 
     <!-- Liên kết file JS -->
     <script src="../assets/js/tiepnhankh.js"></script>
+    <script src="../assets/js/pagination.js"></script>
 </body>
 
 </html>

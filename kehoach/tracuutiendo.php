@@ -8,6 +8,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') { header
     <meta charset="UTF-8">
     <title>Tra cứu Tiến độ - Kế hoạch</title>
     <link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/tracuu.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
 </head>
 <body>
 <?php include '../includes/header.php'; ?>
@@ -37,4 +38,5 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') { header
     <div class="modal-footer"><button class="btn btn-white" onclick="closeModal('detailModal')">Đóng</button></div>
 </div></div>
 <script src="../assets/js/tracuutiendo.js"></script>
+<script src="../assets/js/pagination.js"></script>
 </body></html>
