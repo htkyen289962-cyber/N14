@@ -96,10 +96,11 @@ if ($method === 'POST') {
         }
 
         $orderStmt = $conn->prepare(
-            'SELECT trang_thai FROM lenh_san_xuat WHERE ma_lenh = :order_id FOR UPDATE'
+            "SELECT LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
+             FROM lenh_san_xuat WHERE ma_lenh = :order_id FOR UPDATE"
         );
         $orderStmt->execute([':order_id' => $orderId]);
-        $orderStatus = strtolower(str_replace([' ', '_'], '', (string) $orderStmt->fetchColumn()));
+        $orderStatus = (string) $orderStmt->fetchColumn();
         if (!in_array($orderStatus, ['chothuchien', 'chờthựchiện', 'dangthuchien', 'đangthựchiện', 'inprogress'], true)) {
             $conn->rollBack();
             labor_respond(409, ['error' => 'Lệnh không còn ở trạng thái có thể phân công.']);

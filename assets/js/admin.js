@@ -75,8 +75,6 @@ document.addEventListener('DOMContentLoaded', function () {
             loginLink.className = 'error-link';
             loadError.appendChild(loginLink);
         }
-        document.getElementById('dbStatus').textContent = '● Không tải được dữ liệu';
-        document.getElementById('dbStatus').classList.add('offline');
     }
 
     function formatDate(value) {
@@ -409,8 +407,6 @@ document.addEventListener('DOMContentLoaded', function () {
             renderUsers();
             renderPending();
             renderActivity();
-            document.getElementById('dbStatus').textContent = '● Đã kết nối cơ sở dữ liệu';
-            document.getElementById('dbStatus').classList.remove('offline');
         }).catch(showLoadError);
     }
 

@@ -75,11 +75,12 @@ if ($method === 'POST') {
 
             $conn->beginTransaction();
             $orderStmt = $conn->prepare(
-                "SELECT trang_thai FROM lenh_san_xuat
+                "SELECT LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
+                 FROM lenh_san_xuat
                  WHERE ma_lenh = :order_id FOR UPDATE"
             );
             $orderStmt->execute([':order_id' => $orderId]);
-            $orderStatus = strtolower(str_replace([' ', '_'], '', (string) $orderStmt->fetchColumn()));
+            $orderStatus = (string) $orderStmt->fetchColumn();
             if (!in_array($orderStatus, ['chothuchien', 'chờthựchiện', 'dangthuchien', 'đangthựchiện', 'inprogress'], true)) {
                 $conn->rollBack();
                 worker_respond(409, ['error' => 'Lệnh không còn ở trạng thái có thể nhận.']);
@@ -124,13 +125,15 @@ if ($method === 'POST') {
 
             $conn->beginTransaction();
             $orderStmt = $conn->prepare(
-                "SELECT so_luong_xuat, trang_thai FROM lenh_san_xuat
+                "SELECT so_luong_xuat,
+                        LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) AS normalized_status
+                 FROM lenh_san_xuat
                  WHERE ma_lenh = :order_id FOR UPDATE"
             );
             $orderStmt->execute([':order_id' => $orderId]);
             $order = $orderStmt->fetch(PDO::FETCH_ASSOC);
             if (!$order || !in_array(
-                strtolower(str_replace([' ', '_'], '', (string) $order['trang_thai'])),
+                (string) $order['normalized_status'],
                 ['dangthuchien', 'đangthựchiện', 'inprogress'],
                 true
             )) {

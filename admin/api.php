@@ -576,7 +576,7 @@ try {
             WHERE LOWER(REPLACE(REPLACE(b.trang_thai, ' ', ''), '_', '')) IN ('chuaduyet', 'choduyet', 'pending')
             UNION ALL
             SELECT yc.ma_yeu_cau AS document_id, 'request' AS document_type,
-                   'Kế hoạch sản xuất' AS document_type_name, yc.ngay_yeu_cau AS created_at,
+                   'Yêu cầu sản xuất' AS document_type_name, yc.ngay_yeu_cau AS created_at,
                    yc.muc_dich AS description, nd.ho_ten AS creator_name
             FROM phieu_yeu_cau_san_xuat yc
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = yc.nguoi_lap_phieu

@@ -35,7 +35,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 } catch (error) {
                     throw new Error('API không trả về JSON (HTTP ' + response.status + ').');
                 }
-                if (!response.ok) throw new Error(result.error || 'Không thể hoàn tất yêu cầu.');
+                if (!response.ok) {
+                    var apiError = new Error(result.error || 'Không thể hoàn tất yêu cầu.');
+                    apiError.status = response.status;
+                    throw apiError;
+                }
                 return result;
             });
         });
@@ -278,19 +282,9 @@ document.addEventListener('DOMContentLoaded', function () {
         api(null).then(function (result) {
             data = result;
             render();
-            var status = document.getElementById('dbStatus');
-            if (status) {
-                status.textContent = 'Đã kết nối cơ sở dữ liệu';
-                status.classList.remove('offline');
-            }
         }).catch(function (error) {
             errorBox.hidden = false;
             errorBox.textContent = error.message || 'Không thể tải dữ liệu sản xuất.';
-            var status = document.getElementById('dbStatus');
-            if (status) {
-                status.textContent = 'Không tải được dữ liệu';
-                status.classList.add('offline');
-            }
         });
     }
 
@@ -301,6 +295,11 @@ document.addEventListener('DOMContentLoaded', function () {
             noticeBox.hidden = false;
             load();
         }).catch(function (error) {
+            if (error.status === 409) {
+                showToast('Trạng thái lệnh vừa thay đổi; danh sách đang được làm mới.');
+                load();
+                return;
+            }
             showToast(error.message);
         }).finally(function () {
             button.disabled = false;

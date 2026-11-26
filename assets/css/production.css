@@ -20,7 +20,7 @@
     display: grid;
     gap: 5px;
     color: #596781;
-    font-size: 10px;
+    font-size: 14px;
 }
 .attendance-controls label { min-width: 180px; }
 .attendance-controls select,
@@ -48,7 +48,7 @@
     border-radius: 4px;
     background: #fbfcff;
     color: #64728d;
-    font-size: 9px;
+    font-size: 14px;
 }
 .attendance-record strong { color: #30476c; }
 .attendance-record span { max-width: 100%; overflow-wrap: anywhere; }
@@ -61,11 +61,11 @@
 }
 .worker-order-card:last-child { border-bottom: 0; }
 .worker-order-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.worker-order-heading strong { color: #30476c; font-size: 11px; }
-.worker-order-heading p { margin: 3px 0 0; color: #718096; font-size: 10px; }
+.worker-order-heading strong { color: #30476c; font-size: 14px; }
+.worker-order-heading p { margin: 3px 0 0; color: #718096; font-size: 14px; }
 .worker-assignment-info { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-.worker-assignment-info span { padding: 4px 7px; border: 1px solid #e3e8f1; border-radius: 3px; background: #f8faff; color: #52617b; font-size: 9px; }
-.worker-order-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; color: #718096; font-size: 9px; }
+.worker-assignment-info span { padding: 4px 7px; border: 1px solid #e3e8f1; border-radius: 3px; background: #f8faff; color: #52617b; font-size: 14px; }
+.worker-order-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; color: #718096; font-size: 14px; }
 .worker-order-meta strong { color: #293b5c; }
 .worker-order-progress { height: 7px; overflow: hidden; margin-top: 9px; border-radius: 8px; background: #e9edf4; }
 .worker-order-progress span { display: block; height: 100%; border-radius: inherit; background: #4a8f69; }
@@ -77,13 +77,15 @@
 .worker-activity-list { display: grid; padding: 0 15px; }
 .worker-log { padding: 12px 0; border-bottom: 1px solid #e8ebf1; }
 .worker-log:last-child { border-bottom: 0; }
-.worker-log strong { color: #354967; font-size: 10px; }
-.worker-log p { margin: 4px 0; color: #65728a; font-size: 10px; overflow-wrap: anywhere; }
-.worker-log time { color: #8993a5; font-size: 9px; }
-.worker-empty { padding: 22px 14px; color: #738099; text-align: center; font-size: 10px; }
+.worker-log strong { color: #354967; font-size: 14px; }
+.worker-log p { margin: 4px 0; color: #65728a; font-size: 14px; overflow-wrap: anywhere; }
+.worker-log time { color: #8993a5; font-size: 13px; }
+.worker-empty { padding: 22px 14px; color: #738099; text-align: center; font-size: 14px; }
 
 @media (max-width: 860px) {
     .worker-workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .progress-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .progress-form .note-field { grid-column: 1 / -1; }
 }
 
 @media (max-width: 600px) {

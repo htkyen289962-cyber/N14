@@ -256,14 +256,10 @@ document.addEventListener('DOMContentLoaded', function () {
             setText('workingNow', result.stats.working_now);
             setText('notClockedIn', result.stats.not_clocked_in);
             setText('activeAssignments', result.stats.active_assignments);
-            setText('dbStatus', 'Đã kết nối cơ sở dữ liệu');
-            document.getElementById('dbStatus').classList.remove('offline');
             renderAssignments();
         }).catch(function (error) {
             errorBox.hidden = false;
             errorBox.textContent = error.message || 'Không thể tải dữ liệu phân công.';
-            setText('dbStatus', 'Không tải được dữ liệu');
-            document.getElementById('dbStatus').classList.add('offline');
             if (error.status === 401) {
                 var loginLink = document.createElement('a');
                 loginLink.href = '../auth/login.php';

@@ -85,7 +85,44 @@ try {
         $items = [];
         $document = ['title' => '', 'can_review' => false, 'review_type' => null, 'review_id' => $detailId];
 
-        if ($resource === 'plans') {
+        if ($resource === 'requests') {
+            $stmt = $conn->prepare(
+                'SELECT yc.ma_yeu_cau, yc.ngay_yeu_cau, yc.ngay_can_hoan_thanh,
+                        yc.muc_dich, yc.trang_thai,
+                        creator.ho_ten AS creator_name, reviewer.ho_ten AS reviewer_name
+                 FROM phieu_yeu_cau_san_xuat yc
+                 LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = yc.nguoi_lap_phieu
+                 LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = yc.nguoi_duyet_phieu
+                 WHERE yc.ma_yeu_cau = :record_id'
+            );
+            $stmt->execute([':record_id' => $detailId]);
+            $record = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$record) {
+                records_respond(404, ['error' => 'Không tìm thấy yêu cầu sản xuất.']);
+            }
+            $itemStmt = $conn->prepare(
+                'SELECT sp.ma_sp AS item_id, sp.ten_sp AS item_name,
+                        ct.so_luong_xuat AS quantity, sp.don_vi_tinh AS unit, ct.ghi_chu AS note
+                 FROM chi_tiet_phieu_yeu_cau_san_xuat ct
+                 INNER JOIN san_pham sp ON sp.ma_sp = ct.ma_sp
+                 WHERE ct.ma_yeu_cau = :record_id
+                 ORDER BY sp.ten_sp'
+            );
+            $itemStmt->execute([':record_id' => $detailId]);
+            $items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
+            $fields = [
+                records_detail_field('Mã yêu cầu', $record['ma_yeu_cau']),
+                records_detail_field('Ngày yêu cầu', $record['ngay_yeu_cau']),
+                records_detail_field('Ngày cần hoàn thành', $record['ngay_can_hoan_thanh']),
+                records_detail_field('Trạng thái', $record['trang_thai']),
+                records_detail_field('Người lập', $record['creator_name']),
+                records_detail_field('Người duyệt', $record['reviewer_name']),
+                records_detail_field('Mục đích', $record['muc_dich']),
+            ];
+            $document['title'] = 'Chi tiết yêu cầu sản xuất ' . $detailId;
+            $document['can_review'] = records_pending_status($record['trang_thai']);
+            $document['review_type'] = 'request';
+        } elseif ($resource === 'plans') {
             $stmt = $conn->prepare(
                 'SELECT kh.ma_ke_hoach, kh.ma_yeu_cau, kh.ngay_lap,
                         kh.thoi_gian_du_kien, kh.ghi_chu, kh.trang_thai,

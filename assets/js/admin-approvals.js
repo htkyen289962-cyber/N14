@@ -1,14 +1,18 @@
 document.addEventListener('DOMContentLoaded', function () {
     var errorBox = document.getElementById('loadError');
     var noticeBox = document.getElementById('loadNotice');
-    var approvalList = document.getElementById('approvalList');
-    var emptyState = document.getElementById('emptyApprovals');
-    var typeFilter = document.getElementById('approvalType');
     var searchInput = document.getElementById('approvalSearch');
     var detailModal = document.getElementById('approvalDetailModal');
     var csrfToken = '';
     var pending = [];
     var currentDocument = null;
+    var approvalGroups = [
+        { key: 'requests', types: ['request'] },
+        { key: 'warehouse', types: ['receipt', 'issue'] },
+        { key: 'bom', types: ['bom'] },
+        { key: 'plans', types: ['plan'] },
+        { key: 'orders', types: ['order'] }
+    ];
 
     function api(payload) {
         var options = {
@@ -70,78 +74,84 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function renderApprovalItem(item) {
+        var article = document.createElement('article');
+        var copy = document.createElement('div');
+        var meta = document.createElement('div');
+        var code = document.createElement('strong');
+        var typeLabel = document.createElement('span');
+        var date = document.createElement('time');
+        var description = document.createElement('p');
+        var creator = document.createElement('small');
+        var actions = document.createElement('div');
+        var view = document.createElement('button');
+
+        article.className = 'approval-item';
+        article.dataset.documentId = item.document_id;
+        article.dataset.documentType = item.document_type;
+        copy.className = 'approval-copy';
+        meta.className = 'document-meta';
+        code.textContent = item.document_id;
+        typeLabel.textContent = item.document_type_name;
+        date.textContent = formatDate(item.created_at);
+        meta.appendChild(code);
+        meta.appendChild(typeLabel);
+        meta.appendChild(date);
+        description.className = 'approval-description';
+        description.textContent = item.description || 'Không có mô tả';
+        creator.className = 'approval-creator';
+        creator.textContent = 'Người lập: ' + (item.creator_name || 'Không xác định');
+        copy.appendChild(meta);
+        copy.appendChild(description);
+        copy.appendChild(creator);
+
+        actions.className = 'approval-actions';
+        view.type = 'button';
+        view.className = 'button button-outline button-small';
+        view.dataset.viewApproval = item.document_id;
+        view.dataset.detailResource = {
+            request: 'requests',
+            plan: 'plans',
+            order: 'orders',
+            bom: 'bom',
+            receipt: 'receipts',
+            issue: 'issues'
+        }[item.document_type];
+        view.textContent = 'Xem chi tiết';
+        actions.appendChild(view);
+        article.appendChild(copy);
+        article.appendChild(actions);
+        return article;
+    }
+
     function render() {
-        var type = typeFilter.value;
         var term = searchInput.value.trim().toLocaleLowerCase('vi');
-        var filtered = pending.filter(function (item) {
-            var matchesType = !type || item.document_type === type;
-            var searchable = [
-                item.document_id,
-                item.document_type_name,
-                item.description,
-                item.creator_name
-            ].join(' ').toLocaleLowerCase('vi');
-            return matchesType && searchable.indexOf(term) !== -1;
-        });
-
-        approvalList.replaceChildren();
         document.getElementById('pendingTotal').textContent = String(pending.length);
-        emptyState.hidden = filtered.length > 0;
-        if (!filtered.length) {
-            emptyState.textContent = pending.length
-                ? 'Không có yêu cầu nào khớp với bộ lọc.'
-                : 'Không có yêu cầu nào đang chờ duyệt.';
-            return;
-        }
 
-        filtered.forEach(function (item) {
-            var article = document.createElement('article');
-            var copy = document.createElement('div');
-            var meta = document.createElement('div');
-            var code = document.createElement('strong');
-            var typeLabel = document.createElement('span');
-            var date = document.createElement('time');
-            var description = document.createElement('p');
-            var creator = document.createElement('small');
-            var actions = document.createElement('div');
-            var view = document.createElement('button');
+        approvalGroups.forEach(function (group) {
+            var list = document.getElementById('approvalList-' + group.key);
+            var empty = document.getElementById('approvalEmpty-' + group.key);
+            var count = document.getElementById('approvalCount-' + group.key);
+            var items = pending.filter(function (item) {
+                if (group.types.indexOf(item.document_type) === -1) return false;
+                var searchable = [
+                    item.document_id,
+                    item.document_type_name,
+                    item.description,
+                    item.creator_name
+                ].join(' ').toLocaleLowerCase('vi');
+                return searchable.indexOf(term) !== -1;
+            });
 
-            article.className = 'approval-item';
-            article.dataset.documentId = item.document_id;
-            article.dataset.documentType = item.document_type;
-            copy.className = 'approval-copy';
-            meta.className = 'document-meta';
-            code.textContent = item.document_id;
-            typeLabel.textContent = item.document_type_name;
-            date.textContent = formatDate(item.created_at);
-            meta.appendChild(code);
-            meta.appendChild(typeLabel);
-            meta.appendChild(date);
-            description.className = 'approval-description';
-            description.textContent = item.description || 'Không có mô tả';
-            creator.className = 'approval-creator';
-            creator.textContent = 'Người lập: ' + (item.creator_name || 'Không xác định');
-            copy.appendChild(meta);
-            copy.appendChild(description);
-            copy.appendChild(creator);
-
-            actions.className = 'approval-actions';
-            view.type = 'button';
-            view.className = 'button button-outline button-small';
-            view.dataset.viewApproval = item.document_id;
-            view.dataset.detailResource = {
-                request: 'plans',
-                plan: 'plans',
-                order: 'orders',
-                bom: 'bom',
-                receipt: 'receipts',
-                issue: 'issues'
-            }[item.document_type];
-            view.textContent = 'Xem chi tiết';
-            actions.appendChild(view);
-            article.appendChild(copy);
-            article.appendChild(actions);
-            approvalList.appendChild(article);
+            list.replaceChildren();
+            count.textContent = String(items.length);
+            empty.hidden = items.length > 0;
+            empty.textContent = term
+                ? 'Không có phiếu nào khớp nội dung tìm kiếm.'
+                : 'Chưa có phiếu nào đang chờ duyệt.';
+            items.forEach(function (item) {
+                list.appendChild(renderApprovalItem(item));
+            });
         });
     }
 
@@ -226,9 +236,6 @@ document.addEventListener('DOMContentLoaded', function () {
             loginLink.textContent = ' Đăng nhập lại';
             errorBox.appendChild(loginLink);
         }
-        var status = document.getElementById('dbStatus');
-        status.textContent = 'Không kết nối được';
-        status.classList.add('offline');
     }
 
     function load() {
@@ -236,14 +243,10 @@ document.addEventListener('DOMContentLoaded', function () {
         api(null).then(function (data) {
             csrfToken = data.csrf_token;
             pending = data.pending;
-            var status = document.getElementById('dbStatus');
-            status.textContent = 'Đã kết nối';
-            status.classList.remove('offline');
             render();
         }).catch(showError);
     }
 
-    typeFilter.addEventListener('change', render);
     searchInput.addEventListener('input', render);
     document.getElementById('refreshApprovals').addEventListener('click', load);
     document.getElementById('closeApprovalDetail').addEventListener('click', function () {

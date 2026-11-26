@@ -409,6 +409,18 @@ a { color: inherit; }
 .approval-creator { color: #78839a; font-size: 9px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
+.approval-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 14px; }
+.approval-group { min-width: 0; overflow: hidden; border: 1px solid #e6eaf1; border-radius: 6px; background: #fff; }
+.approval-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e6eaf1; }
+.approval-group-heading h2 { margin: 0; color: #293b5c; font-size: 15px; }
+.approval-group-count { min-width: 26px; padding: 3px 7px; border-radius: 12px; background: #eff3fb; color: #405a8a; font-size: 13px; font-weight: 700; text-align: center; }
+.approval-group-list .approval-item { min-height: 0; padding: 12px 14px; }
+.approval-group-empty { padding: 14px; }
+
+@media (max-width: 900px) {
+    .approval-groups { grid-template-columns: minmax(0, 1fr); }
+}
+
 .report-panel { margin-bottom: 15px; }
 .report-heading-actions { align-items: flex-end; }
 .report-mode-tabs { display: flex; gap: 5px; padding: 8px 14px 0; border-bottom: 1px solid #e6eaf1; }
@@ -695,3 +707,84 @@ a { color: inherit; }
     .quality-donut { width: 132px; height: 132px; }
     .quality-donut::before { width: 96px; height: 96px; }
 }
+
+.admin-dashboard .admin-page-heading p,
+.admin-dashboard .flash-message,
+.admin-dashboard .summary-card > div > span,
+.admin-dashboard .panel :is(h3, p, td, label, input, select, textarea, span),
+.admin-dashboard .approval-page-toolbar,
+.admin-dashboard .table-toolbar,
+.admin-dashboard .table-footer,
+.admin-dashboard .records-toolbar,
+.admin-dashboard .records-result-count,
+.admin-dashboard .records-footer,
+.admin-dashboard .labor-detail-row,
+.admin-dashboard .connection-badge {
+    font-size: 14px;
+}
+
+.admin-dashboard .summary-card small,
+.admin-dashboard .panel :is(th, small, time),
+.admin-dashboard .document-meta,
+.admin-dashboard .panel .count-label,
+.admin-dashboard .panel .labor-status,
+.admin-dashboard .panel .record-status,
+.admin-dashboard .panel .report-donut span,
+.admin-dashboard .table-search input,
+.admin-dashboard .compact-select,
+.admin-dashboard .save-button,
+.admin-dashboard .pagination button,
+.admin-dashboard .permission-role,
+.admin-dashboard .permission-role select,
+.admin-dashboard .permission-footer > span,
+.admin-dashboard .profile-id,
+.admin-dashboard .certificate-caption,
+.admin-dashboard .certificate-row,
+.admin-dashboard .scope-block h3,
+.admin-dashboard .scope-block ul,
+.admin-dashboard .panel-action,
+.admin-dashboard .activity-top time,
+.admin-dashboard .activity-date,
+.admin-dashboard .activity-link,
+.admin-dashboard .workflow-content small,
+.admin-dashboard .approval-filters select,
+.admin-dashboard .report-mode-tabs button,
+.admin-dashboard .report-legend,
+.admin-dashboard .report-chart-value,
+.admin-dashboard .report-chart-label,
+.admin-dashboard .report-export-form label,
+.admin-dashboard .report-export-form input,
+.admin-dashboard .report-donut span,
+.admin-dashboard .report-donut-legend div,
+.admin-dashboard .worker-performance-row > span,
+.admin-dashboard .worker-performance-values,
+.admin-dashboard .activity-pagination,
+.admin-dashboard .backup-panel p,
+.admin-dashboard .labor-person-cell small,
+.admin-dashboard .labor-job-cell small,
+.admin-dashboard .labor-status,
+.admin-dashboard .labor-pagination span,
+.admin-dashboard .records-result-count,
+.admin-dashboard .records-filters > select,
+.admin-dashboard .record-filter-label,
+.admin-dashboard .record-filter-label input,
+.admin-dashboard .record-status,
+.admin-dashboard .record-detail-field span,
+.admin-dashboard .record-no-items,
+.admin-dashboard .record-readonly-note,
+.admin-dashboard .overview-chart-value,
+.admin-dashboard .overview-chart-label,
+.admin-dashboard .quality-legend {
+    font-size: 13px;
+}
+
+.admin-dashboard .panel :is(.empty-state, .approval-copy h3, .person-cell strong, .profile-main h3, .profile-main p, .certificate-row b, .activity-top strong, .activity-item p, .report-table, .activity-table, .labor-person-cell strong, .labor-job-cell strong, .worker-performance-row strong, .record-detail-field strong, .record-detail-items-section h3, .quality-legend strong),
+.admin-dashboard .document-meta strong,
+.admin-dashboard .button-small,
+.user-modal .modal-heading p,
+.user-form :is(label, input, select, textarea),
+.toast {
+    font-size: 14px;
+}
+
+.admin-dashboard .quality-donut span { font-size: 20px; }

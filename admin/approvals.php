@@ -32,25 +32,54 @@ $adminPageTitle = 'Phê duyệt';
                             <span> yêu cầu đang chờ xử lý</span>
                         </div>
                         <div class="approval-filters">
-                            <label class="sr-only" for="approvalType">Lọc theo loại</label>
-                            <select id="approvalType">
-                                <option value="">Tất cả loại phiếu</option>
-                                <option value="bom">Định mức BOM</option>
-                                <option value="request">Kế hoạch sản xuất</option>
-                                <option value="order">Lệnh sản xuất</option>
-                                <option value="receipt">Phiếu nhập kho</option>
-                                <option value="issue">Phiếu xuất kho</option>
-                            </select>
                             <label class="table-search">
                                 <span aria-hidden="true">⌕</span>
                                 <input id="approvalSearch" type="search" placeholder="Tìm mã hoặc nội dung..." aria-label="Tìm trong yêu cầu phê duyệt">
                             </label>
                         </div>
                     </div>
-                    <div class="approval-list approval-page-list" id="approvalList">
-                        <div class="empty-state">Đang tải yêu cầu...</div>
+                    <div class="approval-groups">
+                        <section class="approval-group" aria-labelledby="requestGroupTitle">
+                            <div class="approval-group-heading">
+                                <h2 id="requestGroupTitle">Yêu cầu sản xuất</h2>
+                                <span class="approval-group-count" id="approvalCount-requests">0</span>
+                            </div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-requests"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-requests">Đang tải yêu cầu...</div>
+                        </section>
+                        <section class="approval-group" aria-labelledby="warehouseGroupTitle">
+                            <div class="approval-group-heading">
+                                <h2 id="warehouseGroupTitle">Phiếu nhập / xuất kho</h2>
+                                <span class="approval-group-count" id="approvalCount-warehouse">0</span>
+                            </div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-warehouse"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-warehouse">Đang tải phiếu kho...</div>
+                        </section>
+                        <section class="approval-group" aria-labelledby="bomGroupTitle">
+                            <div class="approval-group-heading">
+                                <h2 id="bomGroupTitle">Định mức BOM</h2>
+                                <span class="approval-group-count" id="approvalCount-bom">0</span>
+                            </div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-bom"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-bom">Đang tải BOM...</div>
+                        </section>
+                        <section class="approval-group" aria-labelledby="planGroupTitle">
+                            <div class="approval-group-heading">
+                                <h2 id="planGroupTitle">Kế hoạch sản xuất</h2>
+                                <span class="approval-group-count" id="approvalCount-plans">0</span>
+                            </div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-plans"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-plans">Đang tải kế hoạch...</div>
+                        </section>
+                        <section class="approval-group" aria-labelledby="orderGroupTitle">
+                            <div class="approval-group-heading">
+                                <h2 id="orderGroupTitle">Lệnh sản xuất</h2>
+                                <span class="approval-group-count" id="approvalCount-orders">0</span>
+                            </div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-orders"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-orders">Đang tải lệnh...</div>
+                        </section>
                     </div>
-                    <div class="empty-state" id="emptyApprovals" hidden>Không có yêu cầu nào phù hợp.</div>
                 </section>
             </main>
     <dialog class="user-modal record-detail-modal" id="approvalDetailModal" aria-labelledby="approvalDetailTitle">

@@ -227,8 +227,6 @@ document.addEventListener('DOMContentLoaded', function () {
             pagination = data.pagination;
             currentPage = pagination.page;
             renderWarehouses(data.warehouses || []);
-            document.getElementById('dbStatus').textContent = 'Đã kết nối';
-            document.getElementById('dbStatus').classList.remove('offline');
             renderRows();
         }).catch(showError);
     }
@@ -236,8 +234,6 @@ document.addEventListener('DOMContentLoaded', function () {
     function showError(error) {
         errorBox.hidden = false;
         errorBox.textContent = error.message || 'Không thể tải dữ liệu.';
-        document.getElementById('dbStatus').textContent = 'Không tải được dữ liệu';
-        document.getElementById('dbStatus').classList.add('offline');
         if (error.status === 401) {
             var link = document.createElement('a');
             link.href = '../auth/login.php';
