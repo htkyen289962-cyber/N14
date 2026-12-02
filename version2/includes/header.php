@@ -104,7 +104,6 @@ switch ($role) {
 ?>
 
 <link rel="stylesheet" href="../assets/css/header.css">
-<link rel="stylesheet" href="../assets/css/app-theme.css?v=<?= filemtime(__DIR__ . '/../assets/css/app-theme.css') ?>">
 
 <header class="main-header">
     <div class="header-top">
