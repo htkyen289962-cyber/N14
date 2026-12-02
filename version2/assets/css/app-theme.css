@@ -1,0 +1,239 @@
+@media screen {
+    :root {
+        --bg-body: #121826;
+        --bg-surface: #E9EFF7;
+        --border-color: #CDD9E9;
+        --text-main: #E2E8F0;
+        --text-muted: #475569;
+        --page: #121826;
+        --surface: #E9EFF7;
+        --line: #CDD9E9;
+        --ink: #1A202C;
+        --muted: #475569;
+        --blue-pale: #E1EAF6;
+    }
+
+    body:not(.login-page) {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #121826 0%, #1c2438 48%, #15263d 100%) fixed !important;
+        color: #E2E8F0;
+        color-scheme: light;
+    }
+
+    body:not(.login-page) :is(.app-shell, .workspace, .dashboard, .page-container, main) {
+        background: transparent;
+        color: #E2E8F0;
+    }
+
+    body:not(.login-page) :is(.main-header, .site-header) {
+        border-color: rgba(226, 232, 240, .16) !important;
+        background: rgba(18, 24, 38, .82) !important;
+        color: #E2E8F0;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+    }
+
+    body:not(.login-page) :is(.header-top, .header-bottom) {
+        border-color: rgba(226, 232, 240, .12) !important;
+        background: transparent !important;
+        color: #A8B3C7 !important;
+    }
+
+    body:not(.login-page) :is(.logo-text-brand, .header-nav a, .nav-dropbtn, .role-display, .sys-val) {
+        color: #E2E8F0 !important;
+    }
+
+    body:not(.login-page) :is(.header-nav a:hover, .header-nav a.active, .nav-dropdown-menu a:hover, .nav-dropdown-menu a.active) {
+        border-color: rgba(105, 154, 224, .55) !important;
+        background: rgba(43, 108, 176, .25) !important;
+        color: #D8E2FF !important;
+    }
+
+    body:not(.login-page) :is(.nav-dropdown-menu, .profile-dropdown-menu) {
+        border-color: #CDD9E9 !important;
+        background: #E9EFF7 !important;
+        color: #1A202C !important;
+    }
+
+    body:not(.login-page) :is(.profile-info, .profile-links a) {
+        border-color: #DCE5F2 !important;
+        background: transparent !important;
+        color: #334155 !important;
+    }
+
+    body:not(.login-page) .role-display {
+        border: 1px solid rgba(226, 232, 240, .16);
+        background: rgba(255, 255, 255, .08) !important;
+        color: #E2E8F0 !important;
+    }
+
+    body:not(.login-page) .header-db-status {
+        border-color: rgba(85, 190, 132, .32) !important;
+        background: rgba(22, 121, 74, .22) !important;
+        color: #B9F0CE !important;
+    }
+
+    body:not(.login-page) .header-db-status.offline {
+        border-color: rgba(248, 113, 113, .32) !important;
+        background: rgba(180, 35, 50, .22) !important;
+        color: #FFC4C9 !important;
+    }
+
+    body:not(.login-page) .nav-dropdown-menu a {
+        color: #334155 !important;
+    }
+
+    body:not(.login-page) .nav-dropdown-menu a:is(:hover, .active) {
+        border-color: #B7C9E2 !important;
+        background: #D6E3F3 !important;
+        color: #1E4678 !important;
+    }
+
+    body:not(.login-page) .profile-links a:hover {
+        background: #EAF1FC !important;
+        color: #1E4678 !important;
+    }
+
+    body:not(.login-page) :is(.card, .panel, .stat-card, .summary-card, .workflow-card, .approval-group,
+        .modal-content, .user-modal, .worker-order-card, .list-item-card, .card-header, .card-body) {
+        border-color: rgba(205, 217, 233, .98) !important;
+        background: #E9EFF7 !important;
+        color: #1A202C;
+        box-shadow: 0 8px 24px rgba(4, 8, 18, .16);
+    }
+
+    body:not(.login-page) dialog::backdrop,
+    body:not(.login-page) .modal-overlay {
+        background: rgba(7, 12, 22, .72) !important;
+    }
+
+    body:not(.login-page) :is(h1, h2, h3, h4, .card-title, .stat-value, .summary-card strong,
+        .workflow-content strong, .panel-heading h2, .section-title h2, .info-item .value) {
+        color: #F8FAFC !important;
+    }
+
+    body:not(.login-page) :is(.card, .panel, .stat-card, .summary-card, .workflow-card, .approval-group,
+        .modal-content, .user-modal, .worker-order-card, .list-item-card, .card-header, .card-body)
+        :is(h1, h2, h3, h4, .card-title, .stat-value, .summary-card strong, .workflow-content strong,
+            .panel-heading h2, .info-item .value) {
+        color: #243650 !important;
+    }
+
+    body:not(.login-page) :is(.panel-heading p, .form-label, .stat-title,
+        .summary-card small, .workflow-content small, .info-item .label, .empty-state, .muted) {
+        color: #475569 !important;
+        font-weight: 500;
+    }
+
+    body:not(.login-page) .admin-page-heading p {
+        color: #B8C4D8 !important;
+    }
+
+    body:not(.login-page) :is(.quality-legend, .quality-legend span, .report-legend, .alert-desc,
+        .act-time, .act-body, .activity-item, .worker-order-meta, .worker-empty) {
+        color: #475569 !important;
+    }
+
+    body:not(.login-page) :is(.quality-legend strong, .alert-title, .worker-order-heading strong,
+        .worker-order-meta strong, .act-header) {
+        color: #334155 !important;
+    }
+
+    body:not(.login-page) :is(.person-cell strong, .profile-main h3, .certificate-row b,
+        .worker-performance-row strong, .record-detail-field strong, .list-item-card strong) {
+        color: #30476C !important;
+    }
+
+    body:not(.login-page) :is(.person-cell span, .profile-main p, .profile-id, .certificate-caption,
+        .worker-performance-row > span, .worker-performance-values, .record-detail-field span,
+        .list-item-card p, .list-item-card small, .worker-assignment-info span, .worker-order-heading p,
+        .worker-log p, .worker-log time, .worker-order-meta, .attendance-controls label, .progress-form label) {
+        color: #475569 !important;
+    }
+
+    body:not(.login-page) :is(.approval-page-toolbar, .approval-description, .approval-creator,
+        .document-meta, .document-meta time, .approval-copy strong) {
+        color: #52617B !important;
+    }
+
+    body:not(.login-page) :is(.approval-page-toolbar strong, .table-toolbar, .table-footer,
+        .records-result-count, .records-footer) {
+        color: #334155 !important;
+    }
+
+    body:not(.login-page) .approval-group-count {
+        border: 1px solid #CBD8E9;
+        background: #E1EAF6 !important;
+        color: #354C7A !important;
+    }
+
+    body:not(.login-page) .document-meta span:nth-child(2) {
+        background: #E1EAF6 !important;
+        color: #354C7A !important;
+    }
+
+    body:not(.login-page) :is(.overview-chart-value, .overview-chart-label, .report-chart-value,
+        .report-chart-label, .chart-label, .chart-legend) {
+        color: #475569 !important;
+        font-weight: 500;
+    }
+
+    body:not(.login-page) :is(.table, .accounts-table, .report-table) {
+        background: transparent !important;
+        color: #E2E8F0 !important;
+    }
+
+    body:not(.login-page) :is(.table th, .accounts-table th, .report-table th) {
+        border-color: #CDD9E9 !important;
+        background: #E1E8F1 !important;
+        color: #475569 !important;
+    }
+
+    body:not(.login-page) :is(.table td, .accounts-table td, .report-table td) {
+        border-color: #D7E0EC !important;
+        color: #1A202C !important;
+    }
+
+    body:not(.login-page) :is(.table tbody tr:hover, .accounts-table tbody tr:hover, .report-table tbody tr:hover) {
+        background: #DFE9F7 !important;
+    }
+
+    body:not(.login-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+        select, textarea, .form-input, .compact-select) {
+        border-color: #C3D0E2 !important;
+        background-color: #E9F0F9 !important;
+        color: #1A202C !important;
+    }
+
+    body:not(.login-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+        select, textarea, .form-input, .compact-select):focus {
+        border-color: var(--color-secondary) !important;
+        background-color: #F3F6FB !important;
+        box-shadow: 0 0 0 3px rgba(43, 108, 176, .18) !important;
+        outline: 0;
+    }
+
+    body:not(.login-page) :is(input, textarea)::placeholder {
+        color: #7B8798 !important;
+        opacity: 1;
+    }
+
+    body:not(.login-page) :is(input[type="checkbox"], input[type="radio"]) {
+        accent-color: var(--color-secondary);
+    }
+
+    body:not(.login-page) option {
+        background: #FFFFFF;
+        color: #1A202C;
+    }
+
+    body:not(.login-page) :is(.btn-white, .button-outline) {
+        border-color: #CBD5E1 !important;
+        background: #E9EFF7 !important;
+        color: #304568 !important;
+    }
+
+    body:not(.login-page) :is(.btn-white:hover, .button-outline:hover) {
+        background: #E1EAF6 !important;
+    }
+}
