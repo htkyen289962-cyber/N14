@@ -96,7 +96,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                         </div>
                         <div class="form-group" style="flex: 1;">
                             <label class="form-label">Số lượng mục tiêu</label>
-                            <input type="number" id="fm_so_luong" class="form-input" required min="1" step="0.001">
+                            <input type="number" id="fm_so_luong" class="form-input" required min="0.001" step="0.001">
                         </div>
                     </div>
                     <div style="display: flex; gap: 16px;">
