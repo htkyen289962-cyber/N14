@@ -57,7 +57,7 @@ $filterStatus = isset($_GET['status']) && is_string($_GET['status']) ? $_GET['st
 function records_status_group($status)
 {
     $groups = [
-        'pending' => ['choduyet', 'pending', 'chờduyệt', 'chuaduyet'],
+        'pending' => ['choduyet', 'pending', 'chờduyệt', 'chuaduyet', 'chưaduyệt'],
         'approved' => ['daduyet', 'approved'],
         'ready' => ['chothuchien', 'chờthựchiện'],
         'active' => ['dangthuchien', 'đangthựchiện', 'inprogress'],
@@ -71,7 +71,7 @@ function records_status_group($status)
 function records_pending_status($status)
 {
     $normalized = strtolower(str_replace([' ', '_'], '', (string) $status));
-    return in_array($normalized, ['choduyet', 'pending', 'chờduyệt', 'chuaduyet'], true);
+    return in_array($normalized, ['choduyet', 'pending', 'chờduyệt', 'chuaduyet', 'chưaduyệt'], true);
 }
 
 function records_detail_field($label, $value)
