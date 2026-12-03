@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!list) return;
         list.replaceChildren();
         if (!data.available_orders.length) {
-            list.appendChild(node('div', 'worker-empty', 'Hiện không có lệnh nào có thể nhận.'));
+            list.appendChild(node('div', 'worker-empty', 'Hiện bạn chưa được phân công lệnh sản xuất nào.'));
             return;
         }
         data.available_orders.forEach(function (order) {
@@ -116,6 +116,17 @@ document.addEventListener('DOMContentLoaded', function () {
             meta.appendChild(node('span', '', 'Số lượng: ' + Number(order.so_luong_xuat).toLocaleString('vi-VN')));
             meta.appendChild(node('span', '', 'Hạn: ' + formatDate(order.han_hoan_thanh)));
             card.appendChild(orderHeading(order));
+
+            if (order.bo_phan || order.cong_viec || order.ca_lam_viec) {
+                var assignmentInfo = node('div', 'worker-assignment-info');
+                if (order.bo_phan) assignmentInfo.appendChild(node('span', '', 'Bộ phận: ' + order.bo_phan));
+                if (order.cong_viec) assignmentInfo.appendChild(node('span', '', 'Công việc: ' + order.cong_viec));
+                if (order.ca_lam_viec) {
+                    assignmentInfo.appendChild(node('span', '', 'Ca được phân công: ' + (shiftLabels[order.ca_lam_viec] || order.ca_lam_viec)));
+                }
+                card.appendChild(assignmentInfo);
+            }
+
             card.appendChild(meta);
             var button = node('button', 'button button-primary', 'Nhận lệnh');
             button.type = 'button';
@@ -202,30 +213,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function makeShiftField(order) {
         var label = node('label', '', 'Ca ghi nhận');
-        var select = node('select');
         var assignedShift = order.ca_lam_viec;
-        select.name = assignedShift ? 'shift_display' : 'shift';
-        [
-            ['Ca sáng', 'Ca sáng'],
-            ['Ca chiều', 'Ca chiều'],
-            ['Ca đêm', 'Ca đêm']
-        ].forEach(function (item) {
-            var option = node('option', '', item[1]);
-            option.value = item[0];
-            select.appendChild(option);
-        });
-        if (assignedShift && shiftLabels[assignedShift]) {
-            select.value = shiftLabels[assignedShift];
-            select.disabled = true;
-            var hiddenShift = node('input');
-            hiddenShift.type = 'hidden';
-            hiddenShift.name = 'shift';
-            hiddenShift.value = shiftLabels[assignedShift];
-            label.appendChild(select);
-            label.appendChild(hiddenShift);
-            return label;
-        }
-        label.appendChild(select);
+        var shiftText = (assignedShift && shiftLabels[assignedShift])
+            ? shiftLabels[assignedShift]
+            : 'Ca sáng';
+
+        var displayInput = node('input');
+        displayInput.type = 'text';
+        displayInput.value = shiftText;
+        displayInput.readOnly = true;
+        displayInput.style.backgroundColor = '#f1f5f9';
+        displayInput.style.cursor = 'not-allowed';
+
+        var hiddenShift = node('input');
+        hiddenShift.type = 'hidden';
+        hiddenShift.name = 'shift';
+        hiddenShift.value = shiftText;
+
+        label.appendChild(displayInput);
+        label.appendChild(hiddenShift);
         return label;
     }
 

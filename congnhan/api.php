@@ -74,6 +74,8 @@ if ($method === 'POST') {
             }
 
             $conn->beginTransaction();
+
+            // 1. Kiểm tra lệnh sản xuất có đang ở trạng thái hợp lệ không
             $orderStmt = $conn->prepare(
                 "SELECT LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
                  FROM lenh_san_xuat
@@ -86,20 +88,44 @@ if ($method === 'POST') {
                 worker_respond(409, ['error' => 'Lệnh không còn ở trạng thái có thể nhận.']);
             }
 
-            $acceptStmt = $conn->prepare(
-                "INSERT INTO tiep_nhan_lenh_san_xuat (ma_lenh, ma_nguoi_dung)
-                 VALUES (:order_id, :user_id)"
+            // 2. Kiểm tra Admin đã phân công lệnh này cho chính công nhân đang đăng nhập chưa
+            $assignStmt = $conn->prepare(
+                "SELECT ma_tiep_nhan, UPPER(COALESCE(trang_thai, '')) AS assign_status
+                 FROM tiep_nhan_lenh_san_xuat
+                 WHERE ma_lenh = :order_id AND ma_nguoi_dung = :user_id
+                 FOR UPDATE"
             );
-            $acceptStmt->execute([':order_id' => $orderId, ':user_id' => $userId]);
+            $assignStmt->execute([':order_id' => $orderId, ':user_id' => $userId]);
+            $assignment = $assignStmt->fetch(PDO::FETCH_ASSOC);
 
+            if (!$assignment) {
+                $conn->rollBack();
+                worker_respond(403, ['error' => 'Bạn chưa được Admin phân công thực hiện lệnh sản xuất này.']);
+            }
+
+            if (in_array($assignment['assign_status'], ['ACCEPTED', 'DONE'], true)) {
+                $conn->rollBack();
+                worker_respond(409, ['error' => 'Bạn đã nhận lệnh sản xuất này trước đó.']);
+            }
+
+            // 3. Cập nhật bản ghi phân công sang ACCEPTED & ghi nhận thời điểm nhận lệnh
+            $acceptStmt = $conn->prepare(
+                "UPDATE tiep_nhan_lenh_san_xuat
+                 SET trang_thai = 'ACCEPTED', nhan_luc = CURRENT_TIMESTAMP
+                 WHERE ma_tiep_nhan = :assign_id"
+            );
+            $acceptStmt->execute([':assign_id' => $assignment['ma_tiep_nhan']]);
+
+            // 4. Chuyển trạng thái lệnh sang Đang thực hiện nếu đang Chờ thực hiện
             if (in_array($orderStatus, ['chothuchien', 'chờthựchiện'], true)) {
                 $statusStmt = $conn->prepare(
-                    "UPDATE lenh_san_xuat SET trang_thai = 'Dang thuc hien'
+                    "UPDATE lenh_san_xuat SET trang_thai = 'Đang thực hiện'
                      WHERE ma_lenh = :order_id"
                 );
                 $statusStmt->execute([':order_id' => $orderId]);
             }
-            record_role_activity($conn, $userId, 'VT04', 'ACCEPT', 'order', $orderId, 'Nhận thực hiện lệnh sản xuất.');
+
+            record_role_activity($conn, $userId, 'VT04', 'ACCEPT', 'order', $orderId, 'Nhận thực hiện lệnh sản xuất được phân công.');
             $conn->commit();
             worker_respond(200, ['message' => 'Đã nhận lệnh ' . $orderId . '.']);
         }
@@ -199,7 +225,7 @@ if ($method === 'POST') {
             $totalAfter = $totalBefore + $reportedTotal;
             if ($totalAfter >= (float) $order['so_luong_xuat']) {
                 $completeStmt = $conn->prepare(
-                    "UPDATE lenh_san_xuat SET trang_thai = 'Hoan thanh' WHERE ma_lenh = :order_id"
+                    "UPDATE lenh_san_xuat SET trang_thai = 'Hoàn thành' WHERE ma_lenh = :order_id"
                 );
                 $completeStmt->execute([':order_id' => $orderId]);
                 $doneStmt = $conn->prepare(
@@ -308,18 +334,19 @@ try {
     $orderFields = "lsx.ma_lenh, lsx.so_luong_xuat, lsx.han_hoan_thanh, lsx.trang_thai,
                     sp.ten_sp, COALESCE(progress.good_units, 0) AS good_units,
                     COALESCE(progress.scrap_units, 0) AS scrap_units";
+
+    // Chỉ lấy các lệnh ĐÃ ĐƯỢC ADMIN PHÂN CÔNG cho công nhân hiện tại và đang chờ nhận
     $availableStmt = $conn->prepare(
-        "SELECT $orderFields
-         FROM lenh_san_xuat lsx
+        "SELECT $orderFields, own.ca_lam_viec, own.bo_phan, own.cong_viec
+         FROM tiep_nhan_lenh_san_xuat own
+         INNER JOIN lenh_san_xuat lsx ON lsx.ma_lenh = own.ma_lenh
          LEFT JOIN bom ON bom.ma_bom = lsx.ma_bom
          LEFT JOIN san_pham sp ON sp.ma_sp = bom.ma_sp
          $productionTotals
-         WHERE LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', ''))
-             IN ('chothuchien', 'chờthựchiện', 'dangthuchien', 'đangthựchiện', 'inprogress')
-           AND NOT EXISTS (
-               SELECT 1 FROM tiep_nhan_lenh_san_xuat own
-               WHERE own.ma_lenh = lsx.ma_lenh AND own.ma_nguoi_dung = :user_id
-           )
+         WHERE own.ma_nguoi_dung = :user_id
+           AND UPPER(COALESCE(own.trang_thai, '')) NOT IN ('ACCEPTED', 'DONE')
+           AND LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', ''))
+               IN ('chothuchien', 'chờthựchiện', 'dangthuchien', 'đangthựchiện', 'inprogress')
          ORDER BY (lsx.han_hoan_thanh IS NULL), lsx.han_hoan_thanh ASC, lsx.ma_lenh"
     );
     $availableStmt->execute([':user_id' => (string) $profile['ma_nguoi_dung']]);

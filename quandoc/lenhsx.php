@@ -65,13 +65,13 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 
     <!-- Modal Tạo Lệnh -->
     <div class="modal-overlay" id="createModal">
-        <div class="modal-content">
-            <div class="modal-header">
+        <div class="modal-content" style="max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header" style="flex-shrink: 0;">
                 <h3 class="card-title">Tạo Lệnh Sản Xuất</h3>
-                <button class="close-btn" onclick="closeCreateModal()">&times;</button>
+                <button type="button" class="close-btn" onclick="closeCreateModal()">&times;</button>
             </div>
-            <form id="createForm" onsubmit="saveOrder(event)">
-                <div class="modal-body">
+            <form id="createForm" onsubmit="saveOrder(event)" style="display: flex; flex-direction: column; overflow: hidden; flex: 1;">
+                <div class="modal-body" style="overflow-y: auto; flex: 1;">
                     <div class="form-group" style="margin-bottom: 20px; font-size: 15px;">
                         <span style="font-weight: 600; color: var(--text-main);">Mã lệnh sản xuất: </span>
                         <span id="text_ma_lenh" style="font-weight: bold; color: var(--color-secondary);">Đang cấp mã...</span>
@@ -110,9 +110,9 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer" style="flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; padding: 14px 24px; background: #fff;">
                     <button type="button" class="btn btn-white" onclick="closeCreateModal()">Hủy</button>
-                    <button type="submit" class="btn btn-dark-blue">Lưu</button>
+                    <button type="submit" class="btn btn-dark-blue">Lưu &amp; Gửi duyệt</button>
                 </div>
             </form>
         </div>
@@ -123,7 +123,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
         <div class="modal-content large">
             <div class="modal-header">
                 <h3 class="card-title" id="detailModalTitle">Chi tiết Lệnh</h3>
-                <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+                <button type="button" class="close-btn" onclick="closeDetailModal()">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="detail-group">
@@ -171,7 +171,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-white" onclick="closeDetailModal()">Đóng</button>
+                <button type="button" class="btn btn-white" onclick="closeDetailModal()">Đóng</button>
             </div>
         </div>
     </div>

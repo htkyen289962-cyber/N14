@@ -106,6 +106,7 @@ if ($method === 'POST') {
             labor_respond(409, ['error' => 'Lệnh không còn ở trạng thái có thể phân công.']);
         }
 
+        // Lưu ở trạng thái ASSIGNED để hiển thị bên mục "Lệnh được phân công" chờ công nhân bấm Nhận lệnh
         $insertStmt = $conn->prepare(
             'INSERT INTO tiep_nhan_lenh_san_xuat
                 (ma_lenh, ma_nguoi_dung, trang_thai, bo_phan, cong_viec, ca_lam_viec, nguoi_phan_cong)
@@ -114,20 +115,13 @@ if ($method === 'POST') {
         $insertStmt->execute([
             ':order_id' => $orderId,
             ':worker_id' => $workerId,
-            ':status' => 'ACCEPTED',
+            ':status' => 'ASSIGNED',
             ':department' => $department,
             ':job' => $job,
             ':shift' => $shift,
             ':assigned_by' => (string) $_SESSION['user_id'],
         ]);
         $assignmentId = (string) $conn->lastInsertId();
-
-        if (in_array($orderStatus, ['chothuchien', 'chờthựchiện'], true)) {
-            $statusStmt = $conn->prepare(
-                "UPDATE lenh_san_xuat SET trang_thai = 'Dang thuc hien' WHERE ma_lenh = :order_id"
-            );
-            $statusStmt->execute([':order_id' => $orderId]);
-        }
 
         record_role_activity(
             $conn,
@@ -211,7 +205,7 @@ try {
            AND cc.ngay_lam = CURDATE() AND cc.gio_ket_thuc IS NULL"
     )->fetchColumn();
     $activeAssignments = (int) $conn->query(
-        "SELECT COUNT(*) FROM tiep_nhan_lenh_san_xuat WHERE trang_thai = 'ACCEPTED'"
+        "SELECT COUNT(*) FROM tiep_nhan_lenh_san_xuat WHERE trang_thai IN ('ASSIGNED', 'ACCEPTED')"
     )->fetchColumn();
 
     $searchWhere = '';
