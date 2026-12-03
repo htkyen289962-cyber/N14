@@ -7,6 +7,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') { header
 <head>
     <meta charset="UTF-8">
     <title>Tồn kho & Kiểm kê</title>
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/kho.css">
 </head>
 <body>
@@ -48,5 +49,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') { header
     </div>
     <div class="modal-footer"><button class="btn btn-white" onclick="closeModal('kkModal')">Hủy</button><button class="btn btn-dark-blue" onclick="saveKK()">Lưu kiểm kê</button></div>
 </div></div>
+<script src="../assets/js/pagination.js"></script>
 <script src="../assets/js/tonkho.js"></script>
 </body></html>
