@@ -8,6 +8,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 }
 
 require_once '../../config/database.php';
+require_once '../../includes/auto_code.php';
 
 $sys_host = $db_host ?? $servername ?? $host ?? '127.0.0.1';
 $sys_db   = $db_name ?? $dbname ?? $database ?? 'htql_sanxuat';
@@ -51,27 +52,23 @@ try {
             exit;
         }
 
-        $ma = trim($data['ma_vat_tu'] ?? '');
+        $ma = '';
         $ten = trim($data['ten_vat_tu'] ?? '');
         $dvt = trim($data['don_vi_tinh'] ?? '');
         $qc = trim($data['quy_cach'] ?? '');
         $loai = trim($data['ma_loai_vt'] ?? '');
 
-        if ($ma === '' || $ten === '' || $loai === '') {
-            echo json_encode(['success' => false, 'message' => 'Vui lòng nhập đầy đủ mã, tên và loại vật tư!']);
+        if ($ten === '' || $loai === '') {
+            echo json_encode(['success' => false, 'message' => 'Vui lòng nhập đầy đủ tên và loại vật tư!']);
             exit;
         }
 
-        $stmtCheck = $conn->prepare("SELECT COUNT(*) FROM vat_tu WHERE ma_vat_tu = ?");
-        $stmtCheck->execute([$ma]);
-        if ($stmtCheck->fetchColumn() > 0) {
-            echo json_encode(['success' => false, 'message' => 'Mã vật tư đã tồn tại!']);
-            exit;
-        }
-
+        $conn->beginTransaction();
+        $ma = next_auto_code($conn, 'material');
         $stmt = $conn->prepare("INSERT INTO vat_tu (ma_vat_tu, ten_vat_tu, don_vi_tinh, quy_cach, ma_loai_vt) VALUES (?, ?, ?, ?, ?)");
         $stmt->execute([$ma, $ten, $dvt, $qc, $loai]);
-        echo json_encode(['success' => true, 'message' => 'Thêm vật tư thành công!']);
+        $conn->commit();
+        echo json_encode(['success' => true, 'message' => 'Thêm vật tư ' . $ma . ' thành công!']);
         exit;
     }
 
@@ -122,7 +119,10 @@ try {
     }
 
     echo json_encode(['success' => false, 'message' => 'Action không hợp lệ']);
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+    if (isset($conn) && $conn->inTransaction()) {
+        $conn->rollBack();
+    }
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Lỗi CSDL: ' . $e->getMessage()]);
 }

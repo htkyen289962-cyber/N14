@@ -112,10 +112,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
         <div class="modal-body">
             <form id="materialForm">
                 <div class="form-group">
-                    <label class="form-label" for="newMaterialId">Mã vật tư *</label>
-                    <input type="text" id="newMaterialId" class="form-input" maxlength="20" required placeholder="Ví dụ: VTU014">
-                </div>
-                <div class="form-group">
                     <label class="form-label" for="newMaterialName">Tên vật tư *</label>
                     <input type="text" id="newMaterialName" class="form-input" maxlength="150" required>
                 </div>
@@ -148,10 +144,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
         </div>
         <div class="modal-body">
             <form id="materialTypeForm">
-                <div class="form-group">
-                    <label class="form-label" for="newMaterialTypeId">Mã loại vật tư *</label>
-                    <input type="text" id="newMaterialTypeId" class="form-input" maxlength="20" required placeholder="Ví dụ: LVT07">
-                </div>
                 <div class="form-group">
                     <label class="form-label" for="newMaterialTypeName">Tên loại vật tư *</label>
                     <input type="text" id="newMaterialTypeName" class="form-input" maxlength="100" required>

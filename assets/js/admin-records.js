@@ -395,7 +395,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: JSON.stringify({
                     csrf_token: csrfToken,
                     action: 'create_product_category',
-                    category_id: document.getElementById('newCategoryId').value.trim(),
                     category_name: document.getElementById('newCategoryName').value.trim()
                 })
             }).then(function (result) {
@@ -426,7 +425,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: JSON.stringify({
                     csrf_token: csrfToken,
                     action: 'create_product',
-                    product_id: document.getElementById('newProductId').value.trim(),
                     product_name: document.getElementById('newProductName').value.trim(),
                     unit: document.getElementById('newProductUnit').value.trim(),
                     category_id: productCategorySelect.value

@@ -131,7 +131,6 @@ $tableColumns = $recordColumns;
             <div><h2 id="newProductTitle">Thêm sản phẩm</h2></div>
         </div>
         <form class="user-form" id="newProductForm">
-            <label>Mã sản phẩm<input id="newProductId" name="product_id" maxlength="20" required placeholder="Ví dụ: SP012"></label>
             <label>Tên sản phẩm<input id="newProductName" name="product_name" maxlength="150" required></label>
             <label>Đơn vị tính<input id="newProductUnit" name="unit" maxlength="30" required placeholder="Ví dụ: cái"></label>
             <label>Loại sản phẩm<select id="newProductCategory" name="category_id" required></select></label>
@@ -149,7 +148,6 @@ $tableColumns = $recordColumns;
             <div><h2 id="newCategoryTitle">Thêm loại sản phẩm</h2></div>
         </div>
         <form class="user-form" id="newCategoryForm">
-            <label>Mã loại sản phẩm<input id="newCategoryId" name="category_id" maxlength="20" required placeholder="Ví dụ: LSP06"></label>
             <label>Tên loại sản phẩm<input id="newCategoryName" name="category_name" maxlength="100" required placeholder="Ví dụ: Sofa"></label>
             <div class="modal-actions">
                 <button class="button button-outline" type="button" id="cancelNewCategory">Hủy</button>

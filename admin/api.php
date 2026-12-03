@@ -34,6 +34,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once '../config/database.php';
 require_once '../includes/activity_log.php';
+require_once '../includes/auto_code.php';
 
 try {
     $accessStmt = $conn->prepare(
@@ -72,26 +73,17 @@ if ($method === 'POST') {
 
     try {
         if ($action === 'create_product_category') {
-            $categoryId = post_value($payload, 'category_id');
             $categoryName = post_value($payload, 'category_name');
             $categoryNameLength = function_exists('mb_strlen')
                 ? mb_strlen($categoryName, 'UTF-8')
                 : strlen($categoryName);
 
-            if ($categoryId === '' || strlen($categoryId) > 20 || $categoryName === ''
-                || $categoryNameLength > 100) {
-                respond(422, ['error' => 'Vui lòng nhập mã và tên loại sản phẩm hợp lệ.']);
-            }
-
-            $existingCategoryStmt = $conn->prepare(
-                'SELECT ma_loai_sp FROM loai_san_pham WHERE ma_loai_sp = :category_id'
-            );
-            $existingCategoryStmt->execute([':category_id' => $categoryId]);
-            if ($existingCategoryStmt->fetchColumn()) {
-                respond(409, ['error' => 'Mã loại sản phẩm đã tồn tại.']);
+            if ($categoryName === '' || $categoryNameLength > 100) {
+                respond(422, ['error' => 'Vui lòng nhập tên loại sản phẩm hợp lệ.']);
             }
 
             $conn->beginTransaction();
+            $categoryId = next_auto_code($conn, 'product_category');
             $insertCategory = $conn->prepare(
                 'INSERT INTO loai_san_pham (ma_loai_sp, ten_loai_sp)
                  VALUES (:category_id, :category_name)'
@@ -120,7 +112,6 @@ if ($method === 'POST') {
         }
 
         if ($action === 'create_product') {
-            $productId = post_value($payload, 'product_id');
             $productName = post_value($payload, 'product_name');
             $unit = post_value($payload, 'unit');
             $categoryId = post_value($payload, 'category_id');
@@ -131,9 +122,9 @@ if ($method === 'POST') {
                 ? mb_strlen($unit, 'UTF-8')
                 : strlen($unit);
 
-            if ($productId === '' || strlen($productId) > 20 || $productName === ''
-                || $productNameLength > 150 || $unit === '' || $unitLength > 30 || $categoryId === '') {
-                respond(422, ['error' => 'Vui lòng nhập mã, tên, đơn vị tính và loại sản phẩm hợp lệ.']);
+            if ($productName === '' || $productNameLength > 150 || $unit === ''
+                || $unitLength > 30 || $categoryId === '') {
+                respond(422, ['error' => 'Vui lòng nhập tên, đơn vị tính và loại sản phẩm hợp lệ.']);
             }
 
             $categoryStmt = $conn->prepare(
@@ -144,13 +135,8 @@ if ($method === 'POST') {
                 respond(422, ['error' => 'Loại sản phẩm đã chọn không tồn tại.']);
             }
 
-            $existingProductStmt = $conn->prepare('SELECT ma_sp FROM san_pham WHERE ma_sp = :product_id');
-            $existingProductStmt->execute([':product_id' => $productId]);
-            if ($existingProductStmt->fetchColumn()) {
-                respond(409, ['error' => 'Mã sản phẩm đã tồn tại.']);
-            }
-
             $conn->beginTransaction();
+            $productId = next_auto_code($conn, 'product');
             $insertProduct = $conn->prepare(
                 'INSERT INTO san_pham (ma_sp, ten_sp, don_vi_tinh, ma_loai_sp)
                  VALUES (:product_id, :product_name, :unit, :category_id)'
@@ -616,11 +602,12 @@ if ($method === 'POST') {
         }
 
         respond(400, ['error' => 'Thao tác không được hỗ trợ.']);
-    } catch (PDOException $exception) {
+    } catch (Throwable $exception) {
         if ($conn->inTransaction()) {
             $conn->rollBack();
         }
-        if (in_array($action, ['create_product', 'create_product_category'], true)
+        if ($exception instanceof PDOException
+            && in_array($action, ['create_product', 'create_product_category'], true)
             && $exception->getCode() === '23000'
             && isset($exception->errorInfo[1]) && (int) $exception->errorInfo[1] === 1062) {
             $duplicateMessage = $action === 'create_product_category'
@@ -629,7 +616,7 @@ if ($method === 'POST') {
             respond(409, ['error' => $duplicateMessage]);
         }
         error_log('Admin API database error: ' . $exception->getMessage());
-        respond(500, ['error' => 'Không thể lưu thay đổi. Hãy chạy sql/20261120_000315_role_features_migration.sql nếu chưa khởi tạo nhật ký hoạt động.']);
+        respond(500, ['error' => 'Không thể lưu thay đổi. Hãy kiểm tra nhật ký lỗi PHP và các migration cơ sở dữ liệu đã được áp dụng.']);
     }
 }
 

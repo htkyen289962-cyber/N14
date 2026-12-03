@@ -137,7 +137,6 @@ function openMaterialModal() {
     editingCode = null;
     document.getElementById('materialModalTitle').textContent = 'Thêm vật tư mới';
     document.getElementById('materialForm').reset();
-    document.getElementById('fm_ma_vat_tu').readOnly = false;
     document.getElementById('materialModal').classList.add('show');
 }
 
@@ -147,8 +146,6 @@ function openEditModal(maVt) {
 
     editingCode = maVt;
     document.getElementById('materialModalTitle').textContent = 'Cập nhật vật tư';
-    document.getElementById('fm_ma_vat_tu').value = item.ma_vat_tu;
-    document.getElementById('fm_ma_vat_tu').readOnly = true;
     document.getElementById('fm_ten_vat_tu').value = item.ten_vat_tu || '';
     document.getElementById('fm_ma_loai_vt').value = item.ma_loai_vt || '';
     document.getElementById('fm_don_vi_tinh').value = item.don_vi_tinh || '';
@@ -164,12 +161,12 @@ async function saveMaterial(e) {
     e.preventDefault();
     const payload = {
         action: editingCode ? 'edit' : 'add',
-        ma_vat_tu: document.getElementById('fm_ma_vat_tu').value.trim(),
         ten_vat_tu: document.getElementById('fm_ten_vat_tu').value.trim(),
         ma_loai_vt: document.getElementById('fm_ma_loai_vt').value,
         don_vi_tinh: document.getElementById('fm_don_vi_tinh').value.trim(),
         quy_cach: document.getElementById('fm_quy_cach').value.trim()
     };
+    if (editingCode) payload.ma_vat_tu = editingCode;
 
     try {
         const res = await fetch('../api/vattu/save.php', {
