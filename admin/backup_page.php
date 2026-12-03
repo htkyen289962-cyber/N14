@@ -18,7 +18,6 @@ $adminPageTitle = 'Sao lưu dữ liệu';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Sao lưu cơ sở dữ liệu</h1>
-                        <p>Tạo bản sao SQL để lưu trữ hoặc khôi phục dữ liệu hệ thống.</p>
                     </div>
                 </section>
 

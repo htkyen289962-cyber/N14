@@ -20,7 +20,6 @@ $adminPageTitle = 'Phân công lao động';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Phân công lao động</h1>
-                        <p>Giao nhân viên vào lệnh sản xuất, bộ phận, công việc và ca làm việc.</p>
                     </div>
                     <div class="admin-heading-actions">
                         <button class="button button-outline" id="refreshAssignments" type="button">Làm mới</button>

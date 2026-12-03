@@ -19,7 +19,6 @@ $adminPageTitle = 'Phân tích & báo cáo sản xuất';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Phân tích sản xuất</h1>
-                        <p>Sản lượng đạt, phế phẩm và tỷ lệ lỗi dựa trên tiến độ đã ghi nhận.</p>
                     </div>
                     <div class="admin-heading-actions report-heading-actions">
                         <label class="record-filter-label" for="reportMonthSelect">Tháng

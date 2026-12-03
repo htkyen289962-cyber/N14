@@ -75,14 +75,13 @@ function activity_escape($value)
                 <section class="admin-page-heading">
                     <div>
                         <h1>Nhật ký hoạt động Admin</h1>
-                        <p>Lịch sử phê duyệt, thay đổi tài khoản, phân quyền và xuất báo cáo.</p>
                     </div>
                     <span class="connection-badge"><?= number_format($totalRows, 0, ',', '.') ?> hoạt động</span>
                 </section>
 
                 <section class="panel activity-page-panel">
                     <div class="panel-heading">
-                        <div><h2>Hoạt động gần đây</h2><p>Chỉ hiển thị nhật ký thuộc vai trò quản trị viên.</p></div>
+                        <div><h2>Hoạt động gần đây</h2></div>
                     </div>
                     <?php if (!$activities): ?>
                         <div class="empty-state">Chưa có hoạt động Admin được ghi nhận.</div>

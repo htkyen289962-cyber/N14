@@ -20,7 +20,6 @@ $adminPageTitle = 'Phê duyệt';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Hàng đợi phê duyệt</h1>
-                        <p>Xử lý kế hoạch/BOM, yêu cầu sản xuất, lệnh sản xuất và phiếu nhập xuất kho.</p>
                     </div>
                     <button class="button button-outline" id="refreshApprovals" type="button">Làm mới</button>
                 </section>

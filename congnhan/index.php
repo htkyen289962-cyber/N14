@@ -20,8 +20,7 @@ $workerPageTitle = 'Tổng quan';
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <h1>Tổng quan công việc</h1>
-                        <p>Xin chào, <?= htmlspecialchars((string) ($_SESSION['ten_nguoi_dung'] ?? '')); ?>. Theo dõi ca làm và tiến độ sản xuất của bạn.</p>
+                        <h1>Tổng quan</h1>
                     </div>
                     <button type="button" class="button button-outline" id="refreshWorker">Làm mới</button>
                 </section>

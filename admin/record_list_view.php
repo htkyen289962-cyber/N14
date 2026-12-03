@@ -20,7 +20,6 @@ $tableColumns = $recordColumns;
                 <section class="admin-page-heading">
                     <div>
                         <h1><?= htmlspecialchars($recordPageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
-                        <p><?= htmlspecialchars($recordDescription, ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                     <div class="admin-heading-actions">
                         <?php if ($recordResource === 'inventory'): ?>

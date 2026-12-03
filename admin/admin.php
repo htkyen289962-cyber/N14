@@ -18,8 +18,8 @@ $adminPageTitle = 'Tổng quan';
                 <div class="flash-message error" id="loadError" role="alert" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <h1>Tổng quan điều hành</h1>
-                        <p>Theo dõi nhanh tình hình sản xuất và các nghiệp vụ cần Admin xử lý.</p>
+                        <h1>Tổng quan</h1>
+                        
                     </div>
                     <label class="record-filter-label overview-month-filter" for="overviewMonthSelect">Tháng
                         <input id="overviewMonthSelect" type="month" aria-label="Chọn tháng tổng quan">

@@ -21,7 +21,6 @@ $workerPageTitle = 'Lệnh của tôi';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Lệnh sản xuất của tôi</h1>
-                        <p>Ghi nhận sản phẩm đạt, phế phẩm và ca làm việc cho từng lệnh đã nhận.</p>
                     </div>
                     <button type="button" class="button button-outline" id="refreshWorker">Làm mới</button>
                 </section>

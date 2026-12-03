@@ -22,7 +22,6 @@ $adminShowSearch = true;
                 <section class="admin-page-heading">
                     <div>
                         <h1>Tài khoản &amp; phân quyền</h1>
-                        <p>Tạo tài khoản, gán vai trò và thiết lập quyền truy cập theo chức năng.</p>
                     </div>
                     <button class="button button-primary" type="button" data-open-modal>+ Tạo tài khoản</button>
                 </section>
@@ -42,7 +41,6 @@ $adminShowSearch = true;
                     <div class="panel-heading accounts-heading">
                         <div>
                             <h2>Danh sách tài khoản</h2>
-                            <p>Thay đổi vai trò hoặc trạng thái, sau đó lưu từng tài khoản.</p>
                         </div>
                         <button class="button button-primary button-small" type="button" data-open-modal>+ Thêm người dùng</button>
                     </div>
