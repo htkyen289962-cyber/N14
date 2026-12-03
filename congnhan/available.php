@@ -21,7 +21,6 @@ $workerPageTitle = 'Lệnh có thể nhận';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Lệnh đã duyệt có thể nhận</h1>
-                        <p>Nhận lệnh sản xuất đang chờ thực hiện; lệnh đã được giao cho bạn sẽ không xuất hiện ở đây.</p>
                     </div>
                     <button type="button" class="button button-outline" id="refreshWorker">Làm mới</button>
                 </section>

@@ -21,7 +21,6 @@ $workerPageTitle = 'Lịch sử hoạt động';
                 <section class="admin-page-heading">
                     <div>
                         <h1>Lịch sử hoạt động</h1>
-                        <p>Chỉ hiển thị các thao tác do tài khoản nhân viên sản xuất hiện tại thực hiện.</p>
                     </div>
                     <button type="button" class="button button-outline" id="refreshWorker">Làm mới</button>
                 </section>

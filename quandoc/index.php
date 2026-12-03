@@ -26,7 +26,7 @@ if (strtolower((string) ($_SESSION['vai_tro'] ?? '')) !== 'quandoc') {
 <?php include '../includes/header.php'; ?>
 
 <div class="page-container">
-    <h2 class="card-title" style="margin-bottom: 20px;">Tổng quan Sản xuất</h2>
+    <h2 class="card-title" style="margin-bottom: 20px;">Tổng quan</h2>
 
     <!-- Thống kê tổng quan (Nhấn vào card để chuyển trang) -->
     <div class="dashboard-stats">
