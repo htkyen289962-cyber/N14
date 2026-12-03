@@ -33,14 +33,15 @@ $pageTitle = 'Phiếu nhập kho';
                 <div class="card">
                     <div class="card-body">
                         <div class="filter-row">
-                            <input type="text" id="searchInput" class="form-input" style="flex: 2;" placeholder="Tìm mã phiếu (PN...), mã kho, ghi chú...">
-                            <select id="inputLoaiNhap" class="form-input" required>
-                                <option value="NHAP_VAT_TU">Nhập vật tư</option>
-                                <option value="NHAP_THANH_PHAM">Nhập thành phẩm</option>
+                            <input type="text" id="searchInput" class="form-input" style="flex: 2;" placeholder="Tìm mã phiếu (PN...), mã lệnh (LSX...), lý do nhập...">
+                            <select id="loaiFilter" class="form-input" style="flex: 1;">
+                                <option value="">Tất cả loại nhập</option>
+                                <option value="Nhap mua">Nhập mua vật tư</option>
+                                <option value="Nhap thanh pham">Nhập thành phẩm</option>
                             </select>
                             <select id="statusFilter" class="form-input" style="flex: 1;">
                                 <option value="">Tất cả trạng thái</option>
-                                <option value="Đã nhập kho">Đã nhập kho</option>
+                                <option value="Đã duyệt">Đã duyệt</option>
                                 <option value="Chờ duyệt">Chờ duyệt</option>
                                 <option value="Từ chối">Từ chối</option>
                             </select>
@@ -51,18 +52,19 @@ $pageTitle = 'Phiếu nhập kho';
                                 <thead>
                                     <tr>
                                         <th>MÃ PHIẾU</th>
+                                        <th>MÃ LỆNH</th>
                                         <th>LOẠI NHẬP</th>
                                         <th>KHO NHẬP</th>
                                         <th>NGƯỜI LẬP</th>
                                         <th>NGƯỜI DUYỆT</th>
-                                        <th>NGÀY NHẬP</th>
+                                        <th>NGÀY LẬP</th>
                                         <th>TRẠNG THÁI</th>
                                         <th>THAO TÁC</th>
                                     </tr>
                                 </thead>
                                 <tbody id="phieuNhapBody">
                                     <tr>
-                                        <td colspan="8" style="text-align:center;">Đang tải dữ liệu...</td>
+                                        <td colspan="9" style="text-align:center;">Đang tải dữ liệu...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -88,33 +90,38 @@ $pageTitle = 'Phiếu nhập kho';
                             <select id="inputMaKho" class="form-input" required></select>
                         </div>
                         <div class="form-group">
+                            <label class="form-label">Mã lệnh sản xuất</label>
+                            <select id="inputMaLenh" class="form-input"></select>
+                        </div>
+                        <div class="form-group">
                             <label class="form-label">Loại nhập *</label>
                             <select id="inputLoaiNhap" class="form-input" required>
-                                <option value="XUAT_VAT_TU">Xuất vật tư</option>
-                                <option value="XUAT_THANH_PHAM">Xuất thành phẩm</option>
+                                <option value="Nhap mua">Nhập mua vật tư</option>
+                                <option value="Nhap thanh pham">Nhập thành phẩm</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Ngày nhập *</label>
-                            <input type="datetime-local" id="inputNgayNhap" class="form-input" required>
+                            <label class="form-label">Ngày lập *</label>
+                            <input type="datetime-local" id="inputNgayLap" class="form-input" required>
                         </div>
-                        <div class="form-group">
-                            <label class="form-label">Ghi chú</label>
-                            <input type="text" id="inputGhiChu" class="form-input" placeholder="Nhập ghi chú phiếu nhập...">
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label class="form-label">Lý do nhập</label>
+                            <input type="text" id="inputLyDoNhap" class="form-input" placeholder="Nhập lý do nhập kho...">
                         </div>
                     </div>
 
                     <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px;">
-                        <label class="form-label" style="margin: 0;">Danh sách vật tư / hàng hóa nhập</label>
+                        <label class="form-label" style="margin: 0;">Danh sách mặt hàng nhập kho</label>
                         <button type="button" class="btn btn-white" onclick="addRowItemNhap()">+ Thêm dòng</button>
                     </div>
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th>Vật tư / Hàng hóa</th>
-                                    <th style="width: 150px;">Số lượng</th>
-                                    <th style="width: 90px; text-align: center;">Xóa</th>
+                                    <th>Vật tư / Thành phẩm</th>
+                                    <th style="width: 130px;">Số lượng</th>
+                                    <th>Ghi chú</th>
+                                    <th style="width: 80px; text-align: center;">Xóa</th>
                                 </tr>
                             </thead>
                             <tbody id="createItemsBody"></tbody>
@@ -143,9 +150,10 @@ $pageTitle = 'Phiếu nhập kho';
                         <thead>
                             <tr>
                                 <th style="width: 60px;">STT</th>
-                                <th>Mã vật tư</th>
-                                <th>Tên vật tư</th>
+                                <th>Mã hàng</th>
+                                <th>Tên vật tư / sản phẩm</th>
                                 <th>Số lượng</th>
+                                <th>Ghi chú</th>
                             </tr>
                         </thead>
                         <tbody id="detailItemsNhap"></tbody>

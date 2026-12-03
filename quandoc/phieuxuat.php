@@ -33,15 +33,15 @@ $pageTitle = 'Phiếu xuất kho';
                 <div class="card">
                     <div class="card-body">
                         <div class="filter-row">
-                            <input type="text" id="searchInput" class="form-input" style="flex: 2;" placeholder="Tìm mã phiếu (PX...), mã lệnh (LSX...), ghi chú...">
+                            <input type="text" id="searchInput" class="form-input" style="flex: 2;" placeholder="Tìm mã phiếu (PX...), mã lệnh (LSX...), lý do xuất...">
                             <select id="loaiFilter" class="form-input" style="flex: 1;">
                                 <option value="">Tất cả loại xuất</option>
-                                <option value="XUAT_VAT_TU">Xuất vật tư</option>
-                                <option value="XUAT_THANH_PHAM">Xuất thành phẩm</option>
+                                <option value="Xuat san xuat">Xuất sản xuất</option>
+                                <option value="Xuat ban giao">Xuất bàn giao</option>
                             </select>
                             <select id="statusFilter" class="form-input" style="flex: 1;">
                                 <option value="">Tất cả trạng thái</option>
-                                <option value="Đã xuất kho">Đã xuất kho</option>
+                                <option value="Đã duyệt">Đã duyệt</option>
                                 <option value="Chờ duyệt">Chờ duyệt</option>
                                 <option value="Từ chối">Từ chối</option>
                             </select>
@@ -57,7 +57,7 @@ $pageTitle = 'Phiếu xuất kho';
                                         <th>KHO XUẤT</th>
                                         <th>NGƯỜI LẬP</th>
                                         <th>NGƯỜI DUYỆT</th>
-                                        <th>NGÀY XUẤT</th>
+                                        <th>NGÀY LẬP</th>
                                         <th>TRẠNG THÁI</th>
                                         <th>THAO TÁC</th>
                                     </tr>
@@ -96,31 +96,32 @@ $pageTitle = 'Phiếu xuất kho';
                         <div class="form-group">
                             <label class="form-label">Loại xuất *</label>
                             <select id="inputLoaiXuat" class="form-input" required>
-                                <option value="XUAT_VAT_TU">Xuất vật tư</option>
-                                <option value="XUAT_THANH_PHAM">Xuất thành phẩm</option>
+                                <option value="Xuat san xuat">Xuất sản xuất</option>
+                                <option value="Xuat ban giao">Xuất bàn giao</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Ngày xuất *</label>
-                            <input type="datetime-local" id="inputNgayXuat" class="form-input" required>
+                            <label class="form-label">Ngày lập *</label>
+                            <input type="datetime-local" id="inputNgayLap" class="form-input" required>
                         </div>
                         <div class="form-group" style="grid-column: 1 / -1;">
-                            <label class="form-label">Ghi chú</label>
-                            <input type="text" id="inputGhiChu" class="form-input" placeholder="Nhập ghi chú phiếu xuất...">
+                            <label class="form-label">Lý do xuất</label>
+                            <input type="text" id="inputLyDoXuat" class="form-input" placeholder="Nhập lý do xuất kho...">
                         </div>
                     </div>
 
                     <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px;">
-                        <label class="form-label" style="margin: 0;">Danh sách vật tư xuất kho</label>
+                        <label class="form-label" style="margin: 0;">Danh sách mặt hàng xuất kho</label>
                         <button type="button" class="btn btn-white" onclick="addRowItemXuat()">+ Thêm dòng</button>
                     </div>
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th>Vật tư</th>
-                                    <th style="width: 150px;">Số lượng</th>
-                                    <th style="width: 90px; text-align: center;">Xóa</th>
+                                    <th>Vật tư / Thành phẩm</th>
+                                    <th style="width: 130px;">Số lượng</th>
+                                    <th>Ghi chú</th>
+                                    <th style="width: 80px; text-align: center;">Xóa</th>
                                 </tr>
                             </thead>
                             <tbody id="createItemsBody"></tbody>
@@ -149,9 +150,10 @@ $pageTitle = 'Phiếu xuất kho';
                         <thead>
                             <tr>
                                 <th style="width: 60px;">STT</th>
-                                <th>Mã vật tư</th>
-                                <th>Tên vật tư</th>
+                                <th>Mã hàng</th>
+                                <th>Tên vật tư / sản phẩm</th>
                                 <th>Số lượng</th>
+                                <th>Ghi chú</th>
                             </tr>
                         </thead>
                         <tbody id="detailItemsXuat"></tbody>
