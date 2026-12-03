@@ -119,10 +119,6 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
         <form id="materialForm" onsubmit="saveMaterial(event)">
             <div class="modal-body">
                 <div class="form-group">
-                    <label class="form-label">Mã vật tư *</label>
-                    <input type="text" id="fm_ma_vat_tu" class="form-input" required>
-                </div>
-                <div class="form-group">
                     <label class="form-label">Tên vật tư *</label>
                     <input type="text" id="fm_ten_vat_tu" class="form-input" required>
                 </div>

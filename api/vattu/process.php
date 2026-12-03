@@ -7,6 +7,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 }
 
 require_once '../../config/database.php';
+require_once '../../includes/auto_code.php';
 $sys_host = $db_host ?? $servername ?? $host ?? '127.0.0.1';
 $sys_db   = $db_name ?? $dbname ?? $database ?? 'htql_sanxuat';
 $sys_user = $db_user ?? $username ?? $user ?? 'root';
@@ -17,7 +18,12 @@ $action = $data['action'] ?? '';
 $user_id = $_SESSION['user_id'];
 
 try {
-    $conn = new PDO("mysql:host=$sys_host;dbname=$sys_db;charset=utf8", $sys_user, $sys_pass);
+    $conn = new PDO(
+        "mysql:host=$sys_host;dbname=$sys_db;charset=utf8",
+        $sys_user,
+        $sys_pass,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
     
     // Kiểm tra quyền CN04
     $stmtRole = $conn->prepare("SELECT ma_vai_tro FROM nguoi_dung WHERE ma_nguoi_dung = ?");
@@ -30,14 +36,13 @@ try {
 
     if ($action === 'add') {
         if (!$perm['quyen_c']) { echo json_encode(['success'=>false, 'message'=>'Bạn không có quyền Thêm vật tư!']); exit; }
-        
-        $stmtCheck = $conn->prepare("SELECT COUNT(*) FROM vat_tu WHERE ma_vat_tu = ?");
-        $stmtCheck->execute([$data['ma_vat_tu']]);
-        if ($stmtCheck->fetchColumn() > 0) { echo json_encode(['success'=>false, 'message'=>'Mã vật tư đã tồn tại!']); exit; }
 
+        $conn->beginTransaction();
+        $materialId = next_auto_code($conn, 'material');
         $stmt = $conn->prepare("INSERT INTO vat_tu (ma_vat_tu, ten_vat_tu, don_vi_tinh, quy_cach, ma_loai_vt) VALUES (?, ?, ?, ?, ?)");
-        $stmt->execute([$data['ma_vat_tu'], $data['ten_vat_tu'], $data['don_vi_tinh'], $data['quy_cach'], $data['ma_loai_vt']]);
-        echo json_encode(['success' => true, 'message' => 'Thêm thành công!']);
+        $stmt->execute([$materialId, $data['ten_vat_tu'], $data['don_vi_tinh'], $data['quy_cach'], $data['ma_loai_vt']]);
+        $conn->commit();
+        echo json_encode(['success' => true, 'message' => 'Thêm vật tư ' . $materialId . ' thành công!']);
     } 
     elseif ($action === 'edit') {
         if (!$perm['quyen_u']) { echo json_encode(['success'=>false, 'message'=>'Bạn không có quyền Sửa vật tư!']); exit; }
@@ -70,7 +75,10 @@ try {
         $conn->prepare("DELETE FROM vat_tu WHERE ma_vat_tu = ?")->execute([$ma]);
         echo json_encode(['success' => true, 'message' => 'Đã xóa vật tư.']);
     }
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+    if (isset($conn) && $conn->inTransaction()) {
+        $conn->rollBack();
+    }
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 ?>

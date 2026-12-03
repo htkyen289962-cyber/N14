@@ -144,7 +144,6 @@ function saveMaterialType(event) {
     saveButton.disabled = true;
     const payload = {
         action: 'add_material_type',
-        ma_loai_vt: document.getElementById('newMaterialTypeId').value.trim(),
         ten_loai_vt: document.getElementById('newMaterialTypeName').value.trim()
     };
 
@@ -180,7 +179,6 @@ function saveMaterial(event) {
     saveButton.disabled = true;
     const payload = {
         action: 'add_material',
-        ma_vat_tu: document.getElementById('newMaterialId').value.trim(),
         ten_vat_tu: document.getElementById('newMaterialName').value.trim(),
         don_vi_tinh: document.getElementById('newMaterialUnit').value.trim(),
         quy_cach: document.getElementById('newMaterialSpec').value.trim(),

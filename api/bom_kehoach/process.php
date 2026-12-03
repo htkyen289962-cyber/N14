@@ -7,6 +7,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
 }
 
 require_once '../../config/database.php';
+require_once '../../includes/auto_code.php';
 $data = json_decode(file_get_contents("php://input"), true);
 $action = $data['action'] ?? '';
 $user_id = $_SESSION['user_id'];
@@ -23,30 +24,24 @@ try {
     }
 
     if ($action === 'add_material_type') {
-        $typeId = trim((string) ($data['ma_loai_vt'] ?? ''));
         $typeName = trim((string) ($data['ten_loai_vt'] ?? ''));
         $typeNameLength = function_exists('mb_strlen')
             ? mb_strlen($typeName, 'UTF-8')
             : strlen($typeName);
 
-        if ($typeId === '' || strlen($typeId) > 20 || $typeName === '' || $typeNameLength > 100) {
+        if ($typeName === '' || $typeNameLength > 100) {
             http_response_code(422);
-            echo json_encode(['success' => false, 'message' => 'Vui lòng nhập mã và tên loại vật tư hợp lệ.']);
+            echo json_encode(['success' => false, 'message' => 'Vui lòng nhập tên loại vật tư hợp lệ.']);
             exit;
         }
 
-        $existingTypeStmt = $pdo->prepare('SELECT ma_loai_vt FROM loai_vat_tu WHERE ma_loai_vt = ?');
-        $existingTypeStmt->execute([$typeId]);
-        if ($existingTypeStmt->fetchColumn()) {
-            http_response_code(409);
-            echo json_encode(['success' => false, 'message' => 'Mã loại vật tư đã tồn tại.']);
-            exit;
-        }
-
+        $pdo->beginTransaction();
+        $typeId = next_auto_code($pdo, 'material_type');
         $insertType = $pdo->prepare(
             'INSERT INTO loai_vat_tu (ma_loai_vt, ten_loai_vt) VALUES (?, ?)'
         );
         $insertType->execute([$typeId, $typeName]);
+        $pdo->commit();
         echo json_encode([
             'success' => true,
             'message' => 'Đã thêm loại vật tư ' . $typeId . '.',
@@ -59,7 +54,6 @@ try {
     }
 
     if ($action === 'add_material') {
-        $materialId = trim((string) ($data['ma_vat_tu'] ?? ''));
         $materialName = trim((string) ($data['ten_vat_tu'] ?? ''));
         $unit = trim((string) ($data['don_vi_tinh'] ?? ''));
         $specification = trim((string) ($data['quy_cach'] ?? ''));
@@ -74,8 +68,7 @@ try {
             ? mb_strlen($specification, 'UTF-8')
             : strlen($specification);
 
-        if ($materialId === '' || strlen($materialId) > 20 || $materialName === ''
-            || $materialNameLength > 150 || $unitLength > 30 || $specificationLength > 255
+        if ($materialName === '' || $materialNameLength > 150 || $unitLength > 30 || $specificationLength > 255
             || $materialTypeId === '' || strlen($materialTypeId) > 20) {
             http_response_code(422);
             echo json_encode(['success' => false, 'message' => 'Vui lòng nhập thông tin vật tư hợp lệ.']);
@@ -90,14 +83,8 @@ try {
             exit;
         }
 
-        $existingStmt = $pdo->prepare('SELECT ma_vat_tu FROM vat_tu WHERE ma_vat_tu = ?');
-        $existingStmt->execute([$materialId]);
-        if ($existingStmt->fetchColumn()) {
-            http_response_code(409);
-            echo json_encode(['success' => false, 'message' => 'Mã vật tư đã tồn tại.']);
-            exit;
-        }
-
+        $pdo->beginTransaction();
+        $materialId = next_auto_code($pdo, 'material');
         $insertMaterial = $pdo->prepare(
             'INSERT INTO vat_tu (ma_vat_tu, ten_vat_tu, don_vi_tinh, quy_cach, ma_loai_vt)
              VALUES (?, ?, ?, ?, ?)'
@@ -109,6 +96,7 @@ try {
             $specification !== '' ? $specification : null,
             $materialTypeId,
         ]);
+        $pdo->commit();
         echo json_encode([
             'success' => true,
             'message' => 'Đã thêm vật tư ' . $materialId . '.',
@@ -163,18 +151,6 @@ try {
     }
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    if ($action === 'add_material_type' && $e instanceof PDOException
-        && $e->getCode() === '23000' && isset($e->errorInfo[1]) && (int) $e->errorInfo[1] === 1062) {
-        http_response_code(409);
-        echo json_encode(['success' => false, 'message' => 'Mã loại vật tư đã tồn tại.']);
-        exit;
-    }
-    if ($action === 'add_material' && $e instanceof PDOException
-        && $e->getCode() === '23000' && isset($e->errorInfo[1]) && (int) $e->errorInfo[1] === 1062) {
-        http_response_code(409);
-        echo json_encode(['success' => false, 'message' => 'Mã vật tư đã tồn tại.']);
-        exit;
-    }
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 ?>
