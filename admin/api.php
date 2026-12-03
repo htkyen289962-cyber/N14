@@ -335,7 +335,6 @@ if ($method === 'POST') {
             $documentId = post_value($payload, 'document_id');
             $decision = post_value($payload, 'decision');
             $documentTables = [
-                'request' => ['table' => 'phieu_yeu_cau_san_xuat', 'id' => 'ma_yeu_cau', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'plan' => ['table' => 'ke_hoach_san_xuat', 'id' => 'ma_ke_hoach', 'reviewer' => 'nguoi_xu_ly', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'receipt' => ['table' => 'phieu_nhap_kho', 'id' => 'ma_phieu_nhap', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'issue' => ['table' => 'phieu_xuat_kho', 'id' => 'ma_phieu_xuat', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
@@ -575,13 +574,6 @@ try {
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = b.nguoi_lap_bom
             WHERE LOWER(REPLACE(REPLACE(b.trang_thai, ' ', ''), '_', '')) IN ('chuaduyet', 'choduyet', 'pending')
             UNION ALL
-            SELECT yc.ma_yeu_cau AS document_id, 'request' AS document_type,
-                   'Yêu cầu sản xuất' AS document_type_name, yc.ngay_yeu_cau AS created_at,
-                   yc.muc_dich AS description, nd.ho_ten AS creator_name
-            FROM phieu_yeu_cau_san_xuat yc
-            LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = yc.nguoi_lap_phieu
-            WHERE LOWER(REPLACE(REPLACE(yc.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt')
-            UNION ALL
             SELECT kh.ma_ke_hoach AS document_id, 'plan' AS document_type,
                    'Kế hoạch sản xuất' AS document_type_name, kh.ngay_lap AS created_at,
                    kh.ghi_chu AS description, nd.ho_ten AS creator_name
@@ -648,8 +640,7 @@ try {
     $totalOrders = (int) $conn->query('SELECT COUNT(*) FROM lenh_san_xuat')->fetchColumn();
     $pendingCount = (int) $conn->query(
         "SELECT
-            (SELECT COUNT(*) FROM phieu_yeu_cau_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
-            + (SELECT COUNT(*) FROM ke_hoach_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
+            (SELECT COUNT(*) FROM ke_hoach_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM phieu_nhap_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM phieu_xuat_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM bom WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('chuaduyet', 'choduyet', 'pending'))

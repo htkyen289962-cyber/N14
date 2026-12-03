@@ -2,8 +2,8 @@
 $activeAdminPage = 'orders';
 $recordResource = 'orders';
 $recordPageTitle = 'Đơn hàng sản xuất';
-$recordEyebrow = 'ĐIỀU HÀNH · LỆNH SẢN XUẤT';
-$recordDescription = 'Theo dõi lệnh sản xuất; Admin không tạo lệnh, chỉ xem chi tiết và xử lý lệnh chờ duyệt.';
+$recordEyebrow = '';
+$recordDescription = "";
 $recordStatuses = [
     'pending' => 'Chờ duyệt',
     'ready' => 'Chờ thực hiện',

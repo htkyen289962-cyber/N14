@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var pending = [];
     var currentDocument = null;
     var approvalGroups = [
-        { key: 'requests', types: ['request'] },
         { key: 'warehouse', types: ['receipt', 'issue'] },
         { key: 'bom', types: ['bom'] },
         { key: 'plans', types: ['plan'] },
@@ -110,7 +109,6 @@ document.addEventListener('DOMContentLoaded', function () {
         view.className = 'button button-outline button-small';
         view.dataset.viewApproval = item.document_id;
         view.dataset.detailResource = {
-            request: 'requests',
             plan: 'plans',
             order: 'orders',
             bom: 'bom',

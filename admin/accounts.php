@@ -21,8 +21,7 @@ $adminShowSearch = true;
 
                 <section class="admin-page-heading">
                     <div>
-                        <h1>Tài khoản &amp; phân quyền</h1>
-                        <p>Tạo tài khoản, gán vai trò và thiết lập quyền truy cập theo chức năng.</p>
+                        <h1 style="font-size: 24px; font-weight: 700; color: #333;">Tài khoản &amp; phân quyền</h1>
                     </div>
                     <button class="button button-primary" type="button" data-open-modal>+ Tạo tài khoản</button>
                 </section>
@@ -30,21 +29,19 @@ $adminShowSearch = true;
                 <section class="summary-grid admin-summary-grid" aria-label="Thống kê tài khoản">
                     <article class="summary-card">
                         <span class="summary-icon">ND</span>
-                        <div><span>Tài khoản hoạt động</span><strong id="activeUserCount">—</strong><small>Được phép truy cập</small></div>
+                        <div><span style="font-size: 18px; font-weight: 600; ">Tài khoản hoạt động</span><strong id="activeUserCount">—</strong><small>Được phép truy cập</small></div>
                     </article>
                     <article class="summary-card">
                         <span class="summary-icon">TK</span>
-                        <div><span>Tổng tài khoản</span><strong id="totalUserCount">—</strong><small>Tất cả trạng thái</small></div>
+                        <div><span style="font-size: 18px; font-weight: 600;">Tổng tài khoản</span><strong id="totalUserCount">—</strong><small>Tất cả trạng thái</small></div>
                     </article>
                 </section>
 
                 <section class="panel accounts-panel" id="accounts">
                     <div class="panel-heading accounts-heading">
                         <div>
-                            <h2>Danh sách tài khoản</h2>
-                            <p>Thay đổi vai trò hoặc trạng thái, sau đó lưu từng tài khoản.</p>
+                            <h2 style="font-size: 18px; font-weight: 600; color: #333;">Danh sách tài khoản</h2>
                         </div>
-                        <button class="button button-primary button-small" type="button" data-open-modal>+ Thêm người dùng</button>
                     </div>
                     <div class="table-toolbar">
                         <span id="tableCount">Đang tải tài khoản...</span>
@@ -83,8 +80,8 @@ $adminShowSearch = true;
                 <section class="panel permissions-panel" id="permissions">
                     <div class="panel-heading">
                         <div>
-                            <h2>Ma trận quyền CRUD</h2>
-                            <p>Quyền tạo, xem, sửa và xóa áp dụng cho toàn bộ tài khoản của vai trò được chọn.</p>
+                            <h2 tyle="font-size: 18px; font-weight: 600; color: #333;">Ma trận quyền CRUD</h2>
+                            
                         </div>
                         <label class="permission-role">Vai trò
                             <select id="permissionRole" aria-label="Chọn vai trò để phân quyền"></select>
@@ -108,7 +105,7 @@ $adminShowSearch = true;
         <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
         <div class="modal-heading">
             <span class="modal-icon">+</span>
-            <div><h2 id="modalTitle">Tạo tài khoản</h2><p>Tài khoản mới sẽ được lưu vào hệ thống.</p></div>
+            <div><h2 id="modalTitle">Tạo tài khoản</h2></div>
         </div>
         <form class="user-form" id="newUserForm">
             <label>Họ và tên<input type="text" name="full_name" required maxlength="100" placeholder="Nguyễn Văn An"></label>

@@ -151,18 +151,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
 
-                // Vẽ quầng sáng chùm
-                const glowRadius = p.radius * (3.6 + boost * 5.2);
-                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
-                grad.addColorStop(0, `rgba(216, 226, 255, ${Math.min(1, p.baseAlpha + boost * 0.75).toFixed(3)})`);
-                grad.addColorStop(0.5, `rgba(43, 108, 176, ${(0.24 + boost * 0.45).toFixed(3)})`);
-                grad.addColorStop(1, 'rgba(43, 108, 176, 0)');
-
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.fill();
-
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius + boost * 1.4, 0, Math.PI * 2);
                 ctx.fillStyle = boost > 0.15 ? '#FFFFFF' : 'rgba(216, 226, 255, 0.8)';

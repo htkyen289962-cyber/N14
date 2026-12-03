@@ -19,8 +19,7 @@ $adminPageTitle = 'Phân công lao động';
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <h1>Phân công lao động</h1>
-                        <p>Giao nhân viên vào lệnh sản xuất, bộ phận, công việc và ca làm việc.</p>
+                        <h1 style="font-size: 24px; font-weight: 700; color: #333;">Phân công lao động</h1>
                     </div>
                     <div class="admin-heading-actions">
                         <button class="button button-outline" id="refreshAssignments" type="button">Làm mới</button>
@@ -31,26 +30,26 @@ $adminPageTitle = 'Phân công lao động';
                 <section class="summary-grid admin-summary-grid" aria-label="Thống kê nhân sự sản xuất">
                     <article class="summary-card">
                         <span class="summary-icon">NV</span>
-                        <div><span>Tổng nhân viên sản xuất</span><strong id="totalWorkers">—</strong><small>Tài khoản đang hoạt động</small></div>
+                        <div><span style="font-size: 18px; font-weight: 600;">Tổng nhân viên sản xuất</span><strong id="totalWorkers">—</strong><small>Tài khoản đang hoạt động</small></div>
                     </article>
                     <article class="summary-card">
                         <span class="summary-icon">CA</span>
-                        <div><span>Đang làm việc</span><strong id="workingNow">—</strong><small>Đang có ca mở hôm nay</small></div>
+                        <div><span style="font-size: 18px; font-weight: 600;">Đang làm việc</span><strong id="workingNow">—</strong><small>Đang có ca mở hôm nay</small></div>
                     </article>
                     <article class="summary-card summary-card-attention">
                         <span class="summary-icon">!</span>
-                        <div><span>Chưa vào ca</span><strong id="notClockedIn">—</strong><small>Chưa chấm công hôm nay</small></div>
+                        <div><span style="font-size: 18px; font-weight: 600;">Chưa vào ca</span><strong id="notClockedIn">—</strong><small>Chưa chấm công hôm nay</small></div>
                     </article>
                     <article class="summary-card">
                         <span class="summary-icon">LS</span>
-                        <div><span>Phân công đang thực hiện</span><strong id="activeAssignments">—</strong><small>Lệnh đã giao cho nhân viên</small></div>
+                        <div><span style="font-size: 18px; font-weight: 600;">Phân công đang thực hiện</span><strong id="activeAssignments">—</strong><small>Lệnh đã giao cho nhân viên</small></div>
                     </article>
                 </section>
 
                 <section class="panel labor-panel">
                     <div class="panel-heading labor-heading">
                         <div>
-                            <h2>Danh sách phân công</h2>
+                            <h2 style="font-size: 18px; font-weight: 600;">Danh sách phân công</h2>
                             <p id="assignmentCount">Đang tải dữ liệu phân công...</p>
                         </div>
                         <label class="table-search">

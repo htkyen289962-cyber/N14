@@ -19,8 +19,7 @@ $adminPageTitle = 'Phê duyệt';
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <h1>Hàng đợi phê duyệt</h1>
-                        <p>Xử lý kế hoạch/BOM, yêu cầu sản xuất, lệnh sản xuất và phiếu nhập xuất kho.</p>
+                        <h1 style="font-size: 24px; font-weight: 700; color: #333;">Hàng đợi phê duyệt</h1>
                     </div>
                     <button class="button button-outline" id="refreshApprovals" type="button">Làm mới</button>
                 </section>
@@ -39,17 +38,9 @@ $adminPageTitle = 'Phê duyệt';
                         </div>
                     </div>
                     <div class="approval-groups">
-                        <section class="approval-group" aria-labelledby="requestGroupTitle">
-                            <div class="approval-group-heading">
-                                <h2 id="requestGroupTitle">Yêu cầu sản xuất</h2>
-                                <span class="approval-group-count" id="approvalCount-requests">0</span>
-                            </div>
-                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-requests"></div>
-                            <div class="empty-state approval-group-empty" id="approvalEmpty-requests">Đang tải yêu cầu...</div>
-                        </section>
                         <section class="approval-group" aria-labelledby="warehouseGroupTitle">
                             <div class="approval-group-heading">
-                                <h2 id="warehouseGroupTitle">Phiếu nhập / xuất kho</h2>
+                                <h2 id="warehouseGroupTitle" style="font-size: 18px; font-weight: 600;">Phiếu nhập / xuất kho</h2>
                                 <span class="approval-group-count" id="approvalCount-warehouse">0</span>
                             </div>
                             <div class="approval-list approval-page-list approval-group-list" id="approvalList-warehouse"></div>
@@ -57,7 +48,7 @@ $adminPageTitle = 'Phê duyệt';
                         </section>
                         <section class="approval-group" aria-labelledby="bomGroupTitle">
                             <div class="approval-group-heading">
-                                <h2 id="bomGroupTitle">Định mức BOM</h2>
+                                <h2 id="bomGroupTitle" style="font-size: 18px; font-weight: 600;">Định mức BOM</h2>
                                 <span class="approval-group-count" id="approvalCount-bom">0</span>
                             </div>
                             <div class="approval-list approval-page-list approval-group-list" id="approvalList-bom"></div>
@@ -65,7 +56,7 @@ $adminPageTitle = 'Phê duyệt';
                         </section>
                         <section class="approval-group" aria-labelledby="planGroupTitle">
                             <div class="approval-group-heading">
-                                <h2 id="planGroupTitle">Kế hoạch sản xuất</h2>
+                                <h2 id="planGroupTitle" style="font-size: 18px; font-weight: 600;">Kế hoạch sản xuất</h2>
                                 <span class="approval-group-count" id="approvalCount-plans">0</span>
                             </div>
                             <div class="approval-list approval-page-list approval-group-list" id="approvalList-plans"></div>
@@ -73,7 +64,7 @@ $adminPageTitle = 'Phê duyệt';
                         </section>
                         <section class="approval-group" aria-labelledby="orderGroupTitle">
                             <div class="approval-group-heading">
-                                <h2 id="orderGroupTitle">Lệnh sản xuất</h2>
+                                <h2 id="orderGroupTitle" style="font-size: 18px; font-weight: 600;">Lệnh sản xuất</h2>
                                 <span class="approval-group-count" id="approvalCount-orders">0</span>
                             </div>
                             <div class="approval-list approval-page-list approval-group-list" id="approvalList-orders"></div>
