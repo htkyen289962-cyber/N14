@@ -68,8 +68,8 @@ switch ($role) {
             'Quản lý lệnh sản xuất' => "../$role/lenhsx.php",
             'Tiến độ & Sản lượng' => "../$role/tiendo.php",
             'Quản lý kho' => [
-                'Phiếu xuất kho vật tư' => "../$role/phieuxuat.php",
-                'Phiếu nhập kho thành phẩm' => "../$role/phieunhap.php",
+                'Phiếu xuất kho' => "../$role/phieuxuat.php",
+                'Phiếu nhập kho' => "../$role/phieunhap.php",
                 'Tồn kho & Kiểm kê' => "../$role/tonkho.php"
             ],
             'Báo cáo thống kê' => "../$role/baocao.php"
