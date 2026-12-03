@@ -1,0 +1,5 @@
+# Quy tắc làm việc bắt buộc cho dự án Hệ thống Quản lý Sản xuất
+1. Ngôn ngữ: Luôn giao tiếp, giải thích kế hoạch, báo cáo tiến độ và viết chú thích code (comment) bằng tiếng Việt rõ ràng, tự nhiên.
+2. Bảo toàn CSDL: Tuyệt đối không tự ý đổi tên bảng, tên cột hoặc kiểu dữ liệu trong MySQL.
+3. Bảo toàn API: Giữ nguyên cấu trúc JSON response trả về từ các file PHP để tránh làm lỗi giao diện Frontend.
+4. Kiểm tra chéo: Trước khi sửa một file backend/frontend, phải kiểm tra các file liên kết gọi tới nó để tránh lỗi phát sinh.

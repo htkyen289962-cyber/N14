@@ -1,0 +1,843 @@
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    /* =========================================
+       1. BẢNG MÀU CHÍNH (Color Palette)
+       ========================================= */
+    --color-primary: #4B5876;
+    /* Xanh xám đậm - Dùng cho Header, Nút chính */
+    --color-secondary: #2B6CB0;
+    /* Xanh dương - Dùng cho Nút phụ, Icon, Links */
+    --color-tertiary: #C53030;
+    /* Đỏ - Dùng cho Cảnh báo, Nút xóa, Lỗi */
+    --color-neutral: #8C95A6;
+    /* Xám - Dùng cho Chữ phụ, Viền, Label mờ */
+
+    /* =========================================
+       2. MÀU GIAO DIỆN (UI Colors)
+       ========================================= */
+    --bg-body: #F4F6F9;
+    /* Màu nền tổng thể của web */
+    --bg-surface: #FFFFFF;
+    /* Màu nền của các thẻ card, bảng biểu */
+    --border-color: #E2E8F0;
+    /* Màu viền xám nhạt */
+
+    --text-main: #1A202C;
+    /* Màu chữ chính */
+    --text-muted: #718096;
+    /* Màu chữ phụ, nhạt hơn */
+
+    /* =========================================
+       3. TYPOGRAPHY
+       ========================================= */
+    --font-family-main: 'Hanken Grotesk', sans-serif;
+}
+
+/* =========================================
+   RESET & BASE STYLES
+   ========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family-main);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-size: 14px;
+    /* Kích thước font cơ bản cho hệ thống quản lý */
+    line-height: 1.5;
+}
+
+/* Layout ngang chung cho Admin, Nhân viên và các vai trò còn lại */
+.app-shell {
+    display: block;
+    min-height: 100vh;
+}
+
+.workspace {
+    min-width: 0;
+}
+
+.main-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-nav {
+    min-width: 0;
+}
+
+.header-nav ul {
+    overflow: visible;
+}
+
+.header-nav a {
+    white-space: nowrap;
+}
+
+.header-db-status {
+    color: #16794a;
+    background: #eef8f3;
+    white-space: nowrap;
+}
+
+.header-db-status.offline {
+    color: #b42332;
+    background: #fff1f2;
+}
+
+.fa-angle-down::before {
+    content: "⌄";
+    display: inline-block;
+}
+
+.fa-magnifying-glass::before {
+    content: "⌕";
+    display: inline-block;
+}
+
+.fa-user::before {
+    content: "●";
+    display: inline-block;
+}
+
+@media (max-width: 1180px) {
+    .header-top {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .header-divider {
+        display: none;
+    }
+
+    .header-left {
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .header-nav {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-box {
+        display: none;
+    }
+
+    .header-nav a {
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .header-right {
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    .header-db-status {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .header-top {
+        height: auto;
+        min-height: 45px;
+    }
+
+    .logo-header .logo-text-brand {
+        font-size: 16px;
+    }
+
+    .header-left {
+        gap: 4px;
+    }
+
+    .header-nav ul {
+        gap: 2px;
+    }
+
+    .header-nav a {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .header-right .profile-dropdown-wrapper {
+        margin-left: 2px;
+    }
+}
+
+/* =========================================
+   CÁC CLASS TIỆN ÍCH (Utilities)
+   Dùng nhanh trong HTML: class="text-primary bg-surface" v.v...
+   ========================================= */
+
+/* Text Colors */
+.text-primary {
+    color: var(--color-primary);
+}
+
+.text-secondary {
+    color: var(--color-secondary);
+}
+
+.text-tertiary {
+    color: var(--color-tertiary);
+}
+
+.text-neutral {
+    color: var(--color-neutral);
+}
+
+/* Background Colors */
+.bg-primary {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.bg-secondary {
+    background-color: var(--color-secondary);
+    color: #fff;
+}
+
+.bg-tertiary {
+    background-color: var(--color-tertiary);
+    color: #fff;
+}
+
+.bg-surface {
+    background-color: var(--bg-surface);
+}
+
+.card-title {
+    font-size: 18px;
+}
+
+.stat-title {
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 26px;
+}
+
+/* =========================================
+   CÁC COMPONENT CƠ BẢN TỪ THIẾT KẾ
+   ========================================= */
+
+/* Nút bấm (Buttons) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-family: var(--font-family-main);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background-color: #3a455e;
+}
+
+.btn-secondary {
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+}
+
+.btn-outlined {
+    background-color: transparent;
+    border-color: var(--border-color);
+    color: var(--color-primary);
+}
+
+/* Khung tìm kiếm (Search Input) */
+.form-input {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: var(--font-family-main);
+    background-color: #F8FAFC;
+    /* Màu nền ô input hơi xám nhẹ */
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: var(--color-secondary);
+    background-color: #FFFFFF;
+}
+
+/* =========================================
+   4. KHỐI CONTAINER & CARDS (Bảng điều khiển, Bao bọc nội dung)
+   ========================================= */
+.card {
+    background-color: var(--bg-surface);
+    /* Nền trắng */
+    border: 1px solid var(--border-color);
+    /* Viền xám nhạt */
+    border-radius: 8px;
+    /* Bo góc nhẹ */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    /* Đổ bóng rất nhẹ để tạo chiều sâu */
+    overflow: hidden;
+    margin-bottom: 24px;
+    /* Khoảng cách giữa các khối */
+}
+
+.card-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-color);
+    /* Đường kẻ dưới header */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #FFFFFF;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-primary);
+    /* Chữ màu xanh xám đậm */
+    margin: 0;
+}
+
+.card-body {
+    padding: 24px;
+}
+
+/* Các khối dạng danh sách (như list yêu cầu phê duyệt) */
+.list-item-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: #FFFFFF;
+    transition: background-color 0.2s ease;
+}
+
+.list-item-card:hover {
+    background-color: #F8FAFC;
+    /* Đổi màu nền nhẹ khi hover */
+}
+
+.list-item-card:last-child {
+    border-bottom: none;
+}
+
+/* =========================================
+   5. BẢNG DỮ LIỆU (Data Tables)
+   ========================================= */
+.table-responsive {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--bg-surface);
+}
+
+.table th,
+.table td {
+    padding: 14px 24px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.table th {
+    background-color: #F8FAFC;
+    /* Nền xám rất nhạt cho tiêu đề bảng */
+    color: var(--text-muted);
+    /* Chữ xám */
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    /* Viết hoa tiêu đề */
+    letter-spacing: 0.05em;
+}
+
+.table td {
+    color: var(--text-main);
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background-color: #F8FAFC;
+    /* Highlight dòng khi chuột ngang qua */
+}
+
+/* =========================================
+   6. HỆ THỐNG NÚT BẤM (Buttons - Trắng, Xanh, Đỏ)
+   ========================================= */
+/* Cấu hình chung cho nút */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-family: var(--font-family-main);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    gap: 8px;
+    /* Khoảng cách nếu có icon bên trong nút */
+}
+
+/* Nút Trắng (Dùng cho nút "Từ chối" hoặc nút phụ) */
+.btn-white {
+    background-color: #FFFFFF;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.btn-white:hover {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+}
+
+/* Nút Xanh Đậm (Màu Primary - Dùng cho nút "Phê duyệt" hoặc "Thêm mới") */
+.btn-dark-blue {
+    background-color: var(--color-primary);
+    /* #4B5876 */
+    color: #FFFFFF;
+}
+
+.btn-dark-blue:hover {
+    background-color: #3A455E;
+    box-shadow: 0 4px 6px -1px rgba(75, 88, 118, 0.2);
+}
+
+/* Nút Xanh Dương (Màu Secondary - Dùng cho các hành động nổi bật khác) */
+.btn-blue {
+    background-color: var(--color-secondary);
+    /* #2B6CB0 */
+    color: #FFFFFF;
+}
+
+.btn-blue:hover {
+    background-color: #235A91;
+    box-shadow: 0 4px 6px -1px rgba(43, 108, 176, 0.2);
+}
+
+/* Nút Đỏ (Màu Tertiary - Dùng cho nút Xóa, Hủy, Cảnh báo nguy hiểm) */
+.btn-red {
+    background-color: var(--color-tertiary);
+    /* #C53030 */
+    color: #FFFFFF;
+}
+
+.btn-red:hover {
+    background-color: #9B2C2C;
+    box-shadow: 0 4px 6px -1px rgba(197, 48, 48, 0.2);
+}
+
+/* Trạng thái nút bị vô hiệu hóa (Disabled) */
+.btn:disabled,
+.btn[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* =========================================
+   HEADER STYLES
+   ========================================= */
+.main-header {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--border-color);
+    width: 100%;
+}
+
+/* HÀNG TRÊN */
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    /* Giảm padding trên/dưới xuống 0 để thu gọn chiều cao */
+    height: 45px;
+    /* Cố định chiều cao header */
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 100%;
+    /* Đảm bảo các khối con chiếm trọn chiều cao 56px */
+}
+
+.logo-header .logo-text-brand {
+    font-size: 20px;
+    /* Thu nhỏ logo lại cho vừa thanh header */
+}
+
+.logo-header .logo-icon-box {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+}
+
+.header-divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--border-color);
+    margin: 0 8px;
+}
+
+/* Menu */
+.header-nav {
+    height: 100%;
+    /* Cần thiết để thẻ a bên trong bám sát viền dưới */
+}
+
+.header-nav ul {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    align-items: center;
+}
+
+.header-nav li {
+    height: 100%;
+    display: flex;
+}
+
+.header-nav a {
+    text-decoration: none;
+    color: var(--text-muted);
+    /* Chữ bình thường màu xám */
+    font-weight: 600;
+    font-size: 13px;
+    padding: 0 16px;
+    /* Bỏ padding trên dưới, chỉ giữ khoảng cách 2 bên */
+    height: 100%;
+    /* Chiếm trọn chiều cao của thẻ cha */
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    /* Chuẩn bị sẵn viền dưới trong suốt */
+    display: flex;
+    align-items: center;
+}
+
+.header-nav a:hover {
+    color: var(--color-primary);
+    background-color: #F8FAFC;
+    /* Màu xám rất nhạt khi di chuột qua */
+}
+
+/* HIỆU ỨNG ACTIVE (Màu xanh nhạt, viền dưới đậm) */
+.header-nav a.active {
+    color: var(--color-secondary);
+    /* Chữ màu xanh dương */
+    background-color: #D8E2FF;
+    /* Nền xanh theo yêu cầu */
+    border-bottom: 3px solid var(--color-secondary);
+    /* Viền gạch dưới màu xanh đậm */
+}
+
+/* Box tìm kiếm */
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.search-box input {
+    padding: 8px 12px 8px 36px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: #F8FAFC;
+    font-family: inherit;
+    font-size: 13px;
+    width: 250px;
+    outline: none;
+}
+
+.search-box input:focus {
+    background-color: #FFFFFF;
+    border-color: var(--color-secondary);
+}
+
+.shortcut-hint {
+    position: absolute;
+    right: 8px;
+    background-color: #E2E8F0;
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+/* Trình bày Vai trò & Profile */
+.role-display {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-main);
+    padding: 4px 12px;
+    background-color: #F1F5F9;
+    border-radius: 4px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+}
+
+.noti-dot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-tertiary);
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* HÀNG DƯỚI (System Info) */
+.header-bottom {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 24px;
+    background-color: #F8FAFC;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.sys-info-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sys-label {
+    text-transform: uppercase;
+}
+
+.sys-val {
+    color: var(--text-main);
+}
+
+.sys-val.blue-text {
+    color: var(--color-secondary);
+    background-color: #EBF4FF;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.sys-divider {
+    color: #CBD5E1;
+    margin: 0 4px;
+}
+
+/* =========================================
+   PROFILE DROPDOWN STYLES
+   ========================================= */
+.profile-dropdown-wrapper {
+    position: relative;
+}
+
+.profile-dropdown-wrapper .user-avatar {
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.profile-dropdown-wrapper .user-avatar:hover {
+    opacity: 0.8;
+}
+
+/* Hộp dropdown */
+.profile-dropdown-menu {
+    display: none;
+    /* Ẩn mặc định */
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 10px;
+    width: 240px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+/* Class kích hoạt hiện menu (được JS gọi tới) */
+.profile-dropdown-menu.show {
+    display: block;
+}
+
+/* Phần hiển thị thông tin */
+.profile-info {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: #F8FAFC;
+    /* Xám nhạt */
+}
+
+.profile-name {
+    font-weight: 700;
+    color: var(--color-primary);
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.profile-id,
+.profile-role {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+/* Phần các nút chức năng */
+.profile-links {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-links a {
+    padding: 12px 16px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s;
+}
+
+.profile-links a:hover {
+    background-color: #F1F5F9;
+}
+
+.profile-links a.logout-link {
+    color: var(--color-tertiary);
+}
+
+.profile-links a.logout-link:hover {
+    background-color: #FFF5F5;
+}
+
+.nav-dropdown {
+    position: relative;
+    height: 100%;
+}
+
+.nav-dropbtn {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Hộp menu xổ xuống */
+.nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 240px;
+    background-color: var(--bg-surface);
+    /* Nền trắng đồng bộ card */
+    border: 1px solid var(--border-color);
+    /* Viền xám nhạt */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    /* Đổ bóng nhẹ tạo chiều sâu */
+    border-radius: 4px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.nav-dropdown-menu.show {
+    display: block;
+}
+
+/* Ghi đè style của header-nav a cho các item bên trong dropdown */
+.header-nav .nav-dropdown-menu a {
+    display: block;
+    padding: 12px 16px;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    height: auto;
+    border-bottom: 1px solid #F1F5F9;
+    /* Viền ngăn cách rất mờ giữa các sub-menu */
+    transition: all 0.2s ease-in-out;
+}
+
+.header-nav .nav-dropdown-menu a:last-child {
+    border-bottom: none;
+}
+
+/* Trạng thái Hover và Active bên trong Dropdown */
+.header-nav .nav-dropdown-menu a:hover,
+.header-nav .nav-dropdown-menu a.active {
+    background-color: #D8E2FF;
+    color: var(--color-secondary);
+    border-bottom: 1px solid #F1F5F9;
+    padding-left: 20px;
+}
+
+.header-nav .nav-dropdown-menu a:last-child:hover,
+.header-nav .nav-dropdown-menu a:last-child.active {
+    border-bottom: none;
+}

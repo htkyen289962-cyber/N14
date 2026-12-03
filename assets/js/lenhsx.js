@@ -88,6 +88,11 @@ async function openCreateModal() {
         if(data.success) {
             approvedPlans = data.plans;
             planDetails = data.details;
+
+            if (approvedPlans.length === 0) {
+                alert('Không còn kế hoạch đã duyệt có số lượng được phép lập lệnh.');
+                return;
+            }
             
             const planSelect = document.getElementById('fm_ma_ke_hoach');
             planSelect.innerHTML = '<option value="">-- Chọn kế hoạch --</option>';
@@ -124,16 +129,29 @@ function saveOrder(e) {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
     })
-    .then(res => {
-        if (!res.ok) throw new Error('Lỗi API process.php');
-        return res.json();
+    .then(async res => {
+        const data = await res.json().catch(() => {
+            throw new Error(`API process.php trả về dữ liệu không hợp lệ (HTTP ${res.status}).`);
+        });
+
+        if (!res.ok) {
+            const serverMessage = data && (data.message || data.error);
+            throw new Error(res.status < 500 && serverMessage
+                ? serverMessage
+                : `Lỗi API process.php (HTTP ${res.status}).`);
+        }
+        if (!data || typeof data.success !== 'boolean') {
+            throw new Error('API process.php trả về dữ liệu không hợp lệ.');
+        }
+        if (!data.success) {
+            throw new Error(data.message || 'Không thể lưu lệnh sản xuất.');
+        }
+        return data;
     })
     .then(data => {
-        alert(data.message);
-        if(data.success) {
-            closeCreateModal();
-            loadOrders();
-        }
+        alert(data.message || 'Đã tạo lệnh sản xuất.');
+        closeCreateModal();
+        loadOrders();
     })
     .catch(err => {
         console.error(err);
@@ -146,12 +164,19 @@ function handlePlanChange() {
     const spSelect = document.getElementById('fm_ma_sp');
     spSelect.innerHTML = '<option value="">-- Chọn sản phẩm --</option>';
     document.getElementById('fm_ma_bom').value = '';
-    document.getElementById('fm_so_luong').value = '';
+    const quantityInput = document.getElementById('fm_so_luong');
+    quantityInput.value = '';
+    quantityInput.max = '';
 
     if (ma_kh) {
         const spInPlan = planDetails.filter(d => d.ma_ke_hoach === ma_kh);
         spInPlan.forEach(p => {
-            spSelect.innerHTML += `<option value="${p.ma_sp}">${p.ma_sp} - ${p.ten_sp}</option>`;
+            const availableQuantity = Number(p.so_luong_con_lai);
+            const option = document.createElement('option');
+            option.value = p.ma_sp;
+            option.textContent = `${p.ma_sp} - ${p.ten_sp} · BOM ${p.ma_bom} (còn tối đa ${availableQuantity.toLocaleString('vi-VN')})`;
+            option.dataset.bom = p.ma_bom;
+            spSelect.appendChild(option);
         });
     }
 }
@@ -159,11 +184,15 @@ function handlePlanChange() {
 function handleProductChange() {
     const ma_kh = document.getElementById('fm_ma_ke_hoach').value;
     const ma_sp = document.getElementById('fm_ma_sp').value;
-    const detail = planDetails.find(d => d.ma_ke_hoach === ma_kh && d.ma_sp === ma_sp);
+    const selectedOption = document.getElementById('fm_ma_sp').selectedOptions[0];
+    const ma_bom = selectedOption ? selectedOption.dataset.bom : '';
+    const detail = planDetails.find(d => d.ma_ke_hoach === ma_kh && d.ma_sp === ma_sp && d.ma_bom === ma_bom);
     
     if (detail) {
         document.getElementById('fm_ma_bom').value = detail.ma_bom;
-        document.getElementById('fm_so_luong').value = parseFloat(detail.so_luong_du_kien);
+        const quantityInput = document.getElementById('fm_so_luong');
+        quantityInput.max = detail.so_luong_con_lai;
+        quantityInput.value = detail.so_luong_con_lai;
     }
 }
 
