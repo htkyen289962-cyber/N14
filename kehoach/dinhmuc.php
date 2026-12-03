@@ -9,7 +9,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản lý định mức BOM - Kế hoạch</title>
+    <title>Quản lý định mức BOM</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/dinhmuc.css">
     <link rel="stylesheet" href="../assets/css/pagination.css">

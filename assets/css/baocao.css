@@ -30,66 +30,136 @@
     display: none;
 }
 
-/* CSS Tối ưu cho In ấn / PDF A4 */
+/* CSS Tối ưu cho In ấn / PDF A4 - Tắt thanh cuộn & In đủ trang */
 @media print {
-    body {
-        background-color: #fff;
-        margin: 0;
-        padding: 0;
+    @page {
+        size: A4 portrait;
+        margin: 1cm;
+    }
+
+    /* Mở khóa chiều cao và ẩn mọi thanh cuộn từ style.css */
+    html, body, .wrapper, .main-content, .content-wrapper, .page-container {
+        background-color: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
+        position: static !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Ẩn thanh cuộn trên trình duyệt nhân Chromium (Edge/Chrome) */
+    ::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
     }
 
     .no-print,
-    .main-header {
+    .main-header,
+    .sidebar {
         display: none !important;
-    }
-
-    .page-container {
-        width: 100%;
-        padding: 0;
-        margin: 0;
-        max-width: none;
-    }
-
-    .card {
-        border: none;
-        box-shadow: none;
-        margin-bottom: 20px;
     }
 
     .print-header {
         display: block;
         text-align: center;
-        margin-bottom: 30px;
-        border-bottom: 2px solid var(--color-primary);
-        padding-bottom: 10px;
+        margin-bottom: 12px;
+        border-bottom: 2px solid var(--color-primary, #1e293b);
+        padding-bottom: 8px;
     }
 
     .print-header h2 {
-        font-size: 24px;
+        font-size: 18px;
         color: #000;
         text-transform: uppercase;
-        margin-bottom: 10px;
+        margin: 0 0 4px 0;
     }
 
     .print-header p {
-        margin: 5px 0;
-        font-size: 14px;
+        margin: 2px 0;
+        font-size: 11px;
+        color: #333;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+        margin-bottom: 10px !important;
+        padding: 0 !important;
+        background: transparent !important;
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    .card-body {
+        padding: 0 !important;
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    /* Ép biểu đồ Chart.js thu gọn vừa chiều ngang và chiều cao trang A4 */
+    #chartCard {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 12px !important;
+    }
+
+    #reportChart {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 200px !important;
+    }
+
+    #tableTitle {
+        font-size: 13px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    .table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: auto;
+        font-size: 10.5px !important;
+    }
+
+    .table thead {
+        display: table-header-group;
+    }
+
+    .table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
     }
 
     .table th {
         background-color: #f1f5f9 !important;
         color: #000 !important;
         font-weight: bold;
-        border: 1px solid #ccc;
+        border: 1px solid #999 !important;
+        padding: 5px 6px !important;
+        white-space: nowrap;
     }
 
     .table td {
-        border: 1px solid #ccc;
-        color: #000;
-    }
-
-    @page {
-        size: A4 portrait;
-        margin: 1.5cm;
+        border: 1px solid #999 !important;
+        color: #000 !important;
+        padding: 5px 6px !important;
+        word-break: break-word;
     }
 }

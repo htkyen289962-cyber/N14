@@ -9,7 +9,7 @@ $pageTitle = 'Phiếu nhập kho';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phiếu nhập kho - MFGFlow</title>
+    <title>Phiếu nhập kho</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/kho.css">
     <link rel="stylesheet" href="../assets/css/pagination.css">

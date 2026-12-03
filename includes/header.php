@@ -171,7 +171,7 @@ switch ($role) {
                     </div>
                     <div class="profile-links">
                         <a href="../auth/profile.php">Thông tin cá nhân</a>
-                        <a href="../auth/logout.php" class="text-tertiary logout-link">Đổi tài khoản</a>
+                        <a href="../auth/logout.php" class="text-tertiary logout-link">Đăng xuất</a>
                     </div>
                 </div>
             </div>

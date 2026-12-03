@@ -8,7 +8,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Lập Kế hoạch Sản xuất - Kế hoạch</title>
+    <title>Lập Kế hoạch Sản xuất</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/lapkehoach.css">
     <link rel="stylesheet" href="../assets/css/pagination.css">
