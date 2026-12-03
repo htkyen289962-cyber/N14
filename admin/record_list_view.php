@@ -109,17 +109,51 @@ $tableColumns = $recordColumns;
         <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
         <div class="modal-heading">
             <span class="modal-icon">+</span>
-            <div><h2 id="requestModalTitle">Tạo yêu cầu sản xuất</h2><p>Yêu cầu được gửi đến Nhân viên Kế hoạch để lập kế hoạch.</p></div>
+            <div><h2 id="requestModalTitle">Tạo yêu cầu sản xuất</h2></div>
         </div>
         <form class="user-form" id="requestForm">
             <label>Mục đích<textarea id="requestPurpose" name="purpose" maxlength="500" required placeholder="Ví dụ: Sản xuất bàn làm việc đợt 2"></textarea></label>
             <label>Ngày cần hoàn thành<input id="requestDueDate" name="due_date" type="date" required></label>
             <label>Sản phẩm<select id="requestProduct" name="product_id" required></select></label>
+            <button class="button button-outline" id="openProductForm" type="button">+ Thêm sản phẩm</button>
             <label>Số lượng<input id="requestQuantity" name="quantity" type="number" min="0.001" step="0.001" required></label>
             <label>Ghi chú sản phẩm<textarea id="requestItemNote" name="item_note" maxlength="500"></textarea></label>
             <div class="modal-actions">
                 <button class="button button-outline" type="button" id="cancelRequestForm">Hủy</button>
                 <button class="button button-primary" type="submit" id="saveRequest">Gửi yêu cầu</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="user-modal" id="newProductModal" aria-labelledby="newProductTitle">
+        <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
+        <div class="modal-heading">
+            <span class="modal-icon">+</span>
+            <div><h2 id="newProductTitle">Thêm sản phẩm</h2></div>
+        </div>
+        <form class="user-form" id="newProductForm">
+            <label>Mã sản phẩm<input id="newProductId" name="product_id" maxlength="20" required placeholder="Ví dụ: SP012"></label>
+            <label>Tên sản phẩm<input id="newProductName" name="product_name" maxlength="150" required></label>
+            <label>Đơn vị tính<input id="newProductUnit" name="unit" maxlength="30" required placeholder="Ví dụ: cái"></label>
+            <label>Loại sản phẩm<select id="newProductCategory" name="category_id" required></select></label>
+            <button class="button button-outline" id="openCategoryForm" type="button">+ Thêm loại sản phẩm</button>
+            <div class="modal-actions">
+                <button class="button button-outline" type="button" id="cancelNewProduct">Hủy</button>
+                <button class="button button-primary" type="submit" id="saveNewProduct">Lưu sản phẩm</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="user-modal" id="newCategoryModal" aria-labelledby="newCategoryTitle">
+        <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
+        <div class="modal-heading">
+            <span class="modal-icon">+</span>
+            <div><h2 id="newCategoryTitle">Thêm loại sản phẩm</h2></div>
+        </div>
+        <form class="user-form" id="newCategoryForm">
+            <label>Mã loại sản phẩm<input id="newCategoryId" name="category_id" maxlength="20" required placeholder="Ví dụ: LSP06"></label>
+            <label>Tên loại sản phẩm<input id="newCategoryName" name="category_name" maxlength="100" required placeholder="Ví dụ: Sofa"></label>
+            <div class="modal-actions">
+                <button class="button button-outline" type="button" id="cancelNewCategory">Hủy</button>
+                <button class="button button-primary" type="submit" id="saveNewCategory">Lưu loại sản phẩm</button>
             </div>
         </form>
     </dialog>

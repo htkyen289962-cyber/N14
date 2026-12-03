@@ -319,7 +319,17 @@ document.addEventListener('DOMContentLoaded', function () {
         var requestForm = document.getElementById('requestForm');
         var productSelect = document.getElementById('requestProduct');
         var cancelButton = document.getElementById('cancelRequestForm');
-        if (!openButton || !requestModal || !requestForm || !productSelect) return;
+        var openProductButton = document.getElementById('openProductForm');
+        var productModal = document.getElementById('newProductModal');
+        var productForm = document.getElementById('newProductForm');
+        var productCategorySelect = document.getElementById('newProductCategory');
+        var openCategoryButton = document.getElementById('openCategoryForm');
+        var categoryModal = document.getElementById('newCategoryModal');
+        var categoryForm = document.getElementById('newCategoryForm');
+        var productCategories = [];
+        if (!openButton || !requestModal || !requestForm || !productSelect
+            || !openProductButton || !productModal || !productForm || !productCategorySelect
+            || !openCategoryButton || !categoryModal || !categoryForm) return;
 
         openButton.addEventListener('click', function () {
             request('api.php').then(function (data) {
@@ -335,6 +345,18 @@ document.addEventListener('DOMContentLoaded', function () {
                         (product.don_vi_tinh ? ' (' + product.don_vi_tinh + ')' : '');
                     productSelect.appendChild(option);
                 });
+                productCategories = data.product_categories || [];
+                productCategorySelect.replaceChildren();
+                var categoryPlaceholder = document.createElement('option');
+                categoryPlaceholder.value = '';
+                categoryPlaceholder.textContent = '-- Chọn loại sản phẩm --';
+                productCategorySelect.appendChild(categoryPlaceholder);
+                productCategories.forEach(function (category) {
+                    var option = document.createElement('option');
+                    option.value = category.ma_loai_sp;
+                    option.textContent = category.ten_loai_sp;
+                    productCategorySelect.appendChild(option);
+                });
                 requestForm.reset();
                 requestModal.showModal();
             }).catch(showError);
@@ -342,6 +364,88 @@ document.addEventListener('DOMContentLoaded', function () {
 
         cancelButton.addEventListener('click', function () {
             requestModal.close();
+        });
+
+        openProductButton.addEventListener('click', function () {
+            productForm.reset();
+            productModal.showModal();
+        });
+
+        document.getElementById('cancelNewProduct').addEventListener('click', function () {
+            productModal.close();
+        });
+
+        openCategoryButton.addEventListener('click', function () {
+            categoryForm.reset();
+            categoryModal.showModal();
+        });
+
+        document.getElementById('cancelNewCategory').addEventListener('click', function () {
+            categoryModal.close();
+        });
+
+        categoryForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var saveCategoryButton = document.getElementById('saveNewCategory');
+            saveCategoryButton.disabled = true;
+            request('api.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    csrf_token: csrfToken,
+                    action: 'create_product_category',
+                    category_id: document.getElementById('newCategoryId').value.trim(),
+                    category_name: document.getElementById('newCategoryName').value.trim()
+                })
+            }).then(function (result) {
+                var category = result.category;
+                var option = document.createElement('option');
+                option.value = category.ma_loai_sp;
+                option.textContent = category.ten_loai_sp;
+                productCategorySelect.appendChild(option);
+                productCategorySelect.value = category.ma_loai_sp;
+                productCategories.push(category);
+                categoryModal.close();
+                showToast(result.message);
+            }).catch(function (error) {
+                showToast(error.message || 'Không thể thêm loại sản phẩm.');
+            }).finally(function () {
+                saveCategoryButton.disabled = false;
+            });
+        });
+
+        productForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var saveProductButton = document.getElementById('saveNewProduct');
+            saveProductButton.disabled = true;
+            request('api.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    csrf_token: csrfToken,
+                    action: 'create_product',
+                    product_id: document.getElementById('newProductId').value.trim(),
+                    product_name: document.getElementById('newProductName').value.trim(),
+                    unit: document.getElementById('newProductUnit').value.trim(),
+                    category_id: productCategorySelect.value
+                })
+            }).then(function (result) {
+                var product = result.product;
+                var option = document.createElement('option');
+                option.value = product.ma_sp;
+                option.textContent = product.ma_sp + ' - ' + product.ten_sp +
+                    (product.don_vi_tinh ? ' (' + product.don_vi_tinh + ')' : '');
+                productSelect.appendChild(option);
+                productSelect.value = product.ma_sp;
+                productModal.close();
+                showToast(result.message);
+            }).catch(function (error) {
+                showToast(error.message || 'Không thể thêm sản phẩm.');
+            }).finally(function () {
+                saveProductButton.disabled = false;
+            });
         });
 
         requestForm.addEventListener('submit', function (event) {

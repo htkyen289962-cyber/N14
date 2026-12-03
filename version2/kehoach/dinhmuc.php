@@ -103,7 +103,69 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     </div>
 </div>
 
-<script src="../assets/js/dinhmuc.js"></script>
+<div class="modal-overlay" id="materialModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="card-title">Thêm vật tư mới</h3>
+            <button class="close-btn" type="button" onclick="closeModal('materialModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="materialForm">
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialId">Mã vật tư *</label>
+                    <input type="text" id="newMaterialId" class="form-input" maxlength="20" required placeholder="Ví dụ: VTU014">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialName">Tên vật tư *</label>
+                    <input type="text" id="newMaterialName" class="form-input" maxlength="150" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialUnit">Đơn vị tính</label>
+                    <input type="text" id="newMaterialUnit" class="form-input" maxlength="30" placeholder="Ví dụ: tấm">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialSpec">Quy cách</label>
+                    <input type="text" id="newMaterialSpec" class="form-input" maxlength="255">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialType">Loại vật tư *</label>
+                    <select id="newMaterialType" class="form-input" required></select>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-white" type="button" onclick="closeModal('materialModal')">Hủy</button>
+            <button class="btn btn-dark-blue" type="submit" form="materialForm" id="saveMaterialButton">Lưu vật tư</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="materialTypeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="card-title">Thêm loại vật tư mới</h3>
+            <button class="close-btn" type="button" onclick="closeModal('materialTypeModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="materialTypeForm">
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialTypeId">Mã loại vật tư *</label>
+                    <input type="text" id="newMaterialTypeId" class="form-input" maxlength="20" required placeholder="Ví dụ: LVT07">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newMaterialTypeName">Tên loại vật tư *</label>
+                    <input type="text" id="newMaterialTypeName" class="form-input" maxlength="100" required>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-white" type="button" onclick="closeModal('materialTypeModal')">Hủy</button>
+            <button class="btn btn-dark-blue" type="submit" form="materialTypeForm" id="saveMaterialTypeButton">Lưu loại vật tư</button>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/dinhmuc.js?v=<?= filemtime(__DIR__ . '/../assets/js/dinhmuc.js') ?>"></script>
 <script src="../assets/js/pagination.js"></script>
 </body>
 </html>

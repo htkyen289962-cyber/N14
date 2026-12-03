@@ -29,7 +29,8 @@ try {
     elseif ($action === 'create_info') {
         $sp = $conn->query("SELECT ma_sp, ten_sp, don_vi_tinh FROM san_pham ORDER BY ten_sp")->fetchAll(PDO::FETCH_ASSOC);
         $vt = $conn->query("SELECT ma_vat_tu, ten_vat_tu, don_vi_tinh FROM vat_tu ORDER BY ten_vat_tu")->fetchAll(PDO::FETCH_ASSOC);
-        echo json_encode(['success' => true, 'san_pham' => $sp, 'vat_tu' => $vt]);
+        $loaiVt = $conn->query("SELECT ma_loai_vt, ten_loai_vt FROM loai_vat_tu ORDER BY ten_loai_vt")->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(['success' => true, 'san_pham' => $sp, 'vat_tu' => $vt, 'loai_vat_tu' => $loaiVt]);
     }
     elseif ($action === 'detail' && isset($_GET['ma_bom'])) {
         $ma = $_GET['ma_bom'];
