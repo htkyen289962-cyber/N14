@@ -6,7 +6,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') { header
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Tra cứu Tiến độ - Kế hoạch</title>
+    <title>Tra cứu Tiến độ</title>
     <link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/tracuu.css">
     <link rel="stylesheet" href="../assets/css/pagination.css">
 </head>

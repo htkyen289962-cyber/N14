@@ -11,7 +11,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiếp nhận kế hoạch - Quản đốc</title>
+    <title>Tiếp nhận kế hoạch</title>
     <!-- Liên kết CSS hệ thống -->
     <link rel="stylesheet" href="../assets/css/style.css">
     <!-- Liên kết CSS dành riêng cho trang Tiếp nhận kế hoạch -->

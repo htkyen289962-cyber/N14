@@ -9,9 +9,10 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Báo cáo thống kê - Quản đốc</title>
+    <title>Báo cáo thống kê</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/baocao.css">
+    <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -99,6 +100,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     </div>
 </div>
 
+<script src="../assets/js/pagination.js"></script>
 <script src="../assets/js/baocao.js"></script>
 </body>
 </html>

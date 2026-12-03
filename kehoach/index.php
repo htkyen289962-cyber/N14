@@ -17,7 +17,7 @@ if (strtolower((string) ($_SESSION['vai_tro'] ?? '')) !== 'kehoach') {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Tổng quan - Kế hoạch</title>
+    <title>Tổng quan</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/dashboard_kehoach.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

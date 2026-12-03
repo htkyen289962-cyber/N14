@@ -6,7 +6,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') { header
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Báo cáo Thống kê - Kế hoạch</title>
+    <title>Báo cáo Thống kê</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/baocao_kehoach.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -19,7 +19,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') { header
         <h2 class="card-title">Báo cáo & Thống kê Kế hoạch</h2>
         <div>
             <button class="btn btn-white" onclick="exportCSV()">Xuất CSV</button>
-            <button class="btn btn-dark-blue" onclick="window.print()">In / Xuất PDF</button>
+            <button class="btn btn-dark-blue" onclick="window.print()">In</button>
         </div>
     </div>
 
