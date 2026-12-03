@@ -4,7 +4,7 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
-$currentUser = $_SESSION['ma_nguoi_dung'] ?? 'ND002';
+$currentUser = (string) ($_SESSION['user_id'] ?? '');
 
 try {
     switch ($action) {
@@ -105,6 +105,11 @@ try {
 
         // 4. Lập phiếu nhập mới
         case 'create':
+            if (($_SESSION['vai_tro'] ?? '') !== 'quandoc' || $currentUser === '') {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Chỉ Quản đốc đã đăng nhập mới được lập phiếu nhập.']);
+                exit;
+            }
             $input = json_decode(file_get_contents('php://input'), true);
             $ma_kho = $input['ma_kho'] ?? '';
             $ma_lenh = !empty($input['ma_lenh']) ? $input['ma_lenh'] : null;
@@ -157,6 +162,11 @@ try {
 
         // 5. Duyệt / Từ chối phiếu nhập
         case 'update_status':
+            if (($_SESSION['vai_tro'] ?? '') !== 'admin') {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Phiếu nhập do Admin phê duyệt trong trang Phê duyệt.']);
+                exit;
+            }
             $input = json_decode(file_get_contents('php://input'), true);
             $ma = $input['ma_phieu_nhap'] ?? '';
             $trang_thai = $input['trang_thai'] ?? ''; // 'Đã duyệt' hoặc 'Từ chối'

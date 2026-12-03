@@ -234,39 +234,10 @@ async function openModalChiTietXuat(maPhieu) {
             `).join('');
         }
 
-        const actionBtns = document.getElementById('detailActionBtnsXuat');
-        if (p.trang_thai === 'Chờ duyệt') {
-            actionBtns.innerHTML = `
-                <button type="button" class="btn btn-red" onclick="updateTrangThaiXuat('Từ chối')">Từ chối</button>
-                <button type="button" class="btn btn-dark-blue" onclick="updateTrangThaiXuat('Đã duyệt')">Duyệt phiếu xuất</button>
-            `;
-        } else {
-            actionBtns.innerHTML = '';
-        }
+        document.getElementById('detailActionBtnsXuat').innerHTML = '';
 
         document.getElementById('modalDetailXuat').classList.add('show');
     } catch (e) {
         alert('Không thể tải chi tiết phiếu xuất!');
-    }
-}
-
-async function updateTrangThaiXuat(trangThai) {
-    if (!currentMaPhieuXuat) return;
-    if (!confirm(`Xác nhận chuyển trạng thái phiếu ${currentMaPhieuXuat} sang "${trangThai}"?`)) return;
-
-    try {
-        const res = await fetch(`${API_PHIEU_XUAT}?action=update_status`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ma_phieu_xuat: currentMaPhieuXuat, trang_thai: trangThai })
-        });
-        const json = await res.json();
-        alert(json.message);
-        if (json.status === 'success') {
-            closeModal('modalDetailXuat');
-            loadDanhSachPhieuXuat();
-        }
-    } catch (e) {
-        alert('Lỗi cập nhật trạng thái!');
     }
 }

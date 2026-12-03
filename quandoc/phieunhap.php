@@ -168,7 +168,7 @@ $pageTitle = 'Phiếu nhập kho';
     </div>
 
     <script src="../assets/js/pagination.js"></script>
-    <script src="../assets/js/phieunhap.js"></script>
+    <script src="../assets/js/phieunhap.js?v=<?= filemtime(__DIR__ . '/../assets/js/phieunhap.js') ?>"></script>
 </body>
 
 </html>
