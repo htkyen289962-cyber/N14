@@ -54,14 +54,6 @@ $adminPageTitle = 'Phê duyệt';
                             <div class="approval-list approval-page-list approval-group-list" id="approvalList-bom"></div>
                             <div class="empty-state approval-group-empty" id="approvalEmpty-bom">Đang tải BOM...</div>
                         </section>
-                        <section class="approval-group" aria-labelledby="planGroupTitle">
-                            <div class="approval-group-heading">
-                                <h2 id="planGroupTitle" style="font-size: 18px; font-weight: 600;">Kế hoạch sản xuất</h2>
-                                <span class="approval-group-count" id="approvalCount-plans">0</span>
-                            </div>
-                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-plans"></div>
-                            <div class="empty-state approval-group-empty" id="approvalEmpty-plans">Đang tải kế hoạch...</div>
-                        </section>
                         <section class="approval-group" aria-labelledby="orderGroupTitle">
                             <div class="approval-group-heading">
                                 <h2 id="orderGroupTitle" style="font-size: 18px; font-weight: 600;">Lệnh sản xuất</h2>

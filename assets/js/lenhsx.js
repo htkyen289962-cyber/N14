@@ -2,6 +2,17 @@ let orderList = [];
 let approvedPlans = [];
 let planDetails = [];
 
+function normalizeOrderStatus(status) {
+    const map = {
+        'Cho duyet': 'Chờ duyệt',
+        'Cho thuc hien': 'Chờ thực hiện',
+        'Dang thuc hien': 'Đang thực hiện',
+        'Hoan thanh': 'Hoàn thành',
+        'Huy': 'Hủy'
+    };
+    return map[status] || status || '-';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     loadOrders();
     document.getElementById('searchInput').addEventListener('input', renderTable);
@@ -26,8 +37,9 @@ function renderTable() {
     tbody.innerHTML = '';
 
     const filtered = orderList.filter(o => {
+        const displayStatus = normalizeOrderStatus(o.trang_thai);
         const matchSearch = o.ma_lenh.toLowerCase().includes(search) || o.ten_sp.toLowerCase().includes(search) || o.ma_sp.toLowerCase().includes(search);
-        const matchStatus = status === '' || o.trang_thai === status;
+        const matchStatus = status === '' || displayStatus === status;
         return matchSearch && matchStatus;
     });
 
@@ -38,8 +50,9 @@ function renderTable() {
 
     filtered.forEach(o => {
         const ton = parseFloat(o.so_luong_xuat);
+        const displayStatus = normalizeOrderStatus(o.trang_thai);
         let actions = `<button class="btn btn-white" onclick="viewDetail('${o.ma_lenh}')">Chi tiết</button>`;
-        if (o.trang_thai === 'Chờ thực hiện' || o.trang_thai === 'Chờ duyệt') {
+        if (displayStatus === 'Chờ thực hiện' || displayStatus === 'Chờ duyệt') {
             actions += ` <button class="btn btn-red" onclick="cancelOrder('${o.ma_lenh}')">Hủy</button>`;
         }
 
@@ -51,7 +64,7 @@ function renderTable() {
                 <td>${ton}</td>
                 <td>${o.ngay_bat_dau || '-'}</td>
                 <td>${o.han_hoan_thanh || '-'}</td>
-                <td>${o.trang_thai}</td>
+                <td>${displayStatus}</td>
                 <td style="text-align: right;">${actions}</td>
             </tr>
         `;
@@ -72,7 +85,6 @@ async function openCreateModal() {
         const dataId = await resId.json();
         
         if (dataId.success) {
-            // Gán mã vào input ẩn VÀ hiển thị ra thẻ span
             document.getElementById('fm_ma_lenh').value = dataId.next_id;
             document.getElementById('text_ma_lenh').textContent = dataId.next_id;
         } else {
@@ -114,7 +126,6 @@ function saveOrder(e) {
     e.preventDefault();
     const payload = {
         action: 'add',
-        // Gửi lại mã lệnh từ form lên server
         ma_lenh: document.getElementById('fm_ma_lenh').value,
         ma_ke_hoach: document.getElementById('fm_ma_ke_hoach').value,
         ma_sp: document.getElementById('fm_ma_sp').value,
@@ -230,7 +241,7 @@ function viewDetail(ma_lenh) {
                 document.getElementById('v_so_luong').textContent = parseFloat(info.so_luong_xuat) + ' ' + info.dvt_sp;
                 document.getElementById('v_ma_bom').textContent = info.ma_bom;
                 document.getElementById('v_ma_kh').textContent = info.ma_ke_hoach || '-';
-                document.getElementById('v_trang_thai').textContent = info.trang_thai;
+                document.getElementById('v_trang_thai').textContent = normalizeOrderStatus(info.trang_thai);
 
                 const mBody = document.getElementById('v_materials');
                 mBody.innerHTML = '';

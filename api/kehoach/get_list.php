@@ -7,30 +7,40 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     exit;
 }
 
-require_once '../../config/database.php'; 
+require_once '../../config/database.php';
+
+// Lấy mã người dùng của quản đốc đang đăng nhập (tùy biến session của dự án bạn)
+$currentUserId = $_SESSION['ma_nguoi_dung'] ?? $_SESSION['user_id'] ?? '';
 
 try {
-    // Dùng $conn
-    $stmtStats = $conn->query("
-        SELECT 
-            COUNT(ma_ke_hoach) as tong_so,
-            SUM(CASE WHEN trang_thai = 'Chờ duyệt' THEN 1 ELSE 0 END) as cho_duyet,
-            SUM(CASE WHEN trang_thai = 'Đã duyệt' THEN 1 ELSE 0 END) as da_duyet,
-            SUM(CASE WHEN trang_thai = 'Từ chối' THEN 1 ELSE 0 END) as tu_choi
-        FROM ke_hoach_san_xuat
-    ");
-    $stats = $stmtStats->fetch(PDO::FETCH_ASSOC);
+    // Chỉ lấy kế hoạch "Chờ duyệt" HOẶC kế hoạch "Đã duyệt" do chính quản đốc này tiếp nhận
+    $sql = "SELECT kh.*, nd.ho_ten AS nguoi_lap
+            FROM ke_hoach_san_xuat kh
+            LEFT JOIN nguoi_dung nd ON kh.nguoi_lap = nd.ma_nguoi_dung
+            WHERE kh.trang_thai = 'Chờ duyệt'
+               OR (kh.trang_thai = 'Đã duyệt' AND kh.nguoi_xu_ly = ?)
+            ORDER BY kh.ngay_lap DESC";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([$currentUserId]);
+    $list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $stmtList = $conn->query("
-        SELECT kh.ma_ke_hoach, kh.ma_yeu_cau, nd.ho_ten as nguoi_lap, kh.ngay_lap, kh.thoi_gian_du_kien, kh.trang_thai 
-        FROM ke_hoach_san_xuat kh 
-        JOIN nguoi_dung nd ON kh.nguoi_lap = nd.ma_nguoi_dung 
-        ORDER BY kh.ngay_lap DESC
-    ");
-    $list = $stmtList->fetchAll(PDO::FETCH_ASSOC);
+    // Tính thống kê khớp với danh sách hiển thị của quản đốc này
+    $choDuyet = 0;
+    $daDuyet = 0;
+    foreach ($list as $item) {
+        if ($item['trang_thai'] === 'Chờ duyệt') $choDuyet++;
+        if ($item['trang_thai'] === 'Đã duyệt') $daDuyet++;
+    }
 
-    echo json_encode(['success' => true, 'stats' => $stats, 'data' => $list]);
+    echo json_encode([
+        'success' => true,
+        'stats' => [
+            'tong_so' => count($list),
+            'cho_duyet' => $choDuyet,
+            'da_duyet' => $daDuyet
+        ],
+        'data' => $list
+    ]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Lỗi CSDL: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
-?>

@@ -37,6 +37,101 @@ try {
         $conn->commit();
         echo json_encode(['success' => true, 'message' => "Đã lập kế hoạch sản xuất: $ma_kh thành công!"]);
     }
+
+    // CẬP NHẬT & GỬI DUYỆT LẠI KẾ HOẠCH (KHI CHỜ DUYỆT HOẶC TỪ CHỐI)
+    elseif ($action === 'update') {
+        if ($_SESSION['vai_tro'] !== 'kehoach') {
+            echo json_encode(['success' => false, 'message' => 'Chỉ Nhân viên kế hoạch mới được phép sửa kế hoạch']); exit;
+        }
+
+        $ma_ke_hoach = $data['ma_ke_hoach'] ?? '';
+        if (empty($ma_ke_hoach) || empty($data['thoi_gian_du_kien']) || empty($data['items'])) {
+            echo json_encode(['success' => false, 'message' => 'Dữ liệu cập nhật không hợp lệ']); exit;
+        }
+
+        $conn->beginTransaction();
+
+        $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ? FOR UPDATE");
+        $stmtCheck->execute([$ma_ke_hoach]);
+        $trang_thai = $stmtCheck->fetchColumn();
+
+        if (!$trang_thai) {
+            $conn->rollBack();
+            echo json_encode(['success' => false, 'message' => 'Không tìm thấy kế hoạch']); exit;
+        }
+
+        if (!in_array($trang_thai, ['Chờ duyệt', 'Cho duyet', 'Từ chối', 'Tu choi'], true)) {
+            $conn->rollBack();
+            echo json_encode(['success' => false, 'message' => 'Chỉ có thể sửa kế hoạch ở trạng thái Chờ duyệt hoặc Từ chối']); exit;
+        }
+
+        $isRejected = in_array($trang_thai, ['Từ chối', 'Tu choi'], true);
+
+        // Cập nhật thông tin chung, đưa trạng thái về Chờ duyệt và xóa thông tin từ chối cũ (nếu có)
+        $stmtUpdate = $conn->prepare("
+            UPDATE ke_hoach_san_xuat 
+            SET thoi_gian_du_kien = ?, 
+                ghi_chu = ?, 
+                trang_thai = 'Chờ duyệt',
+                nguoi_xu_ly = NULL,
+                thoi_gian_xu_ly = NULL,
+                ly_do_tu_choi = NULL
+            WHERE ma_ke_hoach = ?
+        ");
+        $stmtUpdate->execute([$data['thoi_gian_du_kien'], $data['ghi_chu'] ?? '', $ma_ke_hoach]);
+
+        // Cập nhật lại chi tiết sản phẩm & BOM
+        $stmtDelCT = $conn->prepare("DELETE FROM chi_tiet_ke_hoach_san_xuat WHERE ma_ke_hoach = ?");
+        $stmtDelCT->execute([$ma_ke_hoach]);
+
+        $stmtCT = $conn->prepare("INSERT INTO chi_tiet_ke_hoach_san_xuat (ma_ke_hoach, ma_sp, ma_bom, so_luong_du_kien) VALUES (?, ?, ?, ?)");
+        foreach ($data['items'] as $it) {
+            $stmtCT->execute([$ma_ke_hoach, $it['ma_sp'], $it['ma_bom'], $it['so_luong']]);
+        }
+
+        $conn->commit();
+        $msg = $isRejected
+            ? "Đã sửa và gửi duyệt lại kế hoạch $ma_ke_hoach thành công!"
+            : "Đã cập nhật thông tin kế hoạch $ma_ke_hoach thành công!";
+        echo json_encode(['success' => true, 'message' => $msg]);
+    }
+
+    // XÓA KẾ HOẠCH (CHỈ KHI TRẠNG THÁI LÀ CHỜ DUYỆT HOẶC TỪ CHỐI)
+    elseif ($action === 'delete') {
+        if ($_SESSION['vai_tro'] !== 'kehoach') {
+            echo json_encode(['success' => false, 'message' => 'Chỉ Nhân viên kế hoạch mới được phép xóa kế hoạch']); exit;
+        }
+
+        $ma_ke_hoach = $data['ma_ke_hoach'] ?? '';
+        if (empty($ma_ke_hoach)) {
+            echo json_encode(['success' => false, 'message' => 'Mã kế hoạch không hợp lệ']); exit;
+        }
+
+        $conn->beginTransaction();
+
+        $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ? FOR UPDATE");
+        $stmtCheck->execute([$ma_ke_hoach]);
+        $trang_thai = $stmtCheck->fetchColumn();
+
+        if (!$trang_thai) {
+            $conn->rollBack();
+            echo json_encode(['success' => false, 'message' => 'Không tìm thấy kế hoạch']); exit;
+        }
+
+        if (!in_array($trang_thai, ['Chờ duyệt', 'Cho duyet', 'Từ chối', 'Tu choi'], true)) {
+            $conn->rollBack();
+            echo json_encode(['success' => false, 'message' => 'Chỉ có thể xóa kế hoạch ở trạng thái Chờ duyệt hoặc Từ chối']); exit;
+        }
+
+        $stmtDelCT = $conn->prepare("DELETE FROM chi_tiet_ke_hoach_san_xuat WHERE ma_ke_hoach = ?");
+        $stmtDelCT->execute([$ma_ke_hoach]);
+
+        $stmtDelKH = $conn->prepare("DELETE FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ?");
+        $stmtDelKH->execute([$ma_ke_hoach]);
+
+        $conn->commit();
+        echo json_encode(['success' => true, 'message' => "Đã xóa kế hoạch $ma_ke_hoach thành công!"]);
+    }
     
     // DUYỆT / TỪ CHỐI KẾ HOẠCH (DÀNH CHO QUẢN ĐỐC)
     elseif (in_array($action, ['duyet', 'tuchoi'])) {

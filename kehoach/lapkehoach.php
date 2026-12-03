@@ -26,7 +26,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     <div class="stats-row">
         <div class="stat-card"><div class="stat-title">Chờ duyệt</div><div class="stat-value" id="st_cho">0</div></div>
         <div class="stat-card"><div class="stat-title">Đã duyệt</div><div class="stat-value" id="st_da">0</div></div>
-        <div class="stat-card"><div class="stat-title">Đang thực hiện</div><div class="stat-value" id="st_dang">0</div></div>
+        <!-- <div class="stat-card"><div class="stat-title">Đang thực hiện</div><div class="stat-value" id="st_dang">0</div></div> -->
         <div class="stat-card"><div class="stat-title">Từ chối</div><div class="stat-value" id="st_tu_choi" style="color: var(--color-tertiary);">0</div></div>
     </div>
 
@@ -38,7 +38,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
                     <option value="">Tất cả trạng thái</option>
                     <option value="Chờ duyệt">Chờ duyệt</option>
                     <option value="Đã duyệt">Đã duyệt</option>
-                    <option value="Đang thực hiện">Đang thực hiện</option>
+                    <!-- <option value="Đang thực hiện">Đang thực hiện</option> -->
                     <option value="Từ chối">Từ chối</option>
                 </select>
             </div>
@@ -52,10 +52,11 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     </div>
 </div>
 
-<!-- Modal Lập KH -->
+<!-- Modal Lập / Sửa KH -->
 <div class="modal-overlay" id="createModal"><div class="modal-content large">
-    <div class="modal-header"><h3 class="card-title">Tạo Kế hoạch Sản xuất</h3><button class="close-btn" onclick="closeModal('createModal')">&times;</button></div>
+    <div class="modal-header"><h3 class="card-title" id="createModalTitle">Tạo Kế hoạch Sản xuất</h3><button class="close-btn" onclick="closeModal('createModal')">&times;</button></div>
     <div class="modal-body">
+        <input type="hidden" id="fm_ma_ke_hoach">
         <div class="form-group"><label class="form-label">Chọn Yêu cầu sản xuất *</label>
             <select id="fm_yeu_cau" class="form-input" onchange="loadRequestProducts()"><option value="">-- Chọn YC --</option></select>
         </div>
@@ -72,7 +73,10 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
             </table>
         </div>
     </div>
-    <div class="modal-footer"><button class="btn btn-white" onclick="closeModal('createModal')">Hủy</button><button class="btn btn-dark-blue" onclick="savePlan()">Lưu & Gửi duyệt</button></div>
+    <div class="modal-footer">
+        <button class="btn btn-white" onclick="closeModal('createModal')">Hủy</button>
+        <button class="btn btn-dark-blue" id="btnSavePlan" onclick="savePlan()">Lưu & Gửi duyệt</button>
+    </div>
 </div></div>
 
 <!-- Modal Chi tiết -->
@@ -83,6 +87,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
             <div id="v_ma"></div><div id="v_yc"></div><div id="v_tt"></div>
             <div id="v_ngay"></div><div id="v_han"></div>
             <div style="grid-column: span 3;" id="v_ghi_chu"></div>
+            <div style="grid-column: span 3; color: var(--color-tertiary); display: none;" id="v_ly_do_tu_choi"></div>
         </div>
         <h4 style="margin-bottom: 10px; font-size: 14px;">Sản phẩm kế hoạch</h4>
         <table class="table" style="margin-bottom: 20px;">
@@ -95,7 +100,11 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
             <tbody id="v_materials"></tbody>
         </table>
     </div>
-    <div class="modal-footer"><button class="btn btn-white" onclick="closeModal('detailModal')">Đóng</button></div>
+    <div class="modal-footer">
+        <button class="btn btn-white" onclick="closeModal('detailModal')">Đóng</button>
+        <button class="btn btn-dark-blue" id="btnEditPlan" onclick="openEditModal()" style="display: none;">Sửa</button>
+        <button class="btn btn-red" id="btnDeletePlan" onclick="deletePlan()" style="display: none;">Xóa</button>
+    </div>
 </div></div>
 
 <script src="../assets/js/lapkehoach.js"></script>

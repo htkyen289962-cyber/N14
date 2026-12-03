@@ -21,8 +21,7 @@ function loadPlans() {
                 document.getElementById('stat-total').textContent = data.stats.tong_so || 0;
                 document.getElementById('stat-pending').textContent = data.stats.cho_duyet || 0;
                 document.getElementById('stat-approved').textContent = data.stats.da_duyet || 0;
-                document.getElementById('stat-rejected').textContent = data.stats.tu_choi || 0;
-                
+
                 currentPlans = data.data;
                 renderTable();
             } else {
@@ -53,6 +52,7 @@ function renderTable() {
     }
 
     filtered.forEach(p => {
+        const labelTrangThai = (p.trang_thai === 'Đã duyệt') ? 'Đã tiếp nhận' : p.trang_thai;
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td><strong>${p.ma_ke_hoach}</strong></td>
@@ -60,7 +60,7 @@ function renderTable() {
             <td>${p.nguoi_lap}</td>
             <td>${p.ngay_lap.substring(0, 10)}</td>
             <td>${p.thoi_gian_du_kien ? p.thoi_gian_du_kien : '-'}</td>
-            <td>${p.trang_thai}</td>
+            <td>${labelTrangThai}</td>
             <td style="text-align: right;">
                 <button class="btn btn-white" onclick="viewDetail('${p.ma_ke_hoach}')">Xem chi tiết</button>
             </td>
@@ -96,13 +96,11 @@ function viewDetail(id) {
 
                 const mBody = document.getElementById('v_materials');
                 mBody.innerHTML = '';
-                let isValidInventory = true;
                 data.materials.forEach(m => {
                     const can = parseFloat(m.so_luong_can);
                     const ton = parseFloat(m.ton_kho_hien_tai);
                     const isEnough = ton >= can;
-                    if(!isEnough) isValidInventory = false;
-                    
+
                     mBody.innerHTML += `<tr>
                         <td>${m.ma_vat_tu}</td><td>${m.ten_vat_tu}</td><td>${m.don_vi_tinh}</td>
                         <td>${can}</td>
@@ -111,17 +109,10 @@ function viewDetail(id) {
                     </tr>`;
                 });
 
-                document.getElementById('rejectReasonBlock').style.display = 'none';
-                document.getElementById('txtRejectReason').value = '';
-                
                 if (info.trang_thai === 'Cho duyet' || info.trang_thai === 'Chờ duyệt') {
                     document.getElementById('btnApprove').style.display = 'inline-flex';
-                    document.getElementById('btnShowReject').style.display = 'inline-flex';
-                    document.getElementById('btnConfirmReject').style.display = 'none';
                 } else {
                     document.getElementById('btnApprove').style.display = 'none';
-                    document.getElementById('btnShowReject').style.display = 'none';
-                    document.getElementById('btnConfirmReject').style.display = 'none';
                 }
 
                 document.getElementById('detailModal').classList.add('show');
@@ -129,37 +120,23 @@ function viewDetail(id) {
         });
 }
 
-function showRejectInput() {
-    document.getElementById('rejectReasonBlock').style.display = 'block';
-    document.getElementById('btnShowReject').style.display = 'none';
-    document.getElementById('btnConfirmReject').style.display = 'inline-flex';
-    document.getElementById('btnApprove').style.display = 'none';
-}
-
-function processPlan(action) {
-    const lyDo = document.getElementById('txtRejectReason').value;
-    
-    if (action === 'tuchoi' && lyDo.trim() === '') {
-        alert('Vui lòng nhập lý do từ chối.');
-        return;
-    }
-
-    if (!confirm(`Bạn có chắc chắn muốn ${action === 'duyet' ? 'PHÊ DUYỆT' : 'TỪ CHỐI'} kế hoạch này?`)) return;
+function processPlan() {
+    if (!confirm('Bạn có chắc chắn muốn TIẾP NHẬN kế hoạch này?')) return;
 
     fetch('../api/kehoach/process.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             ma_ke_hoach: currentViewingId,
-            action: action,
-            ly_do: lyDo
+            action: 'duyet',
+            ly_do: ''
         })
     })
     .then(res => res.json())
     .then(data => {
         if (data.success) {
             closeModal();
-            loadPlans(); 
+            loadPlans();
         } else {
             alert(data.message);
         }

@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var approvalGroups = [
         { key: 'warehouse', types: ['receipt', 'issue'] },
         { key: 'bom', types: ['bom'] },
-        { key: 'plans', types: ['plan'] },
         { key: 'orders', types: ['order'] }
     ];
 
@@ -109,7 +108,6 @@ document.addEventListener('DOMContentLoaded', function () {
         view.className = 'button button-outline button-small';
         view.dataset.viewApproval = item.document_id;
         view.dataset.detailResource = {
-            plan: 'plans',
             order: 'orders',
             bom: 'bom',
             receipt: 'receipts',
@@ -124,13 +122,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function render() {
         var term = searchInput.value.trim().toLocaleLowerCase('vi');
-        document.getElementById('pendingTotal').textContent = String(pending.length);
+        var visiblePending = pending.filter(function (item) {
+            return item.document_type !== 'plan';
+        });
+        document.getElementById('pendingTotal').textContent = String(visiblePending.length);
 
         approvalGroups.forEach(function (group) {
             var list = document.getElementById('approvalList-' + group.key);
             var empty = document.getElementById('approvalEmpty-' + group.key);
             var count = document.getElementById('approvalCount-' + group.key);
-            var items = pending.filter(function (item) {
+            var items = visiblePending.filter(function (item) {
                 if (group.types.indexOf(item.document_type) === -1) return false;
                 var searchable = [
                     item.document_id,

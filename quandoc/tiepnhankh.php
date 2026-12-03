@@ -12,9 +12,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tiếp nhận kế hoạch</title>
-    <!-- Liên kết CSS hệ thống -->
     <link rel="stylesheet" href="../assets/css/style.css">
-    <!-- Liên kết CSS dành riêng cho trang Tiếp nhận kế hoạch -->
     <link rel="stylesheet" href="../assets/css/tiepnhankh.css">
     <link rel="stylesheet" href="../assets/css/pagination.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -38,12 +36,8 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                 <div class="stat-value" id="stat-pending">0</div>
             </div>
             <div class="stat-card">
-                <div class="stat-title">Đã phê duyệt</div>
+                <div class="stat-title">Đã tiếp nhận</div>
                 <div class="stat-value" id="stat-approved">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-title">Từ chối</div>
-                <div class="stat-value" id="stat-rejected">0</div>
             </div>
         </div>
 
@@ -58,8 +52,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                     <select id="statusFilter" class="form-input" style="width: 180px;">
                         <option value="">Tất cả trạng thái</option>
                         <option value="Chờ duyệt">Chờ duyệt</option>
-                        <option value="Đã duyệt">Đã duyệt</option>
-                        <option value="Từ chối">Từ chối</option>
+                        <option value="Đã duyệt">Đã tiếp nhận</option>
                     </select>
                 </div>
 
@@ -159,19 +152,10 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                         <tbody id="v_materials"></tbody>
                     </table>
                 </div>
-
-                <div id="rejectReasonBlock">
-                    <label class="info-item">
-                        <div class="label" style="color: var(--color-tertiary);">Vui lòng nhập lý do từ chối:</div>
-                        <textarea id="txtRejectReason" class="form-textarea" placeholder="Nhập lý do..."></textarea>
-                    </label>
-                </div>
             </div>
             <div class="modal-footer" id="modalActionButtons">
                 <button class="btn btn-white" onclick="closeModal()">Đóng</button>
-                <button class="btn btn-red" id="btnShowReject" onclick="showRejectInput()">Từ chối</button>
-                <button class="btn btn-red" id="btnConfirmReject" onclick="processPlan('tuchoi')" style="display:none;">Xác nhận Từ chối</button>
-                <button class="btn btn-dark-blue" id="btnApprove" onclick="processPlan('duyet')">Phê duyệt</button>
+                <button class="btn btn-dark-blue" id="btnApprove" onclick="processPlan()">Tiếp nhận</button>
             </div>
         </div>
     </div>
