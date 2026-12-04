@@ -204,7 +204,20 @@ try {
             echo json_encode(['success' => true, 'message' => "Đã duyệt và trừ tồn kho!"]);
         }
         elseif ($data['action'] === 'reject') {
-            $conn->prepare("UPDATE phieu_xuat_kho SET trang_thai = 'Từ chối', nguoi_duyet_phieu = ? WHERE ma_phieu_xuat = ? AND trang_thai = 'Chờ duyệt'")->execute([$_SESSION['user_id'], $data['ma_phieu']]);
+            $reason = isset($data['reason']) && is_string($data['reason']) ? trim($data['reason']) : '';
+            $reasonLength = function_exists('mb_strlen') ? mb_strlen($reason, 'UTF-8') : strlen($reason);
+            if ($reason === '' || $reasonLength > 2000) {
+                http_response_code(422);
+                echo json_encode(['success' => false, 'message' => 'Vui lòng nhập lý do từ chối, tối đa 2000 ký tự.']);
+                exit;
+            }
+            $stmt = $conn->prepare("UPDATE phieu_xuat_kho SET trang_thai = 'Từ chối', nguoi_duyet_phieu = ?, ly_do_tu_choi = ? WHERE ma_phieu_xuat = ? AND trang_thai = 'Chờ duyệt'");
+            $stmt->execute([$_SESSION['user_id'], $reason, $data['ma_phieu'] ?? '']);
+            if ($stmt->rowCount() === 0) {
+                http_response_code(409);
+                echo json_encode(['success' => false, 'message' => 'Phiếu đã được xử lý hoặc không còn tồn tại.']);
+                exit;
+            }
             echo json_encode(['success' => true, 'message' => "Đã từ chối phiếu."]);
         }
     }

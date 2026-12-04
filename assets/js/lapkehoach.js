@@ -79,19 +79,70 @@ async function loadRequestProducts(existingProducts = null) {
     if(!ma) { document.getElementById('fm_products').innerHTML = ''; return; }
     const res = await fetch(`../api/kehoach/get_data.php?action=request_details&ma_yeu_cau=${ma}`);
     const data = await res.json();
-    document.getElementById('fm_products').innerHTML = data.data.map(p => {
+    const productsBody = document.getElementById('fm_products');
+    productsBody.replaceChildren();
+    data.data.forEach(p => {
         const matched = Array.isArray(existingProducts)
             ? existingProducts.find(item => item.ma_sp === p.ma_sp)
             : null;
         const slValue = matched ? parseFloat(matched.so_luong_du_kien) : parseFloat(p.so_luong_yeu_cau);
         const selectedBom = matched ? matched.ma_bom : '';
+        const boms = Array.isArray(p.boms) ? p.boms : [];
 
-        let bomOpts = p.boms.length > 0
-            ? p.boms.map(b => `<option value="${b.ma_bom}" ${b.ma_bom === selectedBom ? 'selected' : ''}>${b.ma_bom} (v${b.version})</option>`).join('')
-            : '<option value="">- Chưa có BOM duyệt -</option>';
+        const row = document.createElement('tr');
+        const productCell = document.createElement('td');
+        productCell.dataset.sp = p.ma_sp;
+        productCell.textContent = p.ma_sp + ' - ' + p.ten_sp;
+        row.appendChild(productCell);
 
-        return `<tr><td data-sp="${p.ma_sp}">${p.ma_sp} - ${p.ten_sp}</td><td>${parseFloat(p.so_luong_yeu_cau)}</td><td><input type="number" class="form-input sl-ip" value="${slValue}" min="1"></td><td><select class="form-input bom-ip">${bomOpts}</select></td></tr>`;
-    }).join('');
+        const requestedQuantity = document.createElement('td');
+        requestedQuantity.textContent = Number(p.so_luong_yeu_cau).toLocaleString('vi-VN');
+        row.appendChild(requestedQuantity);
+
+        const planQuantityCell = document.createElement('td');
+        const planQuantity = document.createElement('input');
+        planQuantity.type = 'number';
+        planQuantity.className = 'form-input sl-ip';
+        planQuantity.min = '1';
+        planQuantity.value = slValue;
+        planQuantityCell.appendChild(planQuantity);
+        row.appendChild(planQuantityCell);
+
+        const bomCell = document.createElement('td');
+        const bomSelect = document.createElement('select');
+        bomSelect.className = 'form-input bom-ip';
+        if (boms.length) {
+            boms.forEach(bom => {
+                const option = new Option(bom.ma_bom + ' (v' + bom.version + ')', bom.ma_bom);
+                bomSelect.appendChild(option);
+            });
+            bomSelect.value = boms.some(bom => bom.ma_bom === selectedBom)
+                ? selectedBom
+                : boms[0].ma_bom;
+        } else {
+            bomSelect.appendChild(new Option('- Chưa có BOM duyệt -', ''));
+        }
+        bomCell.appendChild(bomSelect);
+        if (!boms.length) {
+            const createBomLink = document.createElement('a');
+            createBomLink.className = 'btn btn-dark-blue';
+            createBomLink.href = 'dinhmuc.php?create=1&ma_sp=' + encodeURIComponent(p.ma_sp);
+            createBomLink.target = '_blank';
+            createBomLink.rel = 'noopener';
+            createBomLink.textContent = 'Tạo BOM';
+            createBomLink.style.display = 'inline-flex';
+            createBomLink.style.marginTop = '8px';
+            bomCell.appendChild(createBomLink);
+
+            const note = document.createElement('small');
+            note.textContent = 'BOM cần được duyệt trước khi áp dụng.';
+            note.style.display = 'block';
+            note.style.marginTop = '5px';
+            bomCell.appendChild(note);
+        }
+        row.appendChild(bomCell);
+        productsBody.appendChild(row);
+    });
 }
 
 function savePlan() {

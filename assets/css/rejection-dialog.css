@@ -1,0 +1,207 @@
+.rejection-dialog {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    width: min(520px, calc(100vw - 32px));
+    max-width: 520px;
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #dfe5ef;
+    border-radius: 12px;
+    background: #fff;
+    color: #25344d;
+    box-shadow: 0 24px 70px rgba(20, 35, 60, .24);
+    font-family: inherit;
+}
+
+.rejection-dialog::backdrop {
+    background: rgba(20, 31, 49, .48);
+    backdrop-filter: blur(2px);
+}
+
+.rejection-dialog__form {
+    padding: 26px;
+}
+
+.rejection-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 24px;
+}
+
+.rejection-dialog__mark {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 10px;
+    background: #fff1f0;
+    color: #b63838;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.rejection-dialog__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.rejection-dialog__heading h2 {
+    margin: 1px 28px 5px 0;
+    color: #243650;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.rejection-dialog__heading p {
+    margin: 0;
+    color: #68768d;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.rejection-dialog__close {
+    display: grid;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    margin: -5px -5px 0 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #7a879a;
+    cursor: pointer;
+    font-size: 23px;
+}
+
+.rejection-dialog__close:hover {
+    background: #f2f4f8;
+    color: #394861;
+}
+
+.rejection-dialog__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #33425a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.rejection-dialog__label span {
+    color: #b63838;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.rejection-dialog textarea {
+    display: block;
+    width: 100%;
+    min-height: 132px;
+    padding: 12px 13px;
+    resize: vertical;
+    border: 1px solid #cfd7e4;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #25344d;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.rejection-dialog textarea::placeholder {
+    color: #9aa5b5;
+}
+
+.rejection-dialog textarea:focus {
+    border-color: #5977a8;
+    box-shadow: 0 0 0 3px rgba(89, 119, 168, .14);
+}
+
+.rejection-dialog__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 7px;
+    color: #7b8799;
+    font-size: 11px;
+}
+
+.rejection-dialog__counter.is-over-limit {
+    color: #b63838;
+    font-weight: 700;
+}
+
+.rejection-dialog__error {
+    margin: 7px 0 0;
+    color: #b63838;
+    font-size: 12px;
+}
+
+.rejection-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 17px;
+    border-top: 1px solid #edf0f5;
+}
+
+.rejection-dialog__button {
+    min-height: 39px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background .15s, border-color .15s, opacity .15s;
+}
+
+.rejection-dialog__cancel {
+    border-color: #d8deea;
+    background: #fff;
+    color: #44536b;
+}
+
+.rejection-dialog__cancel:hover {
+    background: #f6f7fa;
+}
+
+.rejection-dialog__submit {
+    background: #a93434;
+    color: #fff;
+}
+
+.rejection-dialog__submit:hover:not(:disabled) {
+    background: #8d2929;
+}
+
+.rejection-dialog__submit:disabled {
+    cursor: not-allowed;
+    opacity: .48;
+}
+
+@media (max-width: 480px) {
+    .rejection-dialog__form {
+        padding: 21px 19px;
+    }
+
+    .rejection-dialog__actions {
+        flex-direction: column-reverse;
+    }
+
+    .rejection-dialog__button {
+        width: 100%;
+    }
+}

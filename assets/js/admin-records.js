@@ -111,7 +111,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderRow(record) {
         var row = document.createElement('tr');
-        if (resource === 'plans') {
+        if (resource === 'requests') {
+            appendCell(row, record.record_id, 'record-code');
+            appendCell(row, formatDate(record.record_date));
+            appendCell(row, formatDate(record.due_date));
+            appendCell(row, record.creator_name);
+            appendCell(row, record.purpose);
+            statusCell(row, record);
+        } else if (resource === 'plans') {
             appendCell(row, record.record_id, 'record-code');
             appendCell(row, record.products || 'Chưa có sản phẩm');
             appendCell(row, formatNumber(record.quantity));
@@ -478,9 +485,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function review(decision) {
+    async function review(decision) {
         if (!currentDocument || !currentDocument.can_review) return;
-        if (decision === 'reject' && !window.confirm('Bạn có chắc muốn từ chối hồ sơ này?')) return;
+        var reason = '';
+        if (decision === 'reject') {
+            reason = await window.showRejectionDialog({
+                title: 'Từ chối hồ sơ',
+                description: 'Bạn đang xử lý ' + (currentDocument.title || 'hồ sơ này') +
+                    '. Hãy nêu rõ lý do để người lập biết nội dung cần điều chỉnh.'
+            });
+            if (reason === null) return;
+        }
         var approveButton = document.getElementById('approveRecord');
         var rejectButton = document.getElementById('rejectRecord');
         approveButton.disabled = true;
@@ -494,7 +509,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 action: 'review_document',
                 document_type: currentDocument.review_type,
                 document_id: currentDocument.review_id,
-                decision: decision
+                decision: decision,
+                reason: reason
             })
         }).then(function (result) {
             detailModal.close();

@@ -27,7 +27,7 @@ $adminPageTitle = 'Phân công lao động';
                     </div>
                 </section>
 
-                <section class="summary-grid admin-summary-grid" aria-label="Thống kê nhân sự sản xuất">
+                <!-- <section class="summary-grid admin-summary-grid" aria-label="Thống kê nhân sự sản xuất">
                     <article class="summary-card">
                         <span class="summary-icon">NV</span>
                         <div><span style="font-size: 18px; font-weight: 600;">Tổng nhân viên sản xuất</span><strong id="totalWorkers">—</strong><small>Tài khoản đang hoạt động</small></div>
@@ -44,7 +44,7 @@ $adminPageTitle = 'Phân công lao động';
                         <span class="summary-icon">LS</span>
                         <div><span style="font-size: 18px; font-weight: 600;">Phân công đang thực hiện</span><strong id="activeAssignments">—</strong><small>Lệnh đã giao cho nhân viên</small></div>
                     </article>
-                </section>
+                </section> -->
 
                 <section class="panel labor-panel">
                     <div class="panel-heading labor-heading">

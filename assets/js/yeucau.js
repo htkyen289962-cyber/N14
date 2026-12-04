@@ -76,18 +76,50 @@ function viewDetail(ma) {
                 document.getElementById('v_han').textContent = i.ngay_can_hoan_thanh || '-';
                 document.getElementById('v_nguoi').textContent = i.nguoi_lap;
                 document.getElementById('v_muc_dich').textContent = i.muc_dich || '-';
+                document.getElementById('v_ly_do_tu_choi').textContent = i.ly_do_tu_choi || '';
+                document.getElementById('rejectionReasonField').style.display = i.ly_do_tu_choi ? '' : 'none';
                 
                 let displayStatus = i.trang_thai;
                 if(i.trang_thai === 'Chờ duyệt') displayStatus = 'Chờ tiếp nhận';
                 if(i.trang_thai === 'Đã duyệt') displayStatus = 'Đã tiếp nhận';
                 document.getElementById('v_tt').textContent = displayStatus;
 
-                // Render SP
+                // Render sản phẩm và shortcut tạo BOM khi chưa có BOM hiệu lực.
                 const pb = document.getElementById('v_products');
-                pb.innerHTML = data.products.map(p => {
-                    const bomStatus = p.bom_hop_le ? p.bom_hop_le : '<span style="color:var(--color-tertiary); font-weight:bold;">Chưa có BOM hiệu lực</span>';
-                    return `<tr><td>${p.ma_sp}</td><td>${p.ten_sp}</td><td>${p.don_vi_tinh}</td><td style="text-align:right">${parseFloat(p.so_luong_xuat)}</td><td>${bomStatus}</td></tr>`;
-                }).join('');
+                pb.replaceChildren();
+                data.products.forEach(p => {
+                    const row = document.createElement('tr');
+                    [p.ma_sp, p.ten_sp, p.don_vi_tinh].forEach(value => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value || '-';
+                        row.appendChild(cell);
+                    });
+
+                    const quantityCell = document.createElement('td');
+                    quantityCell.style.textAlign = 'right';
+                    quantityCell.textContent = Number(p.so_luong_xuat).toLocaleString('vi-VN');
+                    row.appendChild(quantityCell);
+
+                    const bomCell = document.createElement('td');
+                    if (p.bom_hop_le) {
+                        bomCell.textContent = p.bom_hop_le;
+                    } else {
+                        const status = document.createElement('span');
+                        status.textContent = 'Chưa có BOM hiệu lực';
+                        status.style.cssText = 'color:var(--color-tertiary); font-weight:bold; margin-right:8px;';
+                        const createBomButton = document.createElement('button');
+                        createBomButton.type = 'button';
+                        createBomButton.className = 'btn btn-dark-blue';
+                        createBomButton.textContent = 'Tạo BOM';
+                        createBomButton.setAttribute('aria-label', 'Tạo BOM cho ' + p.ten_sp);
+                        createBomButton.addEventListener('click', () => {
+                            window.location.assign('dinhmuc.php?create=1&ma_sp=' + encodeURIComponent(p.ma_sp));
+                        });
+                        bomCell.append(status, createBomButton);
+                    }
+                    row.appendChild(bomCell);
+                    pb.appendChild(row);
+                });
 
                 // Render Vật tư cần đối chiếu
                 const mb = document.getElementById('v_materials');
@@ -115,12 +147,16 @@ function viewDetail(ma) {
         });
 }
 
-function actionRequest(ma, act) {
-    let payload = { action: act, ma_yeu_cau: ma };
+async function actionRequest(ma, act) {
+    let payload = { action: act, ma_yeu_cau: ma, reason: '' };
     
-    // Popup xác nhận thay vì bắt nhập lý do
     if (act === 'reject') {
-        if (!confirm('Bạn có chắc chắn muốn TỪ CHỐI yêu cầu sản xuất này không?')) return;
+        payload.reason = await window.showRejectionDialog({
+            title: 'Từ chối yêu cầu sản xuất',
+            description: 'Yêu cầu ' + ma +
+                '. Hãy nêu rõ lý do để người lập biết nội dung cần điều chỉnh.'
+        });
+        if (payload.reason === null) return;
     } else {
         if (!confirm('Xác nhận tiếp nhận yêu cầu này để chuyển sang lập kế hoạch?')) return;
     }

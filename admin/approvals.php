@@ -11,6 +11,7 @@ $adminPageTitle = 'Phê duyệt';
     <title>Phê duyệt nghiệp vụ</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
+    <link rel="stylesheet" href="../assets/css/rejection-dialog.css?v=<?= filemtime(__DIR__ . '/../assets/css/rejection-dialog.css') ?>">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>
@@ -19,48 +20,73 @@ $adminPageTitle = 'Phê duyệt';
                 <div class="flash-message success" id="loadNotice" role="status" hidden></div>
                 <section class="admin-page-heading">
                     <div>
-                        <h1 style="font-size: 24px; font-weight: 700; color: #333;">Hàng đợi phê duyệt</h1>
+                        <h1>Phê duyệt</h1>
                     </div>
                     <button class="button button-outline" id="refreshApprovals" type="button">Làm mới</button>
                 </section>
 
                 <section class="panel approvals-page-panel">
-                    <div class="approval-page-toolbar">
-                        <div>
-                            <strong id="pendingTotal">—</strong>
-                            <span> yêu cầu đang chờ xử lý</span>
-                        </div>
-                        <div class="approval-filters">
-                            <label class="table-search">
-                                <span aria-hidden="true">⌕</span>
-                                <input id="approvalSearch" type="search" placeholder="Tìm mã hoặc nội dung..." aria-label="Tìm trong yêu cầu phê duyệt">
-                            </label>
-                        </div>
-                    </div>
                     <div class="approval-groups">
-                        <section class="approval-group" aria-labelledby="warehouseGroupTitle">
+                        <section class="approval-group" aria-labelledby="pendingApprovalsTitle">
                             <div class="approval-group-heading">
-                                <h2 id="warehouseGroupTitle" style="font-size: 18px; font-weight: 600;">Phiếu nhập / xuất kho</h2>
-                                <span class="approval-group-count" id="approvalCount-warehouse">0</span>
+                                <h2 id="pendingApprovalsTitle">Yêu cầu phê duyệt cần xử lý</h2>
+                                <span class="approval-group-count" id="approvalCount-pending">0</span>
                             </div>
-                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-warehouse"></div>
-                            <div class="empty-state approval-group-empty" id="approvalEmpty-warehouse">Đang tải phiếu kho...</div>
+                            <div class="approval-group-filters">
+                                <label class="table-search">
+                                    <span aria-hidden="true">⌕</span>
+                                    <input id="approvalSearchPending" type="search" placeholder="Tìm kiếm..." aria-label="Tìm yêu cầu cần phê duyệt">
+                                </label>
+                                <div class="approval-filter-row approval-filter-row-pending">
+                                    <label class="sr-only" for="approvalTypePending">Loại hình tài liệu</label>
+                                    <select id="approvalTypePending" aria-label="Lọc theo loại tài liệu">
+                                        <option value="">Tất cả loại tài liệu</option>
+                                        <option value="bom">Định mức BOM</option>
+                                        <option value="order">Lệnh sản xuất</option>
+                                        <option value="receipt">Phiếu nhập kho</option>
+                                        <option value="issue">Phiếu xuất kho</option>
+                                    </select>
+                                    <label class="sr-only" for="approvalDatePending">Ngày lập</label>
+                                    <input id="approvalDatePending" type="date" aria-label="Lọc theo ngày lập">
+                                </div>
+                            </div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-pending"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-pending">Đang tải yêu cầu...</div>
                         </section>
-                        <section class="approval-group" aria-labelledby="bomGroupTitle">
+
+                        <section class="approval-group" aria-labelledby="approvalHistoryTitle">
                             <div class="approval-group-heading">
-                                <h2 id="bomGroupTitle" style="font-size: 18px; font-weight: 600;">Định mức BOM</h2>
-                                <span class="approval-group-count" id="approvalCount-bom">0</span>
+                                <h2 id="approvalHistoryTitle">Lịch sử phê duyệt</h2>
+                                <span class="approval-group-count" id="approvalCount-history">0</span>
                             </div>
-                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-bom"></div>
-                            <div class="empty-state approval-group-empty" id="approvalEmpty-bom">Đang tải BOM...</div>
-                        </section>
-                        <section class="approval-group" aria-labelledby="orderGroupTitle">
-                            <div class="approval-group-heading">
-                                <h2 id="orderGroupTitle" style="font-size: 18px; font-weight: 600;">Lệnh sản xuất</h2>
-                                <span class="approval-group-count" id="approvalCount-orders">0</span>
+                            <div class="approval-group-filters">
+                                <label class="table-search">
+                                    <span aria-hidden="true">⌕</span>
+                                    <input id="approvalSearchHistory" type="search" placeholder="Tìm kiếm..." aria-label="Tìm trong lịch sử phê duyệt">
+                                </label>
+                                <div class="approval-filter-row">
+                                    <label class="sr-only" for="approvalTypeHistory">Loại hình tài liệu</label>
+                                    <select id="approvalTypeHistory" aria-label="Lọc theo loại tài liệu">
+                                        <option value="">Tất cả loại tài liệu</option>
+                                        <option value="request">Yêu cầu sản xuất</option>
+                                        <option value="plan">Kế hoạch sản xuất</option>
+                                        <option value="bom">Định mức BOM</option>
+                                        <option value="order">Lệnh sản xuất</option>
+                                        <option value="receipt">Phiếu nhập kho</option>
+                                        <option value="issue">Phiếu xuất kho</option>
+                                    </select>
+                                    <label class="sr-only" for="approvalStatusHistory">Trạng thái</label>
+                                    <select id="approvalStatusHistory" aria-label="Lọc theo trạng thái">
+                                        <option value="">Tất cả trạng thái</option>
+                                        <option value="approved">Đã duyệt</option>
+                                        <option value="rejected">Từ chối</option>
+                                    </select>
+                                    <label class="sr-only" for="approvalDateHistory">Ngày</label>
+                                    <input id="approvalDateHistory" type="date" aria-label="Lọc theo ngày">
+                                </div>
                             </div>
-                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-orders"></div>
-                            <div class="empty-state approval-group-empty" id="approvalEmpty-orders">Đang tải lệnh...</div>
+                            <div class="approval-list approval-page-list approval-group-list" id="approvalList-history"></div>
+                            <div class="empty-state approval-group-empty" id="approvalEmpty-history">Đang tải lịch sử...</div>
                         </section>
                     </div>
                 </section>
@@ -89,6 +115,7 @@ $adminPageTitle = 'Phê duyệt';
             <button class="button button-outline" type="button" id="closeApprovalDetail">Đóng</button>
         </div>
     </dialog>
+    <script src="../assets/js/rejection-dialog.js?v=<?= filemtime(__DIR__ . '/../assets/js/rejection-dialog.js') ?>"></script>
     <script src="../assets/js/admin-approvals.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-approvals.js') ?>"></script>
 </body>
 </html>

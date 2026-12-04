@@ -72,50 +72,49 @@ $adminPageTitle = 'Tổng quan';
                     </article>
                 </section>
 
-                <section class="overview-section" aria-labelledby="adminActionsTitle">
-                    <div class="section-title">
-                        <div><h2 id="adminActionsTitle" style="font-size: 18px; font-weight: 600;">Nghiệp vụ Admin</h2></div>
-                    </div>
-                    <div class="workflow-grid">
-                        <a class="workflow-card" href="approvals.php">
-                            <span class="workflow-icon">✓</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"> <strong>Phê duyệt</strong><small>Duyệt kế hoạch/BOM, lệnh sản xuất và yêu cầu kho.</small></span>
-                            <span class="workflow-value" id="workflowPending">—</span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="reports.php">
-                            <span class="workflow-icon">▥</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"><strong>Phân tích &amp; báo cáo</strong><small>Xem sản lượng đạt, lỗi và xuất thống kê sản xuất.</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="plans.php">
-                            <span class="workflow-icon">▤</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"><strong>Kế hoạch sản xuất</strong><small>Xem kế hoạch, mở chi tiết và duyệt hoặc từ chối kế hoạch chờ xử lý.</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="orders.php">
-                            <span class="workflow-icon">▧</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"><strong>Đơn hàng sản xuất</strong><small>Theo dõi tiến độ; chỉ xử lý các lệnh đang chờ duyệt.</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="inventory.php">
-                            <span class="workflow-icon">▣</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"><strong>Quản lý kho</strong><small>Tra cứu tồn kho nguyên vật liệu và thành phẩm ở chế độ chỉ xem.</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="labor.php">
-                            <span class="workflow-icon">⇄</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"><strong>Phân công lao động</strong><small>Giao nhân viên vào lệnh, bộ phận và ca sản xuất.</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="accounts.php">
-                            <span class="workflow-icon">♙</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600;"><strong>Tài khoản &amp; phân quyền</strong><small>Tạo tài khoản, gán vai trò và thiết lập quyền CRUD.</small></span>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
+                <section class="overview-section" aria-label="Nhân viên và đơn hàng đang thực thi">
+                    <div class="overview-lists-grid">
+                        <article class="panel overview-list-panel">
+                            <div class="panel-heading">
+                                <div><h2>Nhân viên đang có</h2></div>
+                                <span class="overview-list-count" id="overviewEmployeeCount">—</span>
+                            </div>
+                            <div class="overview-entity-list" id="overviewEmployeeList"></div>
+                            <div class="empty-state" id="overviewEmployeeEmpty" hidden>Chưa có nhân viên đang hoạt động.</div>
+                        </article>
+                        <article class="panel overview-list-panel">
+                            <div class="panel-heading">
+                                <div><h2>Đơn hàng đang thực thi</h2></div>
+                                <span class="overview-list-count" id="overviewRunningOrderCount">—</span>
+                            </div>
+                            <div class="overview-entity-list" id="overviewRunningOrderList"></div>
+                            <div class="empty-state" id="overviewRunningOrderEmpty" hidden>Chưa có lệnh sản xuất đang thực hiện.</div>
+                        </article>
                     </div>
                 </section>
             </main>
+    <dialog class="user-modal record-detail-modal" id="overviewDetailModal" aria-labelledby="overviewDetailTitle">
+        <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
+        <div class="modal-heading">
+            <span class="modal-icon">i</span>
+            <div><h2 id="overviewDetailTitle">Chi tiết</h2><p id="overviewDetailSubtitle">Thông tin hiện tại.</p></div>
+        </div>
+        <div class="flash-message error" id="overviewDetailError" role="alert" hidden></div>
+        <div class="record-detail-fields" id="overviewDetailFields"></div>
+        <section class="record-detail-items-section" id="overviewDetailItemsSection" hidden>
+            <h3 id="overviewDetailItemsTitle">Chi tiết liên quan</h3>
+            <div class="table-scroll">
+                <table class="accounts-table record-items-table">
+                    <thead><tr><th>MÃ</th><th>MẶT HÀNG</th><th>SỐ LƯỢNG</th><th>ĐƠN VỊ</th><th>GHI CHÚ</th></tr></thead>
+                    <tbody id="overviewDetailItems"></tbody>
+                </table>
+            </div>
+            <p class="record-no-items" id="overviewDetailNoItems" hidden>Không có dữ liệu liên quan.</p>
+        </section>
+        <div class="modal-actions record-detail-actions">
+            <button class="button button-outline" type="button" id="closeOverviewDetail">Đóng</button>
+        </div>
+    </dialog>
     <script src="../assets/js/admin-overview.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-overview.js') ?>"></script>
 </body>
 </html>

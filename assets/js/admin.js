@@ -490,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    document.addEventListener('click', function (event) {
+    document.addEventListener('click', async function (event) {
         var saveButton = event.target.closest('[data-save-user]');
         if (saveButton) {
             var row = saveButton.closest('.account-row');
@@ -515,7 +515,15 @@ document.addEventListener('DOMContentLoaded', function () {
         if (reviewButton) {
             var approval = reviewButton.closest('.approval-item');
             var decision = reviewButton.dataset.decision;
-            if (decision === 'reject' && !window.confirm('Bạn có chắc muốn từ chối phiếu này?')) return;
+            var reason = '';
+            if (decision === 'reject') {
+                reason = await window.showRejectionDialog({
+                    title: 'Từ chối hồ sơ',
+                    description: 'Hồ sơ ' + approval.dataset.documentId +
+                        '. Hãy nêu rõ lý do để người lập biết nội dung cần điều chỉnh.'
+                });
+                if (reason === null) return;
+            }
 
             approval.querySelectorAll('button').forEach(function (button) {
                 button.disabled = true;
@@ -524,7 +532,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 action: 'review_document',
                 document_id: approval.dataset.documentId,
                 document_type: approval.dataset.documentType,
-                decision: decision
+                decision: decision,
+                reason: reason
             }).then(function (result) {
                 loadNotice.textContent = result.message;
                 loadNotice.hidden = false;

@@ -398,11 +398,6 @@ a { color: inherit; }
 .workflow-value { align-self: start; color: var(--red); font-size: 14px; font-weight: 700; }
 .workflow-arrow { grid-column: 3; color: #71809a; font-size: 15px; }
 
-.approval-page-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 15px; border-bottom: 1px solid #e6eaf1; color: #71809a; font-size: 10px; }
-.approval-page-toolbar strong { color: #293b5c; font-size: 15px; }
-.approval-filters { display: flex; align-items: center; gap: 8px; }
-.approval-filters select { min-height: 31px; max-width: 190px; padding: 0 9px; border: 1px solid #e0e5ef; border-radius: 4px; background: #fff; color: #43516a; font-size: 9px; }
-.approval-filters .table-search { width: 260px; }
 .approval-page-list .approval-item { min-height: 92px; }
 .approval-description { display: block; margin: 5px 0 3px; color: #364864; font-size: 10px; }
 .approval-creator { color: #78839a; font-size: 9px; }
@@ -413,10 +408,29 @@ a { color: inherit; }
 .approval-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e6eaf1; }
 .approval-group-heading h2 { margin: 0; color: #293b5c; font-size: 15px; }
 .approval-group-count { min-width: 26px; padding: 3px 7px; border-radius: 12px; background: #eff3fb; color: #405a8a; font-size: 13px; font-weight: 700; text-align: center; }
+.approval-group-filters { display: grid; gap: 9px; padding: 12px; border-bottom: 1px solid #e6eaf1; background: #f8f9fb; }
+.approval-group-filters .table-search { width: 100%; max-width: none; background: #fff; }
+.approval-filter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.approval-filter-row-pending { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.approval-filter-row select, .approval-filter-row input { width: 100%; min-width: 0; min-height: 34px; padding: 0 8px; border: 1px solid #e0e5ef; border-radius: 4px; background: #fff; color: #43516a; }
+.approval-group-list { max-height: 540px; overflow-y: auto; }
 .approval-group-list .approval-item { min-height: 0; padding: 12px 14px; }
 .approval-group-empty { padding: 14px; }
+.admin-dashboard .approval-group .document-meta { flex-wrap: wrap; font-size: 12px; }
+.admin-dashboard .approval-group .document-meta strong { font-size: 12px; }
+.admin-dashboard .approval-group .approval-description { margin: 5px 0 3px; font-size: 13px; }
+.admin-dashboard .approval-group .approval-creator { font-size: 12px; }
+.approval-status { padding: 2px 6px; border-radius: 10px; background: #eef2f7; color: #55657d; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.approval-status-pending, .approval-status-not_reviewed { background: #fff3d6; color: #8a5b00; }
+.approval-status-approved { background: #e6f5eb; color: #16794a; }
+.approval-status-rejected { background: #fde9e9; color: #b42332; }
 
 @media (max-width: 900px) {
+    .approval-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .approval-filter-row input[type="date"] { grid-column: 1 / -1; }
+}
+
+@media (max-width: 700px) {
     .approval-groups { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -641,6 +655,19 @@ a { color: inherit; }
 
 .admin-overview .summary-card-attention .summary-icon { background: #fbe8e8; color: var(--red); }
 .overview-chart-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .9fr); gap: 14px; margin-top: 16px; }
+.overview-lists-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.overview-list-panel { min-width: 0; }
+.overview-entity-list { max-height: 360px; overflow-y: auto; padding: 0 16px; }
+.overview-entity-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid #e8ebf2; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.overview-entity-row:last-child { border-bottom: 0; }
+.overview-entity-row:hover { background: #f8f9fc; }
+.overview-entity-row:focus-visible { outline: 2px solid #7188b5; outline-offset: -2px; }
+.overview-list-count { color: inherit; font-size: 13px; font-weight: 600; }
+.overview-entity-main { min-width: 0; display: grid; gap: 4px; }
+.overview-entity-main strong { overflow-wrap: anywhere; color: #30476c; font-size: 13px; }
+.admin-dashboard .overview-list-panel .overview-entity-main span { color: #7a869b; font-size: 12px; }
+.admin-dashboard .overview-list-panel .overview-entity-row > small { flex: 0 0 auto; color: #78849b; font-size: 11px; }
+.admin-dashboard .overview-list-panel .overview-order-status { padding: 3px 7px; border-radius: 12px; background: #e6f5eb; color: #16794a; font-size: 11px; white-space: nowrap; }
 .overview-chart-panel { min-width: 0; }
 .overview-chart-panel .panel-heading { min-height: 62px; }
 .legend-plan, .legend-actual { width: 9px; height: 9px; display: inline-block; border-radius: 2px; }
@@ -672,13 +699,13 @@ a { color: inherit; }
     .records-filters { width: 100%; flex-wrap: wrap; }
     .records-filters .table-search { width: 100%; }
     .overview-chart-grid { grid-template-columns: minmax(0, 1fr); }
+    .overview-lists-grid { grid-template-columns: minmax(0, 1fr); }
     .report-analysis-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {
-    .approval-page-toolbar { align-items: stretch; flex-direction: column; }
-    .approval-filters { align-items: stretch; flex-direction: column; }
-    .approval-filters select, .approval-filters .table-search { width: 100%; max-width: none; }
+    .approval-filter-row { grid-template-columns: minmax(0, 1fr); }
+    .approval-filter-row input[type="date"] { grid-column: auto; }
     .report-chart { gap: 4px; padding-right: 8px; padding-left: 8px; }
     .report-chart-track { height: 130px; }
     .report-chart-value, .report-chart-label { font-size: 7px; }

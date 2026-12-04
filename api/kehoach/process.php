@@ -148,6 +148,11 @@ try {
         if ($action === 'tuchoi' && $ly_do === '') {
             echo json_encode(['success' => false, 'message' => 'Vui lòng nhập lý do từ chối']); exit;
         }
+        $reasonLength = function_exists('mb_strlen') ? mb_strlen($ly_do, 'UTF-8') : strlen($ly_do);
+        if ($action === 'tuchoi' && $reasonLength > 2000) {
+            http_response_code(422);
+            echo json_encode(['success' => false, 'message' => 'Lý do từ chối không được vượt quá 2000 ký tự']); exit;
+        }
 
         $conn->beginTransaction();
         $stmtCheck = $conn->prepare("SELECT trang_thai FROM ke_hoach_san_xuat WHERE ma_ke_hoach = ? FOR UPDATE");

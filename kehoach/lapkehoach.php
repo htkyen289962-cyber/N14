@@ -107,7 +107,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     </div>
 </div></div>
 
-<script src="../assets/js/lapkehoach.js"></script>
+<script src="../assets/js/lapkehoach.js?v=<?= filemtime(__DIR__ . '/../assets/js/lapkehoach.js') ?>"></script>
 <script src="../assets/js/pagination.js"></script>
 </body>
 </html>

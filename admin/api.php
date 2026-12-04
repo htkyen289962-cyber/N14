@@ -58,6 +58,67 @@ if (!$access || strtoupper((string) $access['ma_vai_tro']) !== 'VT01'
 $currentAdminRoleId = (string) $access['ma_vai_tro'];
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+if ($method === 'GET' && isset($_GET['employee_id'])) {
+    $employeeId = is_string($_GET['employee_id']) ? trim($_GET['employee_id']) : '';
+    if ($employeeId === '') {
+        respond(422, ['error' => 'Mã nhân viên không hợp lệ.']);
+    }
+
+    try {
+        $employeeStmt = $conn->prepare(
+            "SELECT nd.ma_nguoi_dung, nd.ho_ten, nd.ten_dang_nhap, nd.so_dien_thoai,
+                    nd.ngay_tao, nd.ma_vai_tro, nd.trang_thai, vt.ten_vai_tro,
+                    CASE WHEN LOWER(REPLACE(REPLACE(nd.trang_thai, ' ', ''), '_', ''))
+                        IN ('active', 'hoatdong', 'hoạtđộng', 'danghoatdong', 'đanghoạtđộng')
+                        THEN 'Đang hoạt động' ELSE 'Đã khóa' END AS account_status
+             FROM nguoi_dung nd
+             INNER JOIN vai_tro vt ON vt.ma_vai_tro = nd.ma_vai_tro
+             WHERE nd.ma_nguoi_dung = :employee_id AND nd.ma_vai_tro <> 'VT01'"
+        );
+        $employeeStmt->execute([':employee_id' => $employeeId]);
+        $employee = $employeeStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$employee) {
+            respond(404, ['error' => 'Không tìm thấy nhân viên.']);
+        }
+
+        $assignmentsStmt = $conn->prepare(
+            "SELECT lsx.ma_lenh AS item_id, sp.ten_sp AS item_name,
+                    lsx.so_luong_xuat AS quantity, sp.don_vi_tinh AS unit,
+                    CONCAT('Trạng thái: ', lsx.trang_thai, ' · Nhận lúc: ',
+                           DATE_FORMAT(tn.nhan_luc, '%d/%m/%Y %H:%i')) AS note
+             FROM tiep_nhan_lenh_san_xuat tn
+             INNER JOIN lenh_san_xuat lsx ON lsx.ma_lenh = tn.ma_lenh
+             LEFT JOIN bom ON bom.ma_bom = lsx.ma_bom
+             LEFT JOIN san_pham sp ON sp.ma_sp = bom.ma_sp
+             WHERE tn.ma_nguoi_dung = :employee_id
+               AND tn.trang_thai = 'ACCEPTED'
+               AND LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', ''))
+                   IN ('dangthuchien', 'đangthựchiện', 'inprogress')
+             ORDER BY tn.nhan_luc DESC"
+        );
+        $assignmentsStmt->execute([':employee_id' => $employeeId]);
+
+        $fields = [
+            ['label' => 'Mã nhân viên', 'value' => $employee['ma_nguoi_dung']],
+            ['label' => 'Họ tên', 'value' => $employee['ho_ten']],
+            ['label' => 'Tên đăng nhập', 'value' => $employee['ten_dang_nhap']],
+            ['label' => 'Số điện thoại', 'value' => $employee['so_dien_thoai']],
+            ['label' => 'Vai trò', 'value' => $employee['ten_vai_tro']],
+            ['label' => 'Trạng thái tài khoản', 'value' => $employee['account_status']],
+            ['label' => 'Ngày tạo tài khoản', 'value' => $employee['ngay_tao']],
+        ];
+        respond(200, [
+            'document' => ['title' => 'Thông tin nhân viên ' . $employee['ho_ten']],
+            'fields' => $fields,
+            'items' => $assignmentsStmt->fetchAll(PDO::FETCH_ASSOC),
+            'items_title' => 'Lệnh sản xuất đang được giao',
+        ]);
+    } catch (Throwable $exception) {
+        error_log('Admin employee detail API error: ' . $exception->getMessage());
+        respond(500, ['error' => 'Không thể tải thông tin nhân viên. Hãy kiểm tra nhật ký lỗi PHP.']);
+    }
+}
+
 if ($method === 'POST') {
     $payload = json_decode(file_get_contents('php://input'), true);
     if (!is_array($payload)) {
@@ -430,8 +491,9 @@ if ($method === 'POST') {
             $documentType = post_value($payload, 'document_type');
             $documentId = post_value($payload, 'document_id');
             $decision = post_value($payload, 'decision');
+            $reason = trim(post_value($payload, 'reason'));
             $documentTables = [
-                'plan' => ['table' => 'ke_hoach_san_xuat', 'id' => 'ma_ke_hoach', 'reviewer' => 'nguoi_xu_ly', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
+                'request' => ['table' => 'phieu_yeu_cau_san_xuat', 'id' => 'ma_yeu_cau', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'receipt' => ['table' => 'phieu_nhap_kho', 'id' => 'ma_phieu_nhap', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'issue' => ['table' => 'phieu_xuat_kho', 'id' => 'ma_phieu_xuat', 'reviewer' => 'nguoi_duyet_phieu', 'pending' => ['choduyet', 'pending', 'chờduyệt']],
                 'bom' => ['table' => 'bom', 'id' => 'ma_bom', 'reviewer' => 'nguoi_duyet_bom', 'pending' => ['chuaduyet', 'choduyet', 'pending']],
@@ -441,6 +503,10 @@ if ($method === 'POST') {
             if (!isset($documentTables[$documentType]) || $documentId === '' || !in_array($decision, ['approve', 'reject'], true)) {
                 respond(422, ['error' => 'Phiếu cần xử lý không hợp lệ.']);
             }
+            $reasonLength = function_exists('mb_strlen') ? mb_strlen($reason, 'UTF-8') : strlen($reason);
+            if ($decision === 'reject' && ($reason === '' || $reasonLength > 2000)) {
+                respond(422, ['error' => 'Vui lòng nhập lý do từ chối, tối đa 2000 ký tự.']);
+            }
 
             $table = $documentTables[$documentType]['table'];
             $idColumn = $documentTables[$documentType]['id'];
@@ -448,16 +514,19 @@ if ($method === 'POST') {
             $pendingStatuses = implode("', '", $documentTables[$documentType]['pending']);
             $newStatus = $decision === 'reject'
                 ? 'Từ chối'
-                : ($documentType === 'order' ? 'Chờ thực hiện'
-                    : ($documentType === 'plan' ? 'Đã duyệt' : 'Đã duyệt'));
+                : ($documentType === 'order' ? 'Chờ thực hiện' : 'Đã duyệt');
             $reviewerUpdate = $reviewerColumn ? ", `$reviewerColumn` = :reviewer" : '';
             $reviewStmt = $conn->prepare(
-                "UPDATE `$table` SET trang_thai = :status$reviewerUpdate
+                "UPDATE `$table` SET trang_thai = :status, ly_do_tu_choi = :reason$reviewerUpdate
                  WHERE `$idColumn` = :document_id
                    AND LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
                        IN ('$pendingStatuses')"
             );
-            $reviewParameters = [':status' => $newStatus, ':document_id' => $documentId];
+            $reviewParameters = [
+                ':status' => $newStatus,
+                ':reason' => $decision === 'reject' ? $reason : null,
+                ':document_id' => $documentId,
+            ];
             if ($reviewerColumn) {
                 $reviewParameters[':reviewer'] = (string) $_SESSION['user_id'];
             }
@@ -674,41 +743,102 @@ try {
     $pending = $conn->query(
         "SELECT * FROM (
             SELECT b.ma_bom AS document_id, 'bom' AS document_type,
-                   'Kế hoạch/BOM' AS document_type_name, b.ngay_tao AS created_at,
+                   'Định mức BOM' AS document_type_name, b.ngay_tao AS created_at,
                    CONCAT(sp.ten_sp, ' · phiên bản ', b.version, ': ', COALESCE(b.ghi_chu, '')) AS description,
-                   nd.ho_ten AS creator_name
+                   nd.ho_ten AS creator_name, b.trang_thai AS status
             FROM bom b
             LEFT JOIN san_pham sp ON sp.ma_sp = b.ma_sp
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = b.nguoi_lap_bom
             WHERE LOWER(REPLACE(REPLACE(b.trang_thai, ' ', ''), '_', '')) IN ('chuaduyet', 'choduyet', 'pending')
             UNION ALL
-            SELECT kh.ma_ke_hoach AS document_id, 'plan' AS document_type,
-                   'Kế hoạch sản xuất' AS document_type_name, kh.ngay_lap AS created_at,
-                   kh.ghi_chu AS description, nd.ho_ten AS creator_name
-            FROM ke_hoach_san_xuat kh
-            LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = kh.nguoi_lap
-            WHERE LOWER(REPLACE(REPLACE(kh.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt')
-            UNION ALL
-            SELECT lsx.ma_lenh, 'order', 'Yêu cầu tạo lệnh sản xuất',
-                   lsx.ngay_tao, CONCAT('Số lượng yêu cầu: ', lsx.so_luong_xuat), nd.ho_ten
+            SELECT lsx.ma_lenh AS document_id, 'order' AS document_type,
+                   'Yêu cầu tạo lệnh sản xuất' AS document_type_name,
+                   lsx.ngay_tao AS created_at, CONCAT('Số lượng yêu cầu: ', lsx.so_luong_xuat) AS description,
+                   nd.ho_ten AS creator_name, lsx.trang_thai AS status
             FROM lenh_san_xuat lsx
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = lsx.ma_nguoi_dung
             WHERE LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending')
             UNION ALL
             SELECT pn.ma_phieu_nhap AS document_id, 'receipt' AS document_type,
                    'Phiếu nhập kho' AS document_type_name, pn.ngay_lap AS created_at,
-                   pn.ly_do_nhap AS description, nd.ho_ten AS creator_name
+                   pn.ly_do_nhap AS description, nd.ho_ten AS creator_name, pn.trang_thai AS status
             FROM phieu_nhap_kho pn
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = pn.nguoi_lap_phieu
             WHERE LOWER(REPLACE(REPLACE(pn.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt')
             UNION ALL
             SELECT px.ma_phieu_xuat AS document_id, 'issue' AS document_type,
                    'Phiếu xuất kho' AS document_type_name, px.ngay_lap AS created_at,
-                   px.ly_do_xuat AS description, nd.ho_ten AS creator_name
+                   px.ly_do_xuat AS description, nd.ho_ten AS creator_name, px.trang_thai AS status
             FROM phieu_xuat_kho px
             LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = px.nguoi_lap_phieu
             WHERE LOWER(REPLACE(REPLACE(px.trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt')
         ) AS pending_documents
+        ORDER BY created_at DESC"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $approvalHistory = $conn->query(
+        "SELECT * FROM (
+            SELECT yc.ma_yeu_cau AS document_id, 'request' AS document_type,
+                   'Yêu cầu sản xuất' AS document_type_name, yc.ngay_yeu_cau AS created_at,
+                   yc.muc_dich AS description, creator.ho_ten AS creator_name,
+                   reviewer.ho_ten AS reviewer_name, yc.trang_thai AS status
+            FROM phieu_yeu_cau_san_xuat yc
+            LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = yc.nguoi_lap_phieu
+            LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = yc.nguoi_duyet_phieu
+            WHERE LOWER(REPLACE(REPLACE(yc.trang_thai, ' ', ''), '_', ''))
+                IN ('daduyet', 'đãduyệt', 'approved', 'datiepnhan', 'đãtiếpnhận', 'tuchoi', 'từchối', 'rejected')
+            UNION ALL
+            SELECT kh.ma_ke_hoach AS document_id, 'plan' AS document_type,
+                   'Kế hoạch sản xuất' AS document_type_name,
+                   COALESCE(kh.thoi_gian_xu_ly, kh.ngay_lap) AS created_at,
+                   kh.ghi_chu AS description, creator.ho_ten AS creator_name,
+                   reviewer.ho_ten AS reviewer_name, kh.trang_thai AS status
+            FROM ke_hoach_san_xuat kh
+            LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = kh.nguoi_lap
+            LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = kh.nguoi_xu_ly
+            WHERE LOWER(REPLACE(REPLACE(kh.trang_thai, ' ', ''), '_', ''))
+                IN ('daduyet', 'đãduyệt', 'approved', 'tuchoi', 'từchối', 'rejected')
+            UNION ALL
+            SELECT b.ma_bom AS document_id, 'bom' AS document_type,
+                   'Định mức BOM' AS document_type_name, b.ngay_tao AS created_at,
+                   CONCAT(sp.ten_sp, ' · phiên bản ', b.version, ': ', COALESCE(b.ghi_chu, '')) AS description,
+                   creator.ho_ten AS creator_name, reviewer.ho_ten AS reviewer_name,
+                   b.trang_thai AS status
+            FROM bom b
+            LEFT JOIN san_pham sp ON sp.ma_sp = b.ma_sp
+            LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = b.nguoi_lap_bom
+            LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = b.nguoi_duyet_bom
+            WHERE LOWER(REPLACE(REPLACE(b.trang_thai, ' ', ''), '_', ''))
+                IN ('daduyet', 'đãduyệt', 'approved', 'tuchoi', 'từchối', 'rejected')
+            UNION ALL
+            SELECT lsx.ma_lenh AS document_id, 'order' AS document_type,
+                   'Lệnh sản xuất' AS document_type_name, lsx.ngay_tao AS created_at,
+                   CONCAT('Số lượng yêu cầu: ', lsx.so_luong_xuat) AS description,
+                   creator.ho_ten AS creator_name, NULL AS reviewer_name, lsx.trang_thai AS status
+            FROM lenh_san_xuat lsx
+            LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = lsx.ma_nguoi_dung
+            WHERE LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', ''))
+                IN ('daduyet', 'đãduyệt', 'approved', 'chothuchien', 'chờthựchiện', 'tuchoi', 'từchối', 'rejected')
+            UNION ALL
+            SELECT pn.ma_phieu_nhap AS document_id, 'receipt' AS document_type,
+                   'Phiếu nhập kho' AS document_type_name, pn.ngay_lap AS created_at,
+                   pn.ly_do_nhap AS description, creator.ho_ten AS creator_name,
+                   reviewer.ho_ten AS reviewer_name, pn.trang_thai AS status
+            FROM phieu_nhap_kho pn
+            LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = pn.nguoi_lap_phieu
+            LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = pn.nguoi_duyet_phieu
+            WHERE LOWER(REPLACE(REPLACE(pn.trang_thai, ' ', ''), '_', ''))
+                IN ('daduyet', 'đãduyệt', 'approved', 'tuchoi', 'từchối', 'rejected')
+            UNION ALL
+            SELECT px.ma_phieu_xuat AS document_id, 'issue' AS document_type,
+                   'Phiếu xuất kho' AS document_type_name, px.ngay_lap AS created_at,
+                   px.ly_do_xuat AS description, creator.ho_ten AS creator_name,
+                   reviewer.ho_ten AS reviewer_name, px.trang_thai AS status
+            FROM phieu_xuat_kho px
+            LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = px.nguoi_lap_phieu
+            LEFT JOIN nguoi_dung reviewer ON reviewer.ma_nguoi_dung = px.nguoi_duyet_phieu
+            WHERE LOWER(REPLACE(REPLACE(px.trang_thai, ' ', ''), '_', ''))
+                IN ('daduyet', 'đãduyệt', 'approved', 'tuchoi', 'từchối', 'rejected')
+        ) AS approval_history
         ORDER BY created_at DESC"
     )->fetchAll(PDO::FETCH_ASSOC);
     $activityStmt = $conn->prepare(
@@ -740,16 +870,22 @@ try {
          WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
            IN ('active', 'hoatdong', 'hoạtđộng', 'danghoatdong', 'đanghoạtđộng')"
     )->fetchColumn();
-    $activeOrders = (int) $conn->query(
-        "SELECT COUNT(*) FROM lenh_san_xuat
-         WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', ''))
-           IN ('dangthuchien', 'đangthựchiện', 'inprogress')"
-    )->fetchColumn();
+    $runningOrders = $conn->query(
+        "SELECT lsx.ma_lenh, lsx.so_luong_xuat AS quantity,
+                lsx.han_hoan_thanh AS due_date, lsx.trang_thai,
+                sp.ten_sp, sp.don_vi_tinh
+         FROM lenh_san_xuat lsx
+         LEFT JOIN bom ON bom.ma_bom = lsx.ma_bom
+         LEFT JOIN san_pham sp ON sp.ma_sp = bom.ma_sp
+         WHERE LOWER(REPLACE(REPLACE(lsx.trang_thai, ' ', ''), '_', ''))
+           IN ('dangthuchien', 'đangthựchiện', 'inprogress')
+         ORDER BY (lsx.han_hoan_thanh IS NULL), lsx.han_hoan_thanh, lsx.ma_lenh"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $activeOrders = count($runningOrders);
     $totalOrders = (int) $conn->query('SELECT COUNT(*) FROM lenh_san_xuat')->fetchColumn();
     $pendingCount = (int) $conn->query(
         "SELECT
-            (SELECT COUNT(*) FROM ke_hoach_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
-            + (SELECT COUNT(*) FROM phieu_nhap_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
+            (SELECT COUNT(*) FROM phieu_nhap_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM phieu_xuat_kho WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending', 'chờduyệt'))
             + (SELECT COUNT(*) FROM bom WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('chuaduyet', 'choduyet', 'pending'))
             + (SELECT COUNT(*) FROM lenh_san_xuat WHERE LOWER(REPLACE(REPLACE(trang_thai, ' ', ''), '_', '')) IN ('choduyet', 'pending'))"
@@ -765,6 +901,8 @@ try {
         'product_categories' => $productCategories,
         'permissions' => $permissions,
         'pending' => $pending,
+        'approval_history' => $approvalHistory,
+        'running_orders' => $runningOrders,
         'activity' => $activity,
         'stats' => [
             'active_users' => $activeUsers,

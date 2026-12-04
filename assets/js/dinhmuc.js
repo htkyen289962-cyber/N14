@@ -31,6 +31,16 @@ function loadCreateInfo() {
             addTypeOption.dataset.action = 'add-type';
             typeSelect.appendChild(addTypeOption);
             typeSelect.dataset.previousValue = '';
+
+            const params = new URLSearchParams(window.location.search);
+            const requestedProductId = params.get('ma_sp');
+            if (params.get('create') === '1' && requestedProductId) {
+                if (spList.some(product => product.ma_sp === requestedProductId)) {
+                    openCreateModal(requestedProductId);
+                } else {
+                    alert('Không tìm thấy sản phẩm để tạo BOM.');
+                }
+            }
         }
     });
 }
@@ -46,9 +56,11 @@ function renderTable() {
         });
 }
 
-function openCreateModal() {
+function openCreateModal(preselectedProductId = '') {
     document.getElementById('fm_ma_bom').value = '';
-    document.getElementById('fm_sp').disabled = false;
+    const productSelect = document.getElementById('fm_sp');
+    productSelect.disabled = false;
+    productSelect.value = preselectedProductId;
     document.getElementById('fm_version').value = '1.0';
     document.getElementById('fm_hsd').value = '';
     document.getElementById('fm_ghi_chu').value = '';
@@ -249,6 +261,8 @@ function viewDetail(ma) {
             document.getElementById('v_ver').textContent = i.version; document.getElementById('v_tt').textContent = i.trang_thai;
             document.getElementById('v_date').textContent = i.ngay_tao + ' đến ' + (i.ngay_het_hieu_luc||'Vô thời hạn');
             document.getElementById('v_ghi_chu').textContent = i.ghi_chu || '-';
+            document.getElementById('v_ly_do_tu_choi').textContent = i.ly_do_tu_choi || '';
+            document.getElementById('rejectionReasonField').style.display = i.ly_do_tu_choi ? '' : 'none';
             
             document.getElementById('v_items').innerHTML = d.items.map(it => `<tr><td>${it.ma_vat_tu}</td><td>${it.ten_vat_tu}</td><td>${it.don_vi_tinh}</td><td style="text-align:right">${parseFloat(it.dinh_luong)}</td></tr>`).join('');
             

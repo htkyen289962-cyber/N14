@@ -178,6 +178,14 @@ try {
             $input = json_decode(file_get_contents('php://input'), true);
             $ma = $input['ma_phieu_xuat'] ?? '';
             $trang_thai = $input['trang_thai'] ?? ''; // 'Đã duyệt' hoặc 'Từ chối'
+            $reason = isset($input['reason']) && is_string($input['reason']) ? trim($input['reason']) : '';
+            $reasonLength = function_exists('mb_strlen') ? mb_strlen($reason, 'UTF-8') : strlen($reason);
+            if (!in_array($trang_thai, ['Đã duyệt', 'Từ chối'], true)
+                || ($trang_thai === 'Từ chối' && ($reason === '' || $reasonLength > 2000))) {
+                http_response_code(422);
+                echo json_encode(['status' => 'error', 'message' => 'Trạng thái hoặc lý do từ chối không hợp lệ.']);
+                exit;
+            }
 
             $stmt = $conn->prepare("SELECT * FROM phieu_xuat_kho WHERE ma_phieu_xuat = ?");
             $stmt->execute([$ma]);
@@ -233,8 +241,8 @@ try {
                 }
             }
 
-            $conn->prepare("UPDATE phieu_xuat_kho SET trang_thai = ?, nguoi_duyet_phieu = ? WHERE ma_phieu_xuat = ?")
-                 ->execute([$trang_thai, $currentUser, $ma]);
+            $conn->prepare("UPDATE phieu_xuat_kho SET trang_thai = ?, nguoi_duyet_phieu = ?, ly_do_tu_choi = ? WHERE ma_phieu_xuat = ?")
+                 ->execute([$trang_thai, $currentUser, $trang_thai === 'Từ chối' ? $reason : null, $ma]);
 
             $conn->commit();
             echo json_encode(['status' => 'success', 'message' => "Đã cập nhật trạng thái phiếu $ma thành: $trang_thai"]);

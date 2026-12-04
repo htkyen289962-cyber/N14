@@ -1,16 +1,19 @@
 document.addEventListener('DOMContentLoaded', function () {
     var errorBox = document.getElementById('loadError');
     var noticeBox = document.getElementById('loadNotice');
-    var searchInput = document.getElementById('approvalSearch');
     var detailModal = document.getElementById('approvalDetailModal');
     var csrfToken = '';
     var pending = [];
+    var history = [];
     var currentDocument = null;
-    var approvalGroups = [
-        { key: 'warehouse', types: ['receipt', 'issue'] },
-        { key: 'bom', types: ['bom'] },
-        { key: 'orders', types: ['order'] }
-    ];
+    var detailResources = {
+        request: 'requests',
+        plan: 'plans',
+        order: 'orders',
+        bom: 'bom',
+        receipt: 'receipts',
+        issue: 'issues'
+    };
 
     function api(payload) {
         var options = {
@@ -43,8 +46,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function formatDate(value) {
-        var date = new Date(value);
-        return isNaN(date.getTime()) ? '—' : date.toLocaleString('vi-VN');
+        var match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return match ? match[3] + '/' + match[2] + '/' + match[1] : '—';
     }
 
     function loadDocumentDetail(resource, documentId) {
@@ -72,13 +75,32 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function renderApprovalItem(item) {
+    function statusKey(value) {
+        var normalized = String(value || '').toLocaleLowerCase('vi').replace(/[\s_]/g, '');
+        if (['tuchoi', 'từchối', 'rejected'].indexOf(normalized) !== -1) return 'rejected';
+        if (['daduyet', 'đãduyệt', 'approved', 'datiepnhan', 'đãtiếpnhận', 'chothuchien', 'chờthựchiện'].indexOf(normalized) !== -1) return 'approved';
+        if (['chuaduyet', 'chưaduyệt', 'notreviewed'].indexOf(normalized) !== -1) return 'not_reviewed';
+        if (['choduyet', 'chờduyệt', 'pending'].indexOf(normalized) !== -1) return 'pending';
+        return normalized;
+    }
+
+    function statusLabel(value) {
+        var key = statusKey(value);
+        if (key === 'approved') return 'Đã duyệt';
+        if (key === 'rejected') return 'Từ chối';
+        if (key === 'not_reviewed') return 'Chưa duyệt';
+        if (key === 'pending') return 'Chờ duyệt';
+        return value || 'Chưa cập nhật';
+    }
+
+    function renderApprovalItem(item, isHistory) {
         var article = document.createElement('article');
         var copy = document.createElement('div');
         var meta = document.createElement('div');
         var code = document.createElement('strong');
         var typeLabel = document.createElement('span');
         var date = document.createElement('time');
+        var status = document.createElement('span');
         var description = document.createElement('p');
         var creator = document.createElement('small');
         var actions = document.createElement('div');
@@ -92,13 +114,21 @@ document.addEventListener('DOMContentLoaded', function () {
         code.textContent = item.document_id;
         typeLabel.textContent = item.document_type_name;
         date.textContent = formatDate(item.created_at);
+        date.dateTime = item.created_at || '';
+        status.className = 'approval-status approval-status-' + statusKey(item.status);
+        status.textContent = statusLabel(item.status);
         meta.appendChild(code);
         meta.appendChild(typeLabel);
         meta.appendChild(date);
+        meta.appendChild(status);
         description.className = 'approval-description';
         description.textContent = item.description || 'Không có mô tả';
         creator.className = 'approval-creator';
-        creator.textContent = 'Người lập: ' + (item.creator_name || 'Không xác định');
+        if (isHistory) {
+            creator.textContent = (item.reviewer_name ? 'Người xử lý: ' + item.reviewer_name : 'Người lập: ' + (item.creator_name || 'Không xác định'));
+        } else {
+            creator.textContent = 'Người lập: ' + (item.creator_name || 'Không xác định');
+        }
         copy.appendChild(meta);
         copy.appendChild(description);
         copy.appendChild(creator);
@@ -107,12 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
         view.type = 'button';
         view.className = 'button button-outline button-small';
         view.dataset.viewApproval = item.document_id;
-        view.dataset.detailResource = {
-            order: 'orders',
-            bom: 'bom',
-            receipt: 'receipts',
-            issue: 'issues'
-        }[item.document_type];
+        view.dataset.detailResource = detailResources[item.document_type] || '';
         view.textContent = 'Xem chi tiết';
         actions.appendChild(view);
         article.appendChild(copy);
@@ -120,38 +145,49 @@ document.addEventListener('DOMContentLoaded', function () {
         return article;
     }
 
+    function filterItems(items, prefix) {
+        var term = document.getElementById('approvalSearch' + prefix).value.trim().toLocaleLowerCase('vi');
+        var type = document.getElementById('approvalType' + prefix).value;
+        var statusControl = document.getElementById('approvalStatus' + prefix);
+        var status = statusControl ? statusControl.value : '';
+        var date = document.getElementById('approvalDate' + prefix).value;
+
+        return items.filter(function (item) {
+            if (type && item.document_type !== type) return false;
+            if (status && statusKey(item.status) !== status) return false;
+            if (date && String(item.created_at || '').slice(0, 10) !== date) return false;
+            var searchable = [
+                item.document_id,
+                item.document_type_name,
+                item.status,
+                item.description,
+                item.creator_name,
+                item.reviewer_name
+            ].join(' ').toLocaleLowerCase('vi');
+            return searchable.indexOf(term) !== -1;
+        });
+    }
+
+    function renderList(key, prefix, items, isHistory) {
+        var list = document.getElementById('approvalList-' + key);
+        var empty = document.getElementById('approvalEmpty-' + key);
+        var count = document.getElementById('approvalCount-' + key);
+        var filteredItems = filterItems(items, prefix);
+
+        list.replaceChildren();
+        count.textContent = String(filteredItems.length);
+        empty.hidden = filteredItems.length > 0;
+        empty.textContent = items.length
+            ? 'Không có hồ sơ nào khớp bộ lọc.'
+            : (isHistory ? 'Chưa có lịch sử phê duyệt.' : 'Chưa có yêu cầu nào cần xử lý.');
+        filteredItems.forEach(function (item) {
+            list.appendChild(renderApprovalItem(item, isHistory));
+        });
+    }
+
     function render() {
-        var term = searchInput.value.trim().toLocaleLowerCase('vi');
-        var visiblePending = pending.filter(function (item) {
-            return item.document_type !== 'plan';
-        });
-        document.getElementById('pendingTotal').textContent = String(visiblePending.length);
-
-        approvalGroups.forEach(function (group) {
-            var list = document.getElementById('approvalList-' + group.key);
-            var empty = document.getElementById('approvalEmpty-' + group.key);
-            var count = document.getElementById('approvalCount-' + group.key);
-            var items = visiblePending.filter(function (item) {
-                if (group.types.indexOf(item.document_type) === -1) return false;
-                var searchable = [
-                    item.document_id,
-                    item.document_type_name,
-                    item.description,
-                    item.creator_name
-                ].join(' ').toLocaleLowerCase('vi');
-                return searchable.indexOf(term) !== -1;
-            });
-
-            list.replaceChildren();
-            count.textContent = String(items.length);
-            empty.hidden = items.length > 0;
-            empty.textContent = term
-                ? 'Không có phiếu nào khớp nội dung tìm kiếm.'
-                : 'Chưa có phiếu nào đang chờ duyệt.';
-            items.forEach(function (item) {
-                list.appendChild(renderApprovalItem(item));
-            });
-        });
+        renderList('pending', 'Pending', pending, false);
+        renderList('history', 'History', history, true);
     }
 
     function renderDocumentDetail(data) {
@@ -202,9 +238,17 @@ document.addEventListener('DOMContentLoaded', function () {
         detailModal.showModal();
     }
 
-    function review(decision) {
+    async function review(decision) {
         if (!currentDocument || !currentDocument.can_review) return;
-        if (decision === 'reject' && !window.confirm('Bạn có chắc muốn từ chối hồ sơ này?')) return;
+        var reason = '';
+        if (decision === 'reject') {
+            reason = await window.showRejectionDialog({
+                title: 'Từ chối hồ sơ',
+                description: 'Bạn đang xử lý ' + (currentDocument.title || 'hồ sơ này') +
+                    '. Hãy nêu rõ lý do để người lập biết nội dung cần điều chỉnh.'
+            });
+            if (reason === null) return;
+        }
         var approveButton = document.getElementById('approveApproval');
         var rejectButton = document.getElementById('rejectApproval');
         approveButton.disabled = true;
@@ -213,7 +257,8 @@ document.addEventListener('DOMContentLoaded', function () {
             action: 'review_document',
             document_id: currentDocument.review_id,
             document_type: currentDocument.review_type,
-            decision: decision
+            decision: decision,
+            reason: reason
         }).then(function (result) {
             detailModal.close();
             noticeBox.textContent = result.message;
@@ -242,11 +287,23 @@ document.addEventListener('DOMContentLoaded', function () {
         api(null).then(function (data) {
             csrfToken = data.csrf_token;
             pending = data.pending;
+            history = data.approval_history || [];
             render();
         }).catch(showError);
     }
 
-    searchInput.addEventListener('input', render);
+    [
+        'approvalSearchPending',
+        'approvalTypePending',
+        'approvalDatePending',
+        'approvalSearchHistory',
+        'approvalTypeHistory',
+        'approvalStatusHistory',
+        'approvalDateHistory'
+    ].forEach(function (id) {
+        var control = document.getElementById(id);
+        control.addEventListener(control.tagName === 'INPUT' && control.type === 'search' ? 'input' : 'change', render);
+    });
     document.getElementById('refreshApprovals').addEventListener('click', load);
     document.getElementById('closeApprovalDetail').addEventListener('click', function () {
         detailModal.close();
@@ -261,6 +318,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('click', function (event) {
         var viewButton = event.target.closest('[data-view-approval]');
         if (viewButton) {
+            if (!viewButton.dataset.detailResource) {
+                showError(new Error('Không hỗ trợ xem chi tiết loại hồ sơ này.'));
+                return;
+            }
             loadDocumentDetail(viewButton.dataset.detailResource, viewButton.dataset.viewApproval)
                 .then(renderDocumentDetail)
                 .catch(showError);

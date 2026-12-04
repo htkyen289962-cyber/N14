@@ -89,6 +89,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
                 <div class="info-item"><div class="label">Trạng thái</div><div class="value" id="v_tt"></div></div>
                 <div class="info-item"><div class="label">Ngày hiệu lực</div><div class="value" id="v_date"></div></div>
                 <div class="info-item"><div class="label">Ghi chú</div><div class="value" id="v_ghi_chu"></div></div>
+                <div class="info-item" id="rejectionReasonField" style="display: none;"><div class="label">Lý do từ chối</div><div class="value" id="v_ly_do_tu_choi"></div></div>
             </div>
 
             <h4 style="margin-top:20px; font-size:14px; font-weight:600;">Định mức vật tư</h4>

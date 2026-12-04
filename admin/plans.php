@@ -1,7 +1,7 @@
 <?php
-$activeAdminPage = 'plans';
-$recordResource = 'plans';
-$recordPageTitle = 'Kế hoạch sản xuất';
+$activeAdminPage = 'requests';
+$recordResource = 'requests';
+$recordPageTitle = 'Yêu cầu sản xuất';
 // $recordEyebrow = 'ĐIỀU HÀNH · KẾ HOẠCH SẢN XUẤT';
 $recordDescription = '';
 $recordStatuses = [
@@ -9,5 +9,5 @@ $recordStatuses = [
     'approved' => 'Đã duyệt',
     'rejected' => 'Từ chối',
 ];
-$recordColumns = ['MÃ KẾ HOẠCH', 'SẢN PHẨM', 'SỐ LƯỢNG DỰ KIẾN', 'NGÀY LẬP', 'HẠN HOÀN THÀNH', 'TRẠNG THÁI'];
+$recordColumns = ['MÃ YÊU CẦU', 'NGÀY YÊU CẦU', 'HẠN HOÀN THÀNH', 'NGƯỜI LẬP', 'MỤC ĐÍCH', 'TRẠNG THÁI'];
 require 'record_list_view.php';

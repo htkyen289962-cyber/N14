@@ -242,6 +242,8 @@ function viewDetail(ma_lenh) {
                 document.getElementById('v_ma_bom').textContent = info.ma_bom;
                 document.getElementById('v_ma_kh').textContent = info.ma_ke_hoach || '-';
                 document.getElementById('v_trang_thai').textContent = normalizeOrderStatus(info.trang_thai);
+                document.getElementById('v_ly_do_tu_choi').textContent = info.ly_do_tu_choi || '';
+                document.getElementById('rejectionReasonField').style.display = info.ly_do_tu_choi ? '' : 'none';
 
                 const mBody = document.getElementById('v_materials');
                 mBody.innerHTML = '';

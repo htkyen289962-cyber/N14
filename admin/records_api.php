@@ -88,7 +88,7 @@ try {
         if ($resource === 'requests') {
             $stmt = $conn->prepare(
                 'SELECT yc.ma_yeu_cau, yc.ngay_yeu_cau, yc.ngay_can_hoan_thanh,
-                        yc.muc_dich, yc.trang_thai,
+                        yc.muc_dich, yc.trang_thai, yc.ly_do_tu_choi,
                         creator.ho_ten AS creator_name, reviewer.ho_ten AS reviewer_name
                  FROM phieu_yeu_cau_san_xuat yc
                  LEFT JOIN nguoi_dung creator ON creator.ma_nguoi_dung = yc.nguoi_lap_phieu
@@ -117,6 +117,7 @@ try {
                 records_detail_field('Trạng thái', $record['trang_thai']),
                 records_detail_field('Người lập', $record['creator_name']),
                 records_detail_field('Người duyệt', $record['reviewer_name']),
+                records_detail_field('Lý do từ chối', $record['ly_do_tu_choi']),
                 records_detail_field('Mục đích', $record['muc_dich']),
             ];
             $document['title'] = 'Chi tiết yêu cầu sản xuất ' . $detailId;
@@ -125,7 +126,7 @@ try {
         } elseif ($resource === 'plans') {
             $stmt = $conn->prepare(
                 'SELECT kh.ma_ke_hoach, kh.ma_yeu_cau, kh.ngay_lap,
-                        kh.thoi_gian_du_kien, kh.ghi_chu, kh.trang_thai,
+                        kh.thoi_gian_du_kien, kh.ghi_chu, kh.trang_thai, kh.ly_do_tu_choi,
                         yc.ngay_can_hoan_thanh, yc.muc_dich,
                         creator.ho_ten AS creator_name, reviewer.ho_ten AS reviewer_name
                  FROM ke_hoach_san_xuat kh
@@ -157,16 +158,17 @@ try {
                 records_detail_field('Trạng thái', $record['trang_thai']),
                 records_detail_field('Người lập', $record['creator_name']),
                 records_detail_field('Người duyệt', $record['reviewer_name']),
+                records_detail_field('Lý do từ chối', $record['ly_do_tu_choi']),
                 records_detail_field('Mục đích', $record['muc_dich']),
                 records_detail_field('Ghi chú kế hoạch', $record['ghi_chu']),
             ];
             $document['title'] = 'Chi tiết kế hoạch ' . $detailId;
-            $document['can_review'] = records_pending_status($record['trang_thai']);
+            $document['can_review'] = false;
             $document['review_type'] = 'plan';
         } elseif ($resource === 'orders') {
             $stmt = $conn->prepare(
                 'SELECT lsx.ma_lenh, lsx.so_luong_xuat, lsx.ngay_bat_dau, lsx.han_hoan_thanh,
-                        lsx.ngay_tao, lsx.trang_thai, lsx.ma_yeu_cau, yc.muc_dich,
+                        lsx.ngay_tao, lsx.trang_thai, lsx.ly_do_tu_choi, lsx.ma_yeu_cau, yc.muc_dich,
                         lsx.ma_bom, bom.version AS bom_version, sp.ma_sp, sp.ten_sp,
                         creator.ho_ten AS creator_name
                  FROM lenh_san_xuat lsx
@@ -181,6 +183,14 @@ try {
             if (!$record) {
                 records_respond(404, ['error' => 'Không tìm thấy lệnh sản xuất.']);
             }
+            $progressStmt = $conn->prepare(
+                'SELECT COALESCE(SUM(so_luong_dat), 0) AS good_units,
+                        COALESCE(SUM(so_luong_phe_pham), 0) AS scrap_units
+                 FROM tien_do_san_xuat
+                 WHERE ma_lenh = :record_id'
+            );
+            $progressStmt->execute([':record_id' => $detailId]);
+            $progress = $progressStmt->fetch(PDO::FETCH_ASSOC);
             $itemStmt = $conn->prepare(
                 'SELECT vt.ma_vat_tu AS item_id, vt.ten_vat_tu AS item_name,
                         ct.so_luong_can_cap AS quantity, vt.don_vi_tinh AS unit, ct.ghi_chu AS note
@@ -211,9 +221,12 @@ try {
                 records_detail_field('Mã lệnh', $record['ma_lenh']),
                 records_detail_field('Sản phẩm', $record['ten_sp']),
                 records_detail_field('Số lượng', $record['so_luong_xuat']),
+                records_detail_field('Sản lượng đạt', $progress['good_units']),
+                records_detail_field('Phế phẩm', $progress['scrap_units']),
                 records_detail_field('Ngày bắt đầu', $record['ngay_bat_dau']),
                 records_detail_field('Hạn hoàn thành', $record['han_hoan_thanh']),
                 records_detail_field('Trạng thái', $record['trang_thai']),
+                records_detail_field('Lý do từ chối', $record['ly_do_tu_choi']),
                 records_detail_field('Kế hoạch nguồn', $record['ma_yeu_cau']),
                 records_detail_field('BOM', $record['ma_bom'] . ($record['bom_version'] ? ' · phiên bản ' . $record['bom_version'] : '')),
                 records_detail_field('Người lập', $record['creator_name']),
@@ -224,7 +237,7 @@ try {
             $document['review_type'] = 'order';
         } elseif ($resource === 'bom') {
             $stmt = $conn->prepare(
-                'SELECT b.ma_bom, b.version, b.ngay_tao, b.ngay_het_hieu_luc, b.trang_thai,
+                'SELECT b.ma_bom, b.version, b.ngay_tao, b.ngay_het_hieu_luc, b.trang_thai, b.ly_do_tu_choi,
                         b.ghi_chu, sp.ma_sp, sp.ten_sp, creator.ho_ten AS creator_name,
                         reviewer.ho_ten AS reviewer_name
                  FROM bom b
@@ -257,6 +270,7 @@ try {
                 records_detail_field('Trạng thái', $record['trang_thai']),
                 records_detail_field('Người lập', $record['creator_name']),
                 records_detail_field('Người duyệt', $record['reviewer_name']),
+                records_detail_field('Lý do từ chối', $record['ly_do_tu_choi']),
                 records_detail_field('Ghi chú', $record['ghi_chu']),
             ];
             $document['title'] = 'Chi tiết BOM ' . $detailId;
@@ -272,7 +286,7 @@ try {
             $reviewType = $isReceipt ? 'receipt' : 'issue';
             $stmt = $conn->prepare(
                 "SELECT doc.`$idColumn` AS document_id, doc.ngay_lap, doc.`$kindColumn` AS document_kind,
-                        doc.`$reasonColumn` AS reason, doc.trang_thai, doc.ma_lenh,
+                        doc.`$reasonColumn` AS reason, doc.trang_thai, doc.ly_do_tu_choi AS rejection_reason, doc.ma_lenh,
                         k.ma_kho, k.ten_kho, creator.ho_ten AS creator_name,
                         reviewer.ho_ten AS reviewer_name
                  FROM `$table` doc
@@ -330,6 +344,7 @@ try {
                 records_detail_field('Người lập', $record['creator_name']),
                 records_detail_field('Người duyệt', $record['reviewer_name']),
                 records_detail_field('Lý do', $record['reason']),
+                records_detail_field('Lý do từ chối', $record['rejection_reason']),
             ];
             $document['title'] = $fieldType . ' ' . $detailId;
             $document['can_review'] = records_pending_status($record['trang_thai']);
@@ -397,7 +412,52 @@ try {
     $where = [];
     $parameters = [];
 
-    if ($resource === 'plans') {
+    if ($resource === 'requests') {
+        $from = ' FROM phieu_yeu_cau_san_xuat yc
+                  LEFT JOIN nguoi_dung nd ON nd.ma_nguoi_dung = yc.nguoi_lap_phieu';
+        if ($search !== '') {
+            $where[] = '(yc.ma_yeu_cau LIKE :q_code OR yc.muc_dich LIKE :q_purpose
+                         OR nd.ho_ten LIKE :q_creator)';
+            $parameters[':q_code'] = '%' . $search . '%';
+            $parameters[':q_purpose'] = '%' . $search . '%';
+            $parameters[':q_creator'] = '%' . $search . '%';
+        }
+        if ($month !== '') {
+            $where[] = "DATE_FORMAT(yc.ngay_yeu_cau, '%Y-%m') = :month";
+            $parameters[':month'] = $month;
+        }
+        $statusValues = records_status_group($filterStatus);
+        if ($statusValues) {
+            $placeholders = [];
+            foreach ($statusValues as $index => $value) {
+                $key = ':status_' . $index;
+                $placeholders[] = $key;
+                $parameters[$key] = $value;
+            }
+            $where[] = "LOWER(REPLACE(REPLACE(yc.trang_thai, ' ', ''), '_', '')) IN (" . implode(', ', $placeholders) . ')';
+        }
+        $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $countStmt = $conn->prepare('SELECT COUNT(*)' . $from . $whereSql);
+        $countStmt->execute($parameters);
+        $totalRows = (int) $countStmt->fetchColumn();
+        $totalPages = max(1, (int) ceil($totalRows / $pageSize));
+        $page = min($page, $totalPages);
+        $offset = ($page - 1) * $pageSize;
+        $listStmt = $conn->prepare(
+            "SELECT yc.ma_yeu_cau AS record_id, yc.ngay_yeu_cau AS record_date,
+                    yc.ngay_can_hoan_thanh AS due_date, yc.trang_thai AS status,
+                    yc.muc_dich AS purpose, nd.ho_ten AS creator_name
+             $from $whereSql
+             ORDER BY yc.ngay_yeu_cau DESC, yc.ma_yeu_cau DESC
+             LIMIT $pageSize OFFSET $offset"
+        );
+        $listStmt->execute($parameters);
+        $records = $listStmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($records as &$record) {
+            $record['can_review'] = records_pending_status($record['status']);
+        }
+        unset($record);
+    } elseif ($resource === 'plans') {
         $from = ' FROM ke_hoach_san_xuat kh
                   LEFT JOIN phieu_yeu_cau_san_xuat yc ON yc.ma_yeu_cau = kh.ma_yeu_cau
                   LEFT JOIN chi_tiet_ke_hoach_san_xuat ct ON ct.ma_ke_hoach = kh.ma_ke_hoach

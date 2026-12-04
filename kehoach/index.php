@@ -19,7 +19,7 @@ if (strtolower((string) ($_SESSION['vai_tro'] ?? '')) !== 'kehoach') {
     <meta charset="UTF-8">
     <title>Tổng quan</title>
     <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="../assets/css/dashboard_kehoach.css">
+    <link rel="stylesheet" href="../assets/css/dashboard_kehoach.css?v=<?= filemtime(__DIR__ . '/../assets/css/dashboard_kehoach.css') ?>">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -105,5 +105,14 @@ if (strtolower((string) ($_SESSION['vai_tro'] ?? '')) !== 'kehoach') {
     </div>
 </div>
 
-<script src="../assets/js/dashboard_kehoach.js"></script>
+<dialog class="dashboard-detail-modal" id="dashboardDetailModal" aria-labelledby="dashboardDetailTitle">
+    <form method="dialog" class="dashboard-detail-dismiss">
+        <button type="submit" aria-label="Đóng">×</button>
+    </form>
+    <h3 id="dashboardDetailTitle">Chi tiết</h3>
+    <div class="dashboard-detail-error" id="dashboardDetailError" role="alert" hidden></div>
+    <div class="dashboard-detail-body" id="dashboardDetailBody"></div>
+</dialog>
+
+<script src="../assets/js/dashboard_kehoach.js?v=<?= filemtime(__DIR__ . '/../assets/js/dashboard_kehoach.js') ?>"></script>
 </body></html>

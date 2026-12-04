@@ -3,6 +3,12 @@ let dsVatTuNhap = [];
 let dsSanPhamNhap = [];
 let currentMaPhieuNhap = null;
 
+function escapeHtml(value) {
+    const element = document.createElement('span');
+    element.textContent = String(value || '');
+    return element.innerHTML;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     loadInitDataNhap();
     loadDanhSachPhieuNhap();
@@ -216,6 +222,7 @@ async function openModalChiTietNhap(maPhieu) {
                 <div><span class="text-neutral">Người duyệt:</span> <strong>${p.ten_nguoi_duyet || p.nguoi_duyet_phieu || 'Chưa duyệt'}</strong></div>
                 <div><span class="text-neutral">Trạng thái:</span> ${renderTrangThai(p.trang_thai)}</div>
                 <div style="grid-column: 1 / -1;"><span class="text-neutral">Lý do nhập:</span> ${p.ly_do_nhap || 'Không có'}</div>
+                ${p.ly_do_tu_choi ? `<div style="grid-column: 1 / -1;"><span class="text-neutral">Lý do từ chối:</span> <strong>${escapeHtml(p.ly_do_tu_choi)}</strong></div>` : ''}
             </div>
         `;
 

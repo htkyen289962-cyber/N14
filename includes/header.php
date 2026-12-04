@@ -46,8 +46,7 @@ switch ($role) {
             'Tổng quan' => '../admin/admin.php',
             'Điều hành' => [
                 'Phê duyệt' => '../admin/approvals.php',
-                'Kế hoạch sản xuất' => '../admin/plans.php',
-                'Đơn hàng sản xuất' => '../admin/orders.php',
+                'Yêu cầu sản xuất' => '../admin/plans.php',
                 'Quản lý kho' => '../admin/inventory.php',
                 'Phân công lao động' => '../admin/labor.php',
                 'Báo cáo & phân tích' => '../admin/reports.php'

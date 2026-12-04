@@ -13,6 +13,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/yeucau.css">
     <link rel="stylesheet" href="../assets/css/pagination.css">
+    <link rel="stylesheet" href="../assets/css/rejection-dialog.css?v=<?= filemtime(__DIR__ . '/../assets/css/rejection-dialog.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -87,6 +88,7 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
                 <div class="info-item"><div class="label">Người lập</div><div class="value" id="v_nguoi"></div></div>
                 <div class="info-item"><div class="label">Trạng thái</div><div class="value" id="v_tt"></div></div>
                 <div class="info-item" style="grid-column: span 3;"><div class="label">Mục đích</div><div class="value" id="v_muc_dich"></div></div>
+                <div class="info-item" id="rejectionReasonField" style="grid-column: span 3; display: none;"><div class="label">Lý do từ chối</div><div class="value" id="v_ly_do_tu_choi"></div></div>
             </div>
 
             <div class="detail-group">
@@ -111,7 +113,8 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'kehoach') {
     </div>
 </div>
 
-<script src="../assets/js/yeucau.js"></script>
+<script src="../assets/js/rejection-dialog.js?v=<?= filemtime(__DIR__ . '/../assets/js/rejection-dialog.js') ?>"></script>
+<script src="../assets/js/yeucau.js?v=<?= filemtime(__DIR__ . '/../assets/js/yeucau.js') ?>"></script>
 <script src="../assets/js/pagination.js"></script>
 </body>
 </html>

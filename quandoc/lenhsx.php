@@ -153,6 +153,10 @@ if (!isset($_SESSION['vai_tro']) || $_SESSION['vai_tro'] !== 'quandoc') {
                             <div class="label">Trạng thái</div>
                             <div class="value" id="v_trang_thai"></div>
                         </div>
+                        <div class="info-item" id="rejectionReasonField" style="display: none;">
+                            <div class="label">Lý do từ chối</div>
+                            <div class="value" id="v_ly_do_tu_choi"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="detail-group">

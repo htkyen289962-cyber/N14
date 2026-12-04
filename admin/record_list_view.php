@@ -11,6 +11,7 @@ $tableColumns = $recordColumns;
     <title><?= htmlspecialchars($recordPageTitle, ENT_QUOTES, 'UTF-8') ?> | MFGFlow</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
+    <link rel="stylesheet" href="../assets/css/rejection-dialog.css?v=<?= filemtime(__DIR__ . '/../assets/css/rejection-dialog.css') ?>">
 </head>
 <body>
     <?php include '../includes/header.php'; ?>
@@ -25,7 +26,7 @@ $tableColumns = $recordColumns;
                         <?php if ($recordResource === 'inventory'): ?>
                             <span class="connection-badge">Chỉ xem · Không chỉnh sửa</span>
                         <?php endif; ?>
-                        <?php if ($recordResource === 'plans'): ?>
+                        <?php if ($recordResource === 'requests'): ?>
                             <button class="button button-primary" id="openRequestForm" type="button">+ Tạo yêu cầu sản xuất</button>
                         <?php endif; ?>
                         <button class="button button-outline" id="refreshRecords" type="button">Làm mới</button>
@@ -55,7 +56,7 @@ $tableColumns = $recordColumns;
                             <?php endif; ?>
                             <label class="table-search">
                                 <span aria-hidden="true">⌕</span>
-                                <input id="recordSearch" type="search" placeholder="<?= $recordResource === 'inventory' ? 'Tìm tên, mã mặt hàng hoặc kho...' : 'Tìm mã, sản phẩm hoặc người lập...' ?>" aria-label="Tìm kiếm">
+                                <input id="recordSearch" type="search" placeholder="<?= $recordResource === 'inventory' ? 'Tìm tên, mã mặt hàng hoặc kho...' : ($recordResource === 'requests' ? 'Tìm mã yêu cầu, mục đích hoặc người lập...' : 'Tìm mã, sản phẩm hoặc người lập...') ?>" aria-label="Tìm kiếm">
                             </label>
                         </div>
                     </div>
@@ -104,7 +105,7 @@ $tableColumns = $recordColumns;
         </div>
     </dialog>
 
-    <?php if ($recordResource === 'plans'): ?>
+    <?php if ($recordResource === 'requests'): ?>
     <dialog class="user-modal" id="requestModal" aria-labelledby="requestModalTitle">
         <form method="dialog" class="modal-dismiss"><button type="submit" aria-label="Đóng">×</button></form>
         <div class="modal-heading">
@@ -158,6 +159,7 @@ $tableColumns = $recordColumns;
     <?php endif; ?>
 
     <div class="toast" id="recordToast" role="status" aria-live="polite"></div>
+    <script src="../assets/js/rejection-dialog.js?v=<?= filemtime(__DIR__ . '/../assets/js/rejection-dialog.js') ?>"></script>
     <script src="../assets/js/admin-records.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin-records.js') ?>"></script>
 </body>
 </html>

@@ -78,6 +78,8 @@ function viewDetail(ma_bom) {
                 document.getElementById('v_trang_thai').textContent = info.trang_thai;
                 document.getElementById('v_ngay_tao').textContent = info.ngay_tao;
                 document.getElementById('v_ngay_het_hieu_luc').textContent = info.ngay_het_hieu_luc || 'Vô thời hạn';
+                document.getElementById('v_ly_do_tu_choi').textContent = info.ly_do_tu_choi || '';
+                document.getElementById('rejectionReasonField').style.display = info.ly_do_tu_choi ? '' : 'none';
 
                 // Render Vật tư
                 const mBody = document.getElementById('v_materials');

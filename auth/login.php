@@ -122,7 +122,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
                 <p class="tagline">Tối ưu quy trình sản xuất, nâng tầm hiệu suất</p>
                 <h1 class="login-title">ĐĂNG NHẬP HỆ THỐNG</h1>
-                <p class="login-subtitle">CỔNG QUẢN LÝ ĐIỀU HÀNH SẢN XUẤT GMP</p>
             </div>
 
             <form action="login.php" method="POST" class="login-form">

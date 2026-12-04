@@ -5,7 +5,6 @@ $adminNavigation = [
         'overview' => ['Tổng quan', 'admin.php', '▦'],
         'approvals' => ['Phê duyệt', 'approvals.php', '✓'],
         'plans' => ['Kế hoạch sản xuất', 'plans.php', '▤'],
-        'orders' => ['Đơn hàng sản xuất', 'orders.php', '▧'],
         'inventory' => ['Quản lý kho', 'inventory.php', '▣'],
         'labor' => ['Phân công lao động', 'labor.php', '⇄'],
         'reports' => ['Phân tích & báo cáo', 'reports.php', '▥'],
