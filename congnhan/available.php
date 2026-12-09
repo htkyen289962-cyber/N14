@@ -26,8 +26,33 @@ $workerPageTitle = 'Lệnh được phân công';
                 </section>
                 <section class="panel worker-page-panel">
                     <div class="panel-heading">
-                        <div><h2>Danh sách lệnh chờ nhận</h2><p><strong id="availableCount">—</strong> lệnh được phân công cho bạn.</p></div>
+                        <div>
+                            <h2>Danh sách lệnh chờ nhận</h2>
+                            <p><strong id="availableCount">—</strong> lệnh được phân công cho bạn.</p>
+                        </div>
                     </div>
+
+                    <div class="worker-filter-bar">
+                        <div class="worker-filter-controls">
+                            <label class="worker-filter-field" for="filterStatusSelect">
+                                <span>Trạng thái</span>
+                                <select id="filterStatusSelect" aria-label="Chọn trạng thái lệnh">
+                                    <option value="">Tất cả</option>
+                                    <option value="pending">Chờ nhận</option>
+                                    <option value="in_progress">Đang thực hiện</option>
+                                    <option value="completed">Hoàn thành</option>
+                                </select>
+                            </label>
+
+                            <label class="worker-filter-field" for="filterDateInput">
+                                <span>Ngày</span>
+                                <input type="date" id="filterDateInput" aria-label="Chọn ngày lệnh">
+                            </label>
+                        </div>
+
+                         <button type="button" class="button button-outline button-small" id="resetAvailableFilter">Xóa lọc</button>
+                    </div>
+
                     <div class="worker-order-list" id="availableOrders"><div class="worker-empty">Đang tải lệnh sản xuất...</div></div>
                 </section>
             </main>

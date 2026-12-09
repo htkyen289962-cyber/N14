@@ -2,12 +2,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var csrfToken = '';
     var data = null;
     var toastTimer;
+    var myOrdersPage = 1;
+    var MY_ORDERS_PAGE_SIZE = 6;
+    var activityPage = 1;
+    var ACTIVITY_PAGE_SIZE = 10;
     var errorBox = document.getElementById('loadError');
     var noticeBox = document.getElementById('loadNotice');
     var toast = document.getElementById('toast');
     var shiftLabels = { SANG: 'Ca sáng', CHIEU: 'Ca chiều', DEM: 'Ca đêm' };
 
     function showToast(message) {
+        if (!toast) return;
         toast.textContent = message;
         toast.classList.add('visible');
         window.clearTimeout(toastTimer);
@@ -71,11 +76,113 @@ document.addEventListener('DOMContentLoaded', function () {
         if (element) element.textContent = String(value);
     }
 
+    function getOrderDateValue(order) {
+        var raw = order.han_hoan_thanh || order.ngay_tao || '';
+        var match = String(raw).match(/^(\d{4}-\d{2}-\d{2})/);
+        return match ? match[1] : '';
+    }
+
+    function getNormalizedOrders() {
+        var avail = ((data && Array.isArray(data.available_orders)) ? data.available_orders : []).map(function (o) {
+            return Object.assign({}, o, { _bucket: 'pending', _canAccept: true });
+        });
+
+        var mine = ((data && Array.isArray(data.my_orders)) ? data.my_orders : []).map(function (o) {
+            var target = Number(o.so_luong_xuat) || 0;
+            var done = (Number(o.good_units) || 0) + (Number(o.scrap_units) || 0);
+            var rawStatus = String(o.trang_thai || o.status || '').toLowerCase();
+            var isDone = (target > 0 && done >= target) || rawStatus === 'completed' || rawStatus === 'hoan_thanh';
+            return Object.assign({}, o, {
+                _bucket: isDone ? 'completed' : 'in_progress',
+                _canAccept: false
+            });
+        });
+
+        return { availableOnly: avail, all: avail.concat(mine) };
+    }
+
+    function getFilteredMyOrders() {
+        var allMine = (data && Array.isArray(data.my_orders)) ? data.my_orders : [];
+        var searchEl = document.getElementById('filterTaskSearchInput');
+        var statusEl = document.getElementById('filterTaskStatusSelect');
+        var shiftEl = document.getElementById('filterTaskShiftSelect');
+
+        var keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        var statusVal = statusEl ? statusEl.value.trim() : '';
+        var shiftVal = shiftEl ? shiftEl.value.trim() : '';
+
+        return allMine.filter(function (order) {
+            var target = Number(order.so_luong_xuat) || 0;
+            var good = Number(order.good_units) || 0;
+            var scrap = Number(order.scrap_units) || 0;
+            var remaining = Math.max(0, target - (good + scrap));
+            var isCompleted = target > 0 ? remaining <= 0 : false;
+
+            if (keyword) {
+                var code = String(order.ma_lenh || '').toLowerCase();
+                var name = String(order.ten_sp || '').toLowerCase();
+                var dept = String(order.bo_phan || '').toLowerCase();
+                var job = String(order.cong_viec || '').toLowerCase();
+                if (code.indexOf(keyword) === -1 && name.indexOf(keyword) === -1 && dept.indexOf(keyword) === -1 && job.indexOf(keyword) === -1) {
+                    return false;
+                }
+            }
+
+            if (statusVal === 'unfinished' && isCompleted) return false;
+            if (statusVal === 'completed' && !isCompleted) return false;
+
+            if (shiftVal && String(order.ca_lam_viec || '') !== shiftVal) return false;
+
+            return true;
+        });
+    }
+
+    function renderMyOrdersPagination(totalItems, totalPages) {
+        var pager = document.getElementById('myOrdersPagination');
+        if (!pager) return;
+        pager.replaceChildren();
+
+        if (totalItems <= MY_ORDERS_PAGE_SIZE || totalPages <= 1) {
+            pager.hidden = true;
+            return;
+        }
+
+        pager.hidden = false;
+
+        var startIdx = (myOrdersPage - 1) * MY_ORDERS_PAGE_SIZE + 1;
+        var endIdx = Math.min(totalItems, myOrdersPage * MY_ORDERS_PAGE_SIZE);
+        pager.appendChild(node('div', 'worker-pagination-info', 'Hiển thị ' + startIdx + '–' + endIdx + ' / ' + totalItems + ' lệnh (Trang ' + myOrdersPage + '/' + totalPages + ')'));
+
+        var btns = node('div', 'worker-pagination-buttons');
+
+        var prevBtn = node('button', 'button button-outline button-small', 'Trước');
+        prevBtn.type = 'button';
+        prevBtn.disabled = myOrdersPage <= 1;
+        prevBtn.dataset.myOrdersPage = String(myOrdersPage - 1);
+        btns.appendChild(prevBtn);
+
+        for (var p = 1; p <= totalPages; p++) {
+            var pageBtn = node('button', 'button button-outline button-small' + (p === myOrdersPage ? ' is-active' : ''), String(p));
+            pageBtn.type = 'button';
+            pageBtn.dataset.myOrdersPage = String(p);
+            btns.appendChild(pageBtn);
+        }
+
+        var nextBtn = node('button', 'button button-outline button-small', 'Sau');
+        nextBtn.type = 'button';
+        nextBtn.disabled = myOrdersPage >= totalPages;
+        nextBtn.dataset.myOrdersPage = String(myOrdersPage + 1);
+        btns.appendChild(nextBtn);
+
+        pager.appendChild(btns);
+    }
+
     function renderAttendance() {
         var list = document.getElementById('attendanceList');
         if (list) list.replaceChildren();
         var openShift = null;
-        data.attendance.forEach(function (item) {
+        var attendanceList = (data && Array.isArray(data.attendance)) ? data.attendance : [];
+        attendanceList.forEach(function (item) {
             if (list) {
                 var record = node('div', 'attendance-record');
                 var shift = node('strong', '', shiftLabels[item.ca_lam_viec] || item.ca_lam_viec);
@@ -88,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         setTextIfPresent('attendanceSummary', openShift
             ? (shiftLabels[openShift.ca_lam_viec] || openShift.ca_lam_viec) + ' đang mở từ ' + formatDateTime(openShift.gio_bat_dau)
-            : (data.attendance.length ? 'Bạn đã hoàn thành các ca đã chấm công hôm nay.' : 'Hôm nay bạn chưa bắt đầu ca làm việc.'));
+            : (attendanceList.length ? 'Bạn đã hoàn thành các ca đã chấm công hôm nay.' : 'Hôm nay bạn chưa bắt đầu ca làm việc.'));
     }
 
     function orderHeading(order) {
@@ -102,15 +209,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderAvailableOrders() {
         var list = document.getElementById('availableOrders');
-        setTextIfPresent('workerAvailableCount', data.available_orders.length);
-        setTextIfPresent('availableCount', data.available_orders.length);
+        var statusSelect = document.getElementById('filterStatusSelect');
+        var dateInput = document.getElementById('filterDateInput');
+
+        var selectedStatus = statusSelect ? statusSelect.value.trim().toLowerCase() : '';
+        var selectedDate = dateInput ? dateInput.value.trim() : '';
+
+        var buckets = getNormalizedOrders();
+        var sourceList = selectedStatus ? buckets.all : buckets.availableOnly;
+
+        var filteredOrders = sourceList.filter(function (order) {
+            var matchStatus = selectedStatus ? (order._bucket === selectedStatus) : true;
+            var matchDate = selectedDate ? (getOrderDateValue(order) === selectedDate) : true;
+            return matchStatus && matchDate;
+        });
+
+        setTextIfPresent('workerAvailableCount', buckets.availableOnly.length);
+        setTextIfPresent('availableCount', filteredOrders.length);
         if (!list) return;
         list.replaceChildren();
-        if (!data.available_orders.length) {
-            list.appendChild(node('div', 'worker-empty', 'Hiện bạn chưa được phân công lệnh sản xuất nào.'));
+
+        if (!filteredOrders.length) {
+            list.appendChild(node('div', 'worker-empty', 'Không có lệnh sản xuất nào khớp với bộ lọc.'));
             return;
         }
-        data.available_orders.forEach(function (order) {
+
+        filteredOrders.forEach(function (order) {
             var card = node('article', 'worker-order-card');
             var meta = node('div', 'worker-order-meta');
             meta.appendChild(node('span', '', 'Số lượng: ' + Number(order.so_luong_xuat).toLocaleString('vi-VN')));
@@ -128,25 +252,47 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             card.appendChild(meta);
-            var button = node('button', 'button button-primary', 'Nhận lệnh');
-            button.type = 'button';
-            button.dataset.acceptOrder = order.ma_lenh;
-            card.appendChild(button);
+            if (order._canAccept) {
+                var button = node('button', 'button button-primary', 'Nhận lệnh');
+                button.type = 'button';
+                button.dataset.acceptOrder = order.ma_lenh;
+                card.appendChild(button);
+            }
             list.appendChild(card);
         });
     }
 
     function renderMyOrders() {
         var list = document.getElementById('myOrders');
-        setTextIfPresent('workerActiveCount', data.my_orders.length);
-        setTextIfPresent('activeCount', data.my_orders.length);
+        var allMine = (data && Array.isArray(data.my_orders)) ? data.my_orders : [];
+        var filtered = getFilteredMyOrders();
+
+        setTextIfPresent('workerActiveCount', allMine.length);
+        setTextIfPresent('activeCount', filtered.length);
+
         if (!list) return;
         list.replaceChildren();
-        if (!data.my_orders.length) {
+
+        if (!allMine.length) {
+            renderMyOrdersPagination(0, 0);
             list.appendChild(node('div', 'worker-empty', 'Bạn chưa nhận lệnh sản xuất nào.'));
             return;
         }
-        data.my_orders.forEach(function (order) {
+
+        if (!filtered.length) {
+            renderMyOrdersPagination(0, 0);
+            list.appendChild(node('div', 'worker-empty', 'Không có lệnh sản xuất nào khớp với bộ lọc.'));
+            return;
+        }
+
+        var totalPages = Math.max(1, Math.ceil(filtered.length / MY_ORDERS_PAGE_SIZE));
+        if (myOrdersPage > totalPages) myOrdersPage = totalPages;
+        if (myOrdersPage < 1) myOrdersPage = 1;
+
+        var start = (myOrdersPage - 1) * MY_ORDERS_PAGE_SIZE;
+        var pageItems = filtered.slice(start, start + MY_ORDERS_PAGE_SIZE);
+
+        pageItems.forEach(function (order) {
             var card = node('article', 'worker-order-card');
             var target = Number(order.so_luong_xuat) || 0;
             var good = Number(order.good_units) || 0;
@@ -195,6 +341,8 @@ document.addEventListener('DOMContentLoaded', function () {
             card.appendChild(form);
             list.appendChild(card);
         });
+
+        renderMyOrdersPagination(filtered.length, totalPages);
     }
 
     function makeNumberField(labelText, name, maximum) {
@@ -235,25 +383,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return label;
     }
 
-    function renderActivity() {
-        var list = document.getElementById('activityList');
-        setTextIfPresent('activityCount', data.activity.length);
-        if (!list) return;
-        list.replaceChildren();
-        if (!data.activity.length) {
-            list.appendChild(node('div', 'worker-empty', 'Chưa có hoạt động nào được ghi nhận.'));
-            return;
-        }
-        data.activity.forEach(function (item) {
-            var entry = node('article', 'worker-log');
-            entry.appendChild(node('strong', '', activityLabel(item.hanh_dong) + ' · ' + (item.ma_doi_tuong || item.loai_doi_tuong)));
-            entry.appendChild(node('p', '', item.chi_tiet || ''));
-            var time = node('time', '', formatDateTime(item.thoi_gian));
-            entry.appendChild(time);
-            list.appendChild(entry);
-        });
-    }
-
     function activityLabel(action) {
         var labels = {
             ASSIGNED: 'Được phân công',
@@ -265,18 +394,219 @@ document.addEventListener('DOMContentLoaded', function () {
         return labels[action] || action;
     }
 
+    function getFilteredActivity() {
+        var allItems = (data && Array.isArray(data.activity)) ? data.activity : [];
+        var searchEl = document.getElementById('filterActivitySearchInput');
+        var actionEl = document.getElementById('filterActivityActionSelect');
+        var dateEl = document.getElementById('filterActivityDateInput');
+
+        var keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        var actionVal = actionEl ? actionEl.value.trim() : '';
+        var dateVal = dateEl ? dateEl.value.trim() : '';
+
+        return allItems.filter(function (item) {
+            if (actionVal && String(item.hanh_dong || '') !== actionVal) {
+                return false;
+            }
+            if (dateVal) {
+                var m = String(item.thoi_gian || '').match(/^(\d{4}-\d{2}-\d{2})/);
+                if (!m || m[1] !== dateVal) return false;
+            }
+            if (keyword) {
+                var hay = [
+                    activityLabel(item.hanh_dong),
+                    item.hanh_dong,
+                    item.ma_doi_tuong,
+                    item.loai_doi_tuong,
+                    item.chi_tiet
+                ].join(' ').toLowerCase();
+                if (hay.indexOf(keyword) === -1) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderActivityPagination(totalItems, totalPages) {
+        var pager = document.getElementById('activityPagination');
+        if (!pager) return;
+        pager.replaceChildren();
+
+        if (totalItems <= ACTIVITY_PAGE_SIZE || totalPages <= 1) {
+            pager.hidden = true;
+            return;
+        }
+
+        pager.hidden = false;
+        var startIdx = (activityPage - 1) * ACTIVITY_PAGE_SIZE + 1;
+        var endIdx = Math.min(totalItems, activityPage * ACTIVITY_PAGE_SIZE);
+        pager.appendChild(node('div', 'worker-pagination-info', 'Hiển thị ' + startIdx + '–' + endIdx + ' / ' + totalItems + ' hoạt động (Trang ' + activityPage + '/' + totalPages + ')'));
+
+        var btns = node('div', 'worker-pagination-buttons');
+
+        var prevBtn = node('button', 'button button-outline button-small', 'Trước');
+        prevBtn.type = 'button';
+        prevBtn.disabled = activityPage <= 1;
+        prevBtn.dataset.activityPage = String(activityPage - 1);
+        btns.appendChild(prevBtn);
+
+        for (var p = 1; p <= totalPages; p++) {
+            var pageBtn = node('button', 'button button-outline button-small' + (p === activityPage ? ' is-active' : ''), String(p));
+            pageBtn.type = 'button';
+            pageBtn.dataset.activityPage = String(p);
+            btns.appendChild(pageBtn);
+        }
+
+        var nextBtn = node('button', 'button button-outline button-small', 'Sau');
+        nextBtn.type = 'button';
+        nextBtn.disabled = activityPage >= totalPages;
+        nextBtn.dataset.activityPage = String(activityPage + 1);
+        btns.appendChild(nextBtn);
+
+        pager.appendChild(btns);
+    }
+
+    function renderActivity() {
+        var list = document.getElementById('activityList');
+        var allItems = (data && Array.isArray(data.activity)) ? data.activity : [];
+        var filtered = getFilteredActivity();
+
+        setTextIfPresent('activityCount', filtered.length);
+        if (!list) return;
+        list.replaceChildren();
+
+        if (!allItems.length) {
+            renderActivityPagination(0, 0);
+            list.appendChild(node('div', 'worker-empty', 'Chưa có hoạt động nào được ghi nhận.'));
+            return;
+        }
+
+        if (!filtered.length) {
+            renderActivityPagination(0, 0);
+            list.appendChild(node('div', 'worker-empty', 'Không có hoạt động nào khớp với bộ lọc.'));
+            return;
+        }
+
+        var totalPages = Math.max(1, Math.ceil(filtered.length / ACTIVITY_PAGE_SIZE));
+        if (activityPage > totalPages) activityPage = totalPages;
+        if (activityPage < 1) activityPage = 1;
+
+        var start = (activityPage - 1) * ACTIVITY_PAGE_SIZE;
+        var pageItems = filtered.slice(start, start + ACTIVITY_PAGE_SIZE);
+
+        pageItems.forEach(function (item) {
+            var entry = node('article', 'worker-log');
+            if (item.hanh_dong) entry.dataset.action = item.hanh_dong;
+
+            var main = node('div', 'activity-log-main');
+            var head = node('div', 'activity-log-head');
+            head.appendChild(node('span', 'activity-badge', activityLabel(item.hanh_dong)));
+            head.appendChild(node('span', 'activity-target', item.ma_doi_tuong || item.loai_doi_tuong || '—'));
+
+            main.appendChild(head);
+            main.appendChild(node('p', '', item.chi_tiet || ''));
+
+            var time = node('time', '', formatDateTime(item.thoi_gian));
+            entry.appendChild(main);
+            entry.appendChild(time);
+            list.appendChild(entry);
+        });
+
+        renderActivityPagination(filtered.length, totalPages);
+    }
+
+    function renderRunningTasks() {
+        var list = document.getElementById('workerRunningTasksList');
+        var empty = document.getElementById('workerRunningTasksEmpty');
+        var orders = (data && Array.isArray(data.my_orders)) ? data.my_orders : [];
+        setTextIfPresent('workerRunningTasksCount', orders.length);
+
+        if (!list) return;
+        list.replaceChildren();
+
+        if (!orders.length) {
+            if (empty) empty.hidden = false;
+            return;
+        }
+        if (empty) empty.hidden = true;
+
+        orders.slice(0, 5).forEach(function (order) {
+            var target = Number(order.so_luong_xuat) || 0;
+            var good = Number(order.good_units) || 0;
+            var scrap = Number(order.scrap_units) || 0;
+            var total = good + scrap;
+            var pct = target > 0 ? Math.min(100, Math.round(total / target * 100)) : 0;
+
+            var row = node('div', 'overview-entity-item');
+            var info = node('div');
+            info.appendChild(node('strong', '', (order.ma_lenh || '') + ' · ' + (order.ten_sp || 'Chưa gắn sản phẩm')));
+            info.appendChild(node('p', '', 'Đạt: ' + formatQuantity(good) + ' / ' + formatQuantity(target) + ' (' + pct + '%) · Phế phẩm: ' + formatQuantity(scrap)));
+
+            var progress = node('div', 'mini-progress');
+            var progressBar = node('span');
+            progressBar.style.width = pct + '%';
+            progress.appendChild(progressBar);
+            info.appendChild(progress);
+
+            var actionLink = node('a', 'button button-outline button-small', 'Chi tiết');
+            actionLink.href = 'tasks.php';
+
+            row.appendChild(info);
+            row.appendChild(actionLink);
+            list.appendChild(row);
+        });
+    }
+
+    function renderRecentLogs() {
+        var list = document.getElementById('workerRecentLogsList');
+        var empty = document.getElementById('workerRecentLogsEmpty');
+        var activities = (data && Array.isArray(data.activity)) ? data.activity : [];
+
+        var progressLogs = activities.filter(function (item) {
+            return item.hanh_dong === 'REPORT_PROGRESS';
+        });
+        var logsToShow = (progressLogs.length ? progressLogs : activities).slice(0, 5);
+
+        setTextIfPresent('workerRecentLogsCount', logsToShow.length);
+        if (!list) return;
+        list.replaceChildren();
+
+        if (!logsToShow.length) {
+            if (empty) empty.hidden = false;
+            return;
+        }
+        if (empty) empty.hidden = true;
+
+        logsToShow.forEach(function (item) {
+            var row = node('div', 'overview-entity-item');
+            var info = node('div');
+            info.appendChild(node('strong', '', activityLabel(item.hanh_dong) + ' · ' + (item.ma_doi_tuong || item.loai_doi_tuong || '—')));
+            info.appendChild(node('p', '', item.chi_tiet || 'Đã ghi nhận trong ca làm việc'));
+
+            var time = node('small', '', formatDateTime(item.thoi_gian));
+
+            row.appendChild(info);
+            row.appendChild(time);
+            list.appendChild(row);
+        });
+    }
+
     function render() {
-        csrfToken = data.csrf_token;
+        csrfToken = data.csrf_token || '';
         renderAttendance();
         renderAvailableOrders();
         renderMyOrders();
         renderActivity();
-        setTextIfPresent('todayGood', Number(data.today.good_units || 0).toLocaleString('vi-VN'));
-        setTextIfPresent('todayScrap', Number(data.today.scrap_units || 0).toLocaleString('vi-VN'));
+        renderRunningTasks();
+        renderRecentLogs();
+        var today = data.today || {};
+        setTextIfPresent('todayGood', Number(today.good_units || 0).toLocaleString('vi-VN'));
+        setTextIfPresent('todayScrap', Number(today.scrap_units || 0).toLocaleString('vi-VN'));
         var attendanceShift = document.getElementById('attendanceShift');
         if (attendanceShift) {
-            var openAttendance = data.attendance.find(function (item) { return !item.gio_ket_thuc; });
-            var assignedOrder = data.my_orders.find(function (order) { return order.ca_lam_viec; });
+            var attendanceList = Array.isArray(data.attendance) ? data.attendance : [];
+            var myOrdersList = Array.isArray(data.my_orders) ? data.my_orders : [];
+            var openAttendance = attendanceList.find(function (item) { return !item.gio_ket_thuc; });
+            var assignedOrder = myOrdersList.find(function (order) { return order.ca_lam_viec; });
             attendanceShift.value = openAttendance
                 ? openAttendance.ca_lam_viec
                 : (assignedOrder ? assignedOrder.ca_lam_viec : 'SANG');
@@ -284,21 +614,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function load() {
-        errorBox.hidden = true;
+        if (errorBox) errorBox.hidden = true;
         api(null).then(function (result) {
             data = result;
             render();
         }).catch(function (error) {
-            errorBox.hidden = false;
-            errorBox.textContent = error.message || 'Không thể tải dữ liệu sản xuất.';
+            if (errorBox) {
+                errorBox.hidden = false;
+                errorBox.textContent = error.message || 'Không thể tải dữ liệu sản xuất.';
+            }
         });
     }
 
     function submitAction(payload, button) {
-        button.disabled = true;
+        if (button) button.disabled = true;
         api(payload).then(function (result) {
-            noticeBox.textContent = result.message;
-            noticeBox.hidden = false;
+            if (noticeBox) {
+                noticeBox.textContent = result.message;
+                noticeBox.hidden = false;
+            }
             load();
         }).catch(function (error) {
             if (error.status === 409) {
@@ -308,11 +642,95 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             showToast(error.message);
         }).finally(function () {
-            button.disabled = false;
+            if (button) button.disabled = false;
+        });
+    }
+
+    var statusFilterEl = document.getElementById('filterStatusSelect');
+    var dateFilterEl = document.getElementById('filterDateInput');
+    var resetFilterBtn = document.getElementById('resetAvailableFilter');
+
+    if (statusFilterEl) {
+        statusFilterEl.addEventListener('change', function () {
+            if (data) renderAvailableOrders();
+        });
+    }
+    if (dateFilterEl) {
+        dateFilterEl.addEventListener('change', function () {
+            if (data) renderAvailableOrders();
+        });
+    }
+    if (resetFilterBtn) {
+        resetFilterBtn.addEventListener('click', function () {
+            if (statusFilterEl) statusFilterEl.value = '';
+            if (dateFilterEl) dateFilterEl.value = '';
+            if (data) renderAvailableOrders();
+        });
+    }
+
+    var taskSearchEl = document.getElementById('filterTaskSearchInput');
+    var taskStatusEl = document.getElementById('filterTaskStatusSelect');
+    var taskShiftEl = document.getElementById('filterTaskShiftSelect');
+    var resetTaskFilterBtn = document.getElementById('resetTaskFilter');
+
+    function handleTaskFilterChange() {
+        myOrdersPage = 1;
+        if (data) renderMyOrders();
+    }
+
+    if (taskSearchEl) taskSearchEl.addEventListener('input', handleTaskFilterChange);
+    if (taskStatusEl) taskStatusEl.addEventListener('change', handleTaskFilterChange);
+    if (taskShiftEl) taskShiftEl.addEventListener('change', handleTaskFilterChange);
+    if (resetTaskFilterBtn) {
+        resetTaskFilterBtn.addEventListener('click', function () {
+            if (taskSearchEl) taskSearchEl.value = '';
+            if (taskStatusEl) taskStatusEl.value = '';
+            if (taskShiftEl) taskShiftEl.value = '';
+            myOrdersPage = 1;
+            if (data) renderMyOrders();
+        });
+    }
+
+    var actSearchEl = document.getElementById('filterActivitySearchInput');
+    var actActionEl = document.getElementById('filterActivityActionSelect');
+    var actDateEl = document.getElementById('filterActivityDateInput');
+    var resetActFilterBtn = document.getElementById('resetActivityFilter');
+
+    function handleActivityFilterChange() {
+        activityPage = 1;
+        if (data) renderActivity();
+    }
+
+    if (actSearchEl) actSearchEl.addEventListener('input', handleActivityFilterChange);
+    if (actActionEl) actActionEl.addEventListener('change', handleActivityFilterChange);
+    if (actDateEl) actDateEl.addEventListener('change', handleActivityFilterChange);
+    if (resetActFilterBtn) {
+        resetActFilterBtn.addEventListener('click', function () {
+            if (actSearchEl) actSearchEl.value = '';
+            if (actActionEl) actActionEl.value = '';
+            if (actDateEl) actDateEl.value = '';
+            activityPage = 1;
+            if (data) renderActivity();
         });
     }
 
     document.addEventListener('click', function (event) {
+        var pageButton = event.target.closest('[data-my-orders-page]');
+        if (pageButton) {
+            myOrdersPage = Number(pageButton.dataset.myOrdersPage) || 1;
+            if (data) renderMyOrders();
+            var panel = document.querySelector('.worker-page-panel');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+        var actPageBtn = event.target.closest('[data-activity-page]');
+        if (actPageBtn) {
+            activityPage = Number(actPageBtn.dataset.activityPage) || 1;
+            if (data) renderActivity();
+            var actPanel = document.querySelector('.worker-activity');
+            if (actPanel) actPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
         var acceptButton = event.target.closest('[data-accept-order]');
         if (acceptButton) {
             submitAction({ action: 'accept_order', order_id: acceptButton.dataset.acceptOrder }, acceptButton);
@@ -320,9 +738,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         var attendanceButton = event.target.closest('[data-attendance]');
         if (attendanceButton) {
+            var shiftEl = document.getElementById('attendanceShift');
             submitAction({
                 action: attendanceButton.dataset.attendance,
-                shift: document.getElementById('attendanceShift').value
+                shift: shiftEl ? shiftEl.value : 'SANG'
             }, attendanceButton);
         }
     });
@@ -356,6 +775,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, button);
     });
 
-    document.getElementById('refreshWorker').addEventListener('click', load);
+    var refreshBtn = document.getElementById('refreshWorker');
+    if (refreshBtn) refreshBtn.addEventListener('click', load);
     load();
 });

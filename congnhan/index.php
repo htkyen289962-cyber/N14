@@ -44,29 +44,31 @@ $workerPageTitle = 'Tổng quan';
                     </article>
                 </section>
 
-                <section class="overview-section" aria-labelledby="workerActionsTitle">
-                    <div class="section-title">
-                        <div><h2 id="workerActionsTitle" style="font-size: 18px; font-weight: 600;">Nghiệp vụ sản xuất</h2></div>
-                    </div>
-                    <div class="workflow-grid worker-workflow-grid">
-                        <a class="workflow-card" href="available.php">
-                            <span class="workflow-icon">＋</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600; "><strong>Lệnh có thể nhận</strong></span>
-                            <strong class="workflow-value" id="availableCount">—</strong>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="tasks.php">
-                            <span class="workflow-icon">⚙</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600; "><strong>Lệnh của tôi</strong></span>
-                            <strong class="workflow-value" id="activeCount">—</strong>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
-                        <a class="workflow-card" href="activity.php">
-                            <span class="workflow-icon">◴</span>
-                            <span class="workflow-content" style="font-size: 18px; font-weight: 600; "><strong>Lịch sử hoạt động</strong></span>
-                            <strong class="workflow-value" id="activityCount">—</strong>
-                            <span class="workflow-arrow" aria-hidden="true">→</span>
-                        </a>
+                <section class="overview-section" aria-label="Tiến độ và hoạt động trong ca">
+                    <div class="overview-lists-grid">
+                        <article class="panel overview-list-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2 style="font-size: 18px; font-weight: 600;">Lệnh đang thực hiện</h2>
+            
+                                </div>
+                                <span class="overview-list-count" id="workerRunningTasksCount">—</span>
+                            </div>
+                            <div class="overview-entity-list" id="workerRunningTasksList"></div>
+                            <div class="empty-state" id="workerRunningTasksEmpty" hidden>Hiện chưa có lệnh nào đang thực hiện.</div>
+                        </article>
+
+                        <article class="panel overview-list-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2 style="font-size: 18px; font-weight: 600;">Ghi nhận sản lượng gần đây</h2>
+                             
+                                </div>
+                                <span class="overview-list-count" id="workerRecentLogsCount">—</span>
+                            </div>
+                            <div class="overview-entity-list" id="workerRecentLogsList"></div>
+                            <div class="empty-state" id="workerRecentLogsEmpty" hidden>Chưa có ghi nhận sản lượng nào.</div>
+                        </article>
                     </div>
                 </section>
             </main>

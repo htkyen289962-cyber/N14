@@ -3,6 +3,11 @@ require_once 'require_admin.php';
 $activeAdminPage = 'reports';
 $adminPageTitle = 'Phân tích & báo cáo sản xuất';
 ?>
+<?php
+$currentMonth = date('Y-m');
+$defaultExportStart = date('Y-m-01');
+$defaultExportEnd = date('Y-m-t');
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -21,8 +26,9 @@ $adminPageTitle = 'Phân tích & báo cáo sản xuất';
                         <h1 style="font-size: 24px; font-weight: 700; color: #333;">Phân tích sản xuất</h1>
                     </div>
                     <div class="admin-heading-actions report-heading-actions">
+                       <!-- Bộ chọn tháng báo cáo -->
                         <label class="record-filter-label" for="reportMonthSelect">Tháng
-                            <input id="reportMonthSelect" type="month" aria-label="Chọn tháng báo cáo">
+                            <input id="reportMonthSelect" type="month" value="<?= htmlspecialchars($currentMonth, ENT_QUOTES, 'UTF-8') ?>" aria-label="Chọn tháng báo cáo">
                         </label>
                         <button class="button button-outline" id="refreshReport" type="button">Làm mới báo cáo</button>
                     </div>
@@ -91,9 +97,10 @@ $adminPageTitle = 'Phân tích & báo cáo sản xuất';
                     <div>
                         <h2 style="font-size: 18px; font-weight: 600;">Xuất báo cáo chi tiết</h2>
                     </div>
+                    <!-- Form xuất CSV có ngày mặc định và hỗ trợ chọn loại báo cáo nếu export.php hỗ trợ -->
                     <form class="report-export-form" action="export.php" method="get">
-                        <label>Từ ngày<input type="date" name="start" id="exportStart" required></label>
-                        <label>Đến ngày<input type="date" name="end" id="exportEnd" required></label>
+                        <label>Từ ngày<input type="date" name="start" id="exportStart" value="<?= htmlspecialchars($defaultExportStart, ENT_QUOTES, 'UTF-8') ?>" required></label>
+                        <label>Đến ngày<input type="date" name="end" id="exportEnd" value="<?= htmlspecialchars($defaultExportEnd, ENT_QUOTES, 'UTF-8') ?>" required></label>
                         <button class="button button-primary" type="submit">Xuất CSV</button>
                     </form>
                 </section>
